@@ -64,3 +64,8 @@ History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in 
   - Don’t fall back anymore
 - [ ] **Kernel**: inspo
   - Screenshots (not yet read): `notes/attachments/2026-11-23/22905-1.png`
+
+## Ingested 2026-11-29
+- [ ] iOS app still opens the profile on launch; Egoism should go to Home Screen
+- [ ] Refresh screenshots, make them consistent
+- [ ] GitHub CI/CD
