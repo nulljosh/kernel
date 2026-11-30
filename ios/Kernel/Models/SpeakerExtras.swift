@@ -113,7 +113,8 @@ private struct Paper: ViewModifier {
     /// A subscription just went through: close the offer and move this chapter to the natural voice.
     func bought() {
         show = false
+        // Setting natural re-plays the current line (its didSet), now with the subscription header.
         let s = Speaker.shared
-        if s.playing { Task { await s.play(from: s.line) } }
+        if s.playing { s.natural = s.natural }
     }
 }
