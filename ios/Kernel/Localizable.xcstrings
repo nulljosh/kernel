@@ -6270,6 +6270,28 @@
           }
         }
       }
+    },
+    "Natural voices for every chapter. Reading and the device voice stay free.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des voix naturelles pour chaque chapitre. La lecture et la voix de l'appareil restent gratuites."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voces naturales para cada capítulo. La lectura y la voz del dispositivo siguen siendo gratis."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natürliche Stimmen für jedes Kapitel. Lesen und die Gerätestimme bleiben kostenlos."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

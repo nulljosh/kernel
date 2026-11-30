@@ -143,6 +143,7 @@
 		AC2314AA32BC1A67DF788F42 /* Ebook.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7033956A451A6A740DBEDBF /* Ebook.swift */; };
 		ACCB449D99F0182EE6A02236 /* ShareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2C516FF1EBCD79FEEEB0CFA /* ShareView.swift */; };
 		AD42C274C025C2507F73F186 /* ErrorLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77227AA9D8E08DE7D4BAA0B6 /* ErrorLog.swift */; };
+		ADAC3091BB380871DA2A244D /* ProView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91A7E48293234207435593E0 /* ProView.swift */; };
 		ADD3E63E47566EE3D4EFAF0F /* trading-for-canadians-for-dummies.md in Resources */ = {isa = PBXBuildFile; fileRef = 4B41FCC033897F854A72754C /* trading-for-canadians-for-dummies.md */; };
 		AEF39CDBDB3E4637A6AF044A /* goodreads-parse.js in Resources */ = {isa = PBXBuildFile; fileRef = 93C297DC0982C944762380D7 /* goodreads-parse.js */; };
 		AF0F0C145F186B833E7C466E /* Topics.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBABAAF6830C003A8BE8E6C7 /* Topics.swift */; };
@@ -188,6 +189,7 @@
 		E6454719002FDAC5E181073F /* topics.json in Resources */ = {isa = PBXBuildFile; fileRef = 91770BC0DC008038C080C201 /* topics.json */; };
 		E7EFB7009BA2C1163CD69EB9 /* Goodreads.swift in Sources */ = {isa = PBXBuildFile; fileRef = F52DEE4EFC635882441F8ED3 /* Goodreads.swift */; };
 		E8033AB753A9B789DBE63EC3 /* Speaker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29A3854E0210223CC5024821 /* Speaker.swift */; };
+		E94B7E59D5B46FB3B5538706 /* ProView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91A7E48293234207435593E0 /* ProView.swift */; };
 		E94E956C1DC1279BBF50323B /* trading-for-canadians-for-dummies.md in Resources */ = {isa = PBXBuildFile; fileRef = 4B41FCC033897F854A72754C /* trading-for-canadians-for-dummies.md */; };
 		E9F035857054622655969C14 /* ai-in-business.md in Resources */ = {isa = PBXBuildFile; fileRef = 4E7D1A7F1D756D4BACE9D442 /* ai-in-business.md */; };
 		EF1CA0C4F6AD8AC3C98EB22F /* Lines.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DB7556DD94ED3DCD7AE92DF /* Lines.swift */; };
@@ -331,6 +333,7 @@
 		86F8D3888306DB3496A66700 /* accounting-for-canadians.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "accounting-for-canadians.md"; sourceTree = "<group>"; };
 		8917EA02FB6A28868C756F74 /* Nudge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Nudge.swift; sourceTree = "<group>"; };
 		91770BC0DC008038C080C201 /* topics.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = topics.json; sourceTree = "<group>"; };
+		91A7E48293234207435593E0 /* ProView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProView.swift; sourceTree = "<group>"; };
 		93C297DC0982C944762380D7 /* goodreads-parse.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "goodreads-parse.js"; sourceTree = "<group>"; };
 		957C80D998A1AC994E7FD9B8 /* KernelSans-Medium.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "KernelSans-Medium.otf"; sourceTree = "<group>"; };
 		970B6EDFC536C3F30CA7C666 /* WidgetPublish.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetPublish.swift; sourceTree = "<group>"; };
@@ -534,6 +537,7 @@
 				39AB081ED5D2B0F3ABE43AB8 /* NowPlaying.swift */,
 				E2296F31EB47281BF6AF3961 /* OnboardingView.swift */,
 				706C79B39012060E094ED3A4 /* PlayerBar.swift */,
+				91A7E48293234207435593E0 /* ProView.swift */,
 				68D42622E422604FB14F1EF9 /* SplashView.swift */,
 				ED27DE465914D0C6444A386E /* StatsView.swift */,
 				F49B2AE7B1F0E5FBE8BF1790 /* StorageView.swift */,
@@ -764,7 +768,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
+				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					1F4B54A97C1D34A2C8C4EFF3 = {
 						DevelopmentTeam = QMM486NPYC;
@@ -989,6 +993,7 @@
 				6DFCDED286F1BB8996F2D68D /* Outbox.swift in Sources */,
 				46921C9C3EC73EA9A2E2A798 /* PhotoNext.swift in Sources */,
 				80BD2E4062F6A2D29CAF6B1C /* PlayerBar.swift in Sources */,
+				ADAC3091BB380871DA2A244D /* ProView.swift in Sources */,
 				0E810C6D01FFBA5F1AD33884 /* ShareView.swift in Sources */,
 				E8033AB753A9B789DBE63EC3 /* Speaker.swift in Sources */,
 				A8CB625B3301A3A4194CAE1A /* SpeakerExtras.swift in Sources */,
@@ -1077,6 +1082,7 @@
 				669D57B6A0864203977E7B2C /* Outbox.swift in Sources */,
 				52FE0DCF9D803C435EB8FBF8 /* PhotoNext.swift in Sources */,
 				77E1E2E4FF6DE7717CF9CE3D /* PlayerBar.swift in Sources */,
+				E94B7E59D5B46FB3B5538706 /* ProView.swift in Sources */,
 				C5A43D757F591D5877D8B1FA /* Speaker.swift in Sources */,
 				79E669144557DF0527A5B485 /* SpeakerExtras.swift in Sources */,
 				B8C0EFF15FD313627FFB4073 /* SplashView.swift in Sources */,
@@ -1180,7 +1186,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 20.0.1;
+				MARKETING_VERSION = 20.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine.share;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1201,7 +1207,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 20.0.1;
+				MARKETING_VERSION = 20.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine.widgets;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET_EXTENSION";
@@ -1224,7 +1230,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 20.0.1;
+				MARKETING_VERSION = 20.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine.widgets;
 				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET_EXTENSION";
@@ -1267,7 +1273,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 20.0.1;
+				MARKETING_VERSION = 20.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine;
 				PRODUCT_NAME = Kernel;
 				SDKROOT = macosx;
@@ -1369,7 +1375,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 20.0.1;
+				MARKETING_VERSION = 20.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine.widgets;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET_EXTENSION";
@@ -1388,7 +1394,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Kernel;
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.heyitsmejosh.spine;
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
-				MARKETING_VERSION = 20.0.1;
+				MARKETING_VERSION = 20.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine.watchkitapp;
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
@@ -1408,7 +1414,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = Kernel;
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.heyitsmejosh.spine;
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
-				MARKETING_VERSION = 20.0.1;
+				MARKETING_VERSION = 20.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine.watchkitapp;
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
@@ -1431,7 +1437,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 20.0.1;
+				MARKETING_VERSION = 20.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine.share;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1508,7 +1514,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 20.0.1;
+				MARKETING_VERSION = 20.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine;
 				PRODUCT_NAME = Kernel;
 				SDKROOT = macosx;
@@ -1531,7 +1537,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 20.0.1;
+				MARKETING_VERSION = 20.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1553,7 +1559,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 20.0.1;
+				MARKETING_VERSION = 20.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine.widgets;
 				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET_EXTENSION";
@@ -1596,7 +1602,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 20.0.1;
+				MARKETING_VERSION = 20.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";

@@ -27,6 +27,7 @@ struct AccountView: View {
     @State private var showGoodreads = false
     @State private var importingCSV = false
     @State private var showStorage = false
+    @State private var showPro = false
     @AppStorage("kernel.nudgeHour") private var nudgeHour = 9
     @AppStorage("kernel.recap") private var recap = false
     @State private var usage: VoiceUsage?
@@ -301,6 +302,7 @@ struct AccountView: View {
             } else {
                 Text(usageChecked ? "Natural voice usage is unavailable right now." : "Checking natural voice usage").foregroundStyle(.secondary)
             }
+            Button("Kernel Pro") { showPro = true }
         } header: {
             Text("Listening")
         } footer: {
@@ -382,6 +384,7 @@ struct AccountView: View {
             }
             Button("Storage on this device", systemImage: "internaldrive") { showStorage = true }
                 .sheet(isPresented: $showStorage) { StorageView(store: store) }
+                .sheet(isPresented: $showPro) { ProView() }
             if !ErrorLog.isEmpty {
                 ShareLink(item: ErrorLog.export()) { Label("Export error log", systemImage: "doc.text.magnifyingglass") }
             }

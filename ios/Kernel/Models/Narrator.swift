@@ -47,6 +47,8 @@ extension Narrator {
     /// One line in a natural voice: mp3 plus the second each word starts. Nil on any failure, so the caller can fall back.
     /// Why the last natural line failed, in the server's own words when it gave any, so the player can say so.
     nonisolated(unsafe) static var lastFailure: String?
+    /// The last HTTP status from /api/speak; 402 means natural voices need Kernel Pro.
+    nonisolated(unsafe) static var lastCode = 0
 
     /// A downloaded book's voice lines: one file per line, named by a hash of host and text.
     static func offlineDir(_ slug: String) -> URL { URL.applicationSupportDirectory.appending(path: "voice/\(slug)") }
@@ -75,11 +77,14 @@ extension Narrator {
             req.setValue("Bearer \(token)", forHTTPHeaderField: "authorization")
             // The App Store price is what pays for the voices: Apple's signed proof of this copy.
             if let proof = await API.receipt() { req.setValue(proof, forHTTPHeaderField: "x-kernel-receipt") }
+            if let sub = await API.subscription() { req.setValue(sub, forHTTPHeaderField: "x-kernel-sub") }
             req.httpBody = try? JSONSerialization.data(withJSONObject: ["text": text, "host": host, "ch": ch])
             struct Err: Decodable { let error: String? }
             guard let (data, resp) = try? await URLSession.shared.data(for: req), let code = (resp as? HTTPURLResponse)?.statusCode else {
                 lastFailure = "no connection"; continue
             }
+            lastCode = code
+            if code == 402 { await ProOffer.shared.ask() }
             if code == 200, let c = clip(data) {
                 lastFailure = nil
                 if let file, let slug, FileManager.default.fileExists(atPath: offlineDir(slug).path) { try? data.write(to: file) }

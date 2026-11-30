@@ -114,6 +114,19 @@ enum API {
         if case .verified = r { return r.jwsRepresentation }
         return nil
     }
+
+    /// The two Kernel Pro subscriptions: one group in App Store Connect, natural voices behind it.
+    static let subIDs = ["com.heyitsmejosh.spine.pro.monthly", "com.heyitsmejosh.spine.pro.yearly"]
+
+    /// Apple's signed proof of a live Kernel Pro subscription, or nil. The server checks it against
+    /// Apple's root like the receipt above, so a lapsed or refunded one stops working on its own.
+    static func subscription() async -> String? {
+        for await r in Transaction.currentEntitlements {
+            if case .verified(let t) = r, subIDs.contains(t.productID), t.revocationDate == nil,
+               (t.expirationDate ?? .distantPast) > .now { return r.jwsRepresentation }
+        }
+        return nil
+    }
 }
 
 /// The signed-in user, the same shape jaybulb-api returns from /auth/user.
