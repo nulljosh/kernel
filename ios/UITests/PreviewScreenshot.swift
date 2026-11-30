@@ -23,6 +23,15 @@ final class PreviewScreenshot: XCTestCase {
         }
     }
 
+    /// The Kernel Pro paywall from the StoreKit test file (Kernel.storekit); also the App Review image.
+    func testPaywall() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT", "UITEST_PAYWALL"]
+        app.launch()
+        sleep(6)   // StoreKit loads the plans
+        save("paywall", XCUIScreen.main.screenshot())
+    }
+
     /// Signed-out sign-in and create-account screens, saved as PNGs under the host's SHOTS_DIR
     /// (QA, not the store set): `SHOTS_DIR=/tmp/x xcodebuild test -only-testing:KernelUITests/PreviewScreenshot/testSignInScreens`.
     func testSignInScreens() {

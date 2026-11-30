@@ -39,6 +39,7 @@ struct KernelApp: App {
         WindowGroup {
             ZStack {
                 LibraryView(splashDone: !showSplash)
+                    .sheet(isPresented: .constant(CommandLine.flag("UITEST_PAYWALL"))) { ProView() }   // screenshots: the Kernel Pro paywall, also the App Review image
                     .onContinueUserActivity(Handoff.type) { a in if let s = a.userInfo?["slug"] as? String { NoteTap.shared.slug = s } }
                     .onOpenURL { u in if u.host() == "book", let s = u.pathComponents.last, s != "/" { NoteTap.shared.slug = s } }   // a widget
                     .task { WidgetFeed.publish(); await Inbox.importAll(into: DataStore.shared) }   // what was shared to Kernel
