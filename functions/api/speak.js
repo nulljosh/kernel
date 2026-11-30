@@ -17,9 +17,10 @@
 // TTS_VOICE_B, TTS_MONTHLY_CHARS (default 50000), TTS_DAILY_CHARS (default 8000), AI (binding),
 // TTS_AURA_VOICE (default thalia), TTS_AURA_MONTHLY_CHARS (default 2000000), TTS_AURA_DAILY_CHARS (default 60000).
 import { isSignedIn, isShared } from "./narrate.js";
-import { appProof } from "./apple.js";
+import { appProof, subProof } from "./apple.js";
 
 const API = "https://api.jaybulb.com";
+const BUNDLE = "com.heyitsmejosh.spine";
 export const DEFAULTS = { A: "Xb7hH8MSUJpSbSDYk0k2", B: "JBFqnCBsd6RMkjVDRZzb" }; // Alice, George: voices the free plan can use
 const MAX = 600;
 
@@ -35,7 +36,7 @@ export async function onRequest({ request, env }) {
   if (!(token ? await isShared(token) : await isSignedIn(auth, request.headers.get("apikey")))) return json({ error: "Sign in required." }, 401);
 
   const uid = token ? null : await userOf(auth, request.headers.get("apikey"));
-  if (env.STRIPE_PAYMENT_LINK && !token && !(await boughtApp(request, auth) || (uid && env.TTS_KV && await env.TTS_KV.get(`paid:${uid}`)))) {
+  if (env.STRIPE_PAYMENT_LINK && !token && !(await boughtApp(request, auth, env) || (uid && env.TTS_KV && await env.TTS_KV.get(`paid:${uid}`)))) {
     return json({ error: "Natural voices are $1.", pay: true }, 402);
   }
 
@@ -167,9 +168,18 @@ export async function userOf(auth, apikey = null) {
 // (StoreKit AppTransaction JWS, verified here) closes it when the apps move to jaybulb-api.
 // The App Store price pays for the voices: a signed AppTransaction from a bought copy (new builds),
 // or the old header from a build that still signs in through Supabase.
-async function boughtApp(request, auth) {
+// Natural voices open for a live Pro subscription (X-Kernel-Sub), or for a copy bought before the app
+// went free. KERNEL_FREE_SINCE is that cutoff (an ISO date); unset, every bought copy still counts, so
+// nothing changes until the App Store price does.
+async function boughtApp(request, auth, env = {}) {
+  const sub = request.headers.get("x-kernel-sub");
+  if (sub && await subProof(sub, { bundleId: BUNDLE })) return true;
   const proof = request.headers.get("x-kernel-receipt");
-  if (proof) return !!(await appProof(proof, { bundleId: "com.heyitsmejosh.spine" }));
+  if (proof) {
+    const app = await appProof(proof, { bundleId: BUNDLE });
+    const since = Date.parse(env.KERNEL_FREE_SINCE || "");
+    return !!app && (Number.isNaN(since) || app.originalPurchaseDate < since);
+  }
   return !!request.headers.get("x-bookrank-app") && await viaApp(auth, request.headers.get("apikey"));
 }
 

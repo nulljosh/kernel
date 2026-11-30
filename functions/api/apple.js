@@ -34,6 +34,16 @@ export async function appProof(jws, { bundleId, root = APPLE_ROOT_G3, now = Date
   } catch { return null; }
 }
 
+// A live Kernel Pro subscription: the signed transaction StoreKit hands the app from
+// Transaction.currentEntitlements, same Apple chain as above. It must be one of our subscription
+// products, not revoked, and not past its expiry. The apps send it as X-Kernel-Sub.
+// ponytail: no Server Notifications; a lapsed sub just fails this on its next request.
+export const SUB_IDS = ["com.heyitsmejosh.spine.pro.monthly", "com.heyitsmejosh.spine.pro.yearly"];
+export async function subProof(jws, { bundleId, productIds = SUB_IDS, root = APPLE_ROOT_G3, now = Date.now() } = {}) {
+  const t = await appProof(jws, { bundleId, root, now });
+  return t && !t.revocationDate && productIds.includes(t.productId) && t.expiresDate > now ? t : null;
+}
+
 // ---- just enough DER to read a certificate ----
 
 function node(b, at) {

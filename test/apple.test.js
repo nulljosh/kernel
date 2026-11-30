@@ -1,6 +1,6 @@
 // AppTransaction check against a throwaway chain built like Apple's (P-384 root and intermediate, P-256
 // leaf, the App Store receipt markers), pinned by its own fingerprint instead of Apple Root CA - G3.
-import { appProof, APPLE_ROOT_G3 } from '../functions/api/apple.js';
+import { appProof, subProof, APPLE_ROOT_G3 } from '../functions/api/apple.js';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const fx = n => readFileSync(new URL(`./fixtures/apple/${n}`, import.meta.url), 'utf8').trim();
@@ -28,4 +28,16 @@ assert.equal(await appProof(await jws({ bundleId: 'com.heyitsmejosh.spine' }, [m
 assert.equal(await appProof(good, { ...opts, now: Date.UTC(2040, 0, 1) }), null);    // expired chain
 assert.equal(await appProof('junk', opts), null);
 assert.equal(await appProof('', opts), null);
+// Subscriptions: a signed transaction for one of our products that has not expired or been revoked.
+const now = Date.UTC(2026, 11, 1), day = 864e5;
+const sub = (o = {}) => jws({ bundleId: 'com.heyitsmejosh.spine', productId: 'com.heyitsmejosh.spine.pro.monthly', expiresDate: now + day, ...o });
+const so = { ...opts, now };
+assert.ok(await subProof(await sub(), so));                                          // live monthly
+assert.ok(await subProof(await sub({ productId: 'com.heyitsmejosh.spine.pro.yearly' }), so)); // live yearly
+assert.equal(await subProof(await sub({ expiresDate: now - 1 }), so), null);         // lapsed
+assert.equal(await subProof(await sub({ expiresDate: undefined }), so), null);       // not a subscription
+assert.equal(await subProof(await sub({ revocationDate: now - day }), so), null);    // refunded
+assert.equal(await subProof(await sub({ productId: 'com.heyitsmejosh.spine.other' }), so), null); // not our product
+assert.equal(await subProof(await sub({ bundleId: 'com.other' }), so), null);        // another app's
+assert.equal(await subProof(good, so), null);                                         // an app receipt is not a sub
 console.log('apple ok');
