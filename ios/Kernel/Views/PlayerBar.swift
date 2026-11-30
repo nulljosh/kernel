@@ -19,6 +19,7 @@ let onAmber = Color("OnAccent")
 struct MiniPlayer: View {
     let store: DataStore
     var speaker = Speaker.shared
+    @Bindable var offer = ProOffer.shared
     @State private var full = false
     var body: some View {
         VStack(spacing: 0) {
@@ -76,6 +77,7 @@ struct MiniPlayer: View {
         }
         .barGlass()
         .sheet(isPresented: $full) { NowPlaying(store: store) }
+        .sheet(isPresented: $offer.show) { ProView() }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Now playing")
         .transition(.move(edge: .bottom).combined(with: .opacity))

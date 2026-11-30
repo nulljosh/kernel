@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 #if os(iOS)
 import UIKit
 
@@ -93,5 +94,26 @@ private struct Paper: ViewModifier {
             content.background(Color(red: 0.957, green: 0.925, blue: 0.847).ignoresSafeArea())
                 .foregroundStyle(Color(red: 0.231, green: 0.184, blue: 0.125))
         } else { content }
+    }
+}
+
+/// The Kernel Pro offer. The server answers 402 when natural voices need a subscription.
+@MainActor @Observable final class ProOffer {
+    static let shared = ProOffer()
+    var show = false
+
+    /// At most once a day, so Listen never nags. The device voice keeps playing meanwhile.
+    func ask() {
+        let key = "kernel.proAsked", now = Date.now.timeIntervalSince1970
+        guard now - UserDefaults.standard.double(forKey: key) > 86_400 else { return }
+        UserDefaults.standard.set(now, forKey: key)
+        show = true
+    }
+
+    /// A subscription just went through: close the offer and move this chapter to the natural voice.
+    func bought() {
+        show = false
+        let s = Speaker.shared
+        if s.playing { Task { await s.play(from: s.line) } }
     }
 }
