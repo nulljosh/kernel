@@ -222,6 +222,9 @@ schemes:
         KernelTests: [test]
     test:
       targets: [KernelTests, KernelUITests]
+      storeKitConfiguration: Kernel.storekit
+    run:
+      storeKitConfiguration: Kernel.storekit
     shared: true
   Kernel:
     build:
@@ -231,6 +234,9 @@ schemes:
         KernelTests: [test]
     test:
       targets: [KernelTests, KernelUITests]
+      storeKitConfiguration: Kernel.storekit
+    run:
+      storeKitConfiguration: Kernel.storekit
     shared: true
   KernelMac:
     build:
