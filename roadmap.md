@@ -68,3 +68,6 @@ History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in 
 ## Ingested 2026-11-29
 - [ ] iOS app still opens the profile on launch; Egoism should go to Home Screen
 - [ ] Refresh screenshots, make them consistent
+
+## Ingested 2026-12-07
+- [ ] README screenshots are still stale. "Asked 100x", so do this first.
