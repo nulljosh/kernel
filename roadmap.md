@@ -71,3 +71,8 @@ History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in 
 
 ## Ingested 2026-12-07
 - [ ] README screenshots are still stale. "Asked 100x", so do this first.
+
+## Ingested 2026-12-13
+- [ ] (Note "Kernel") "Update ingest skill to organize books folders first." The skill is `summarize-books`.
+- [ ] (Note "Kernel") "Is the tool to ingest and summarize in the repo?"
+- [ ] (Note "Kernel") "Ingest all new raw files."
