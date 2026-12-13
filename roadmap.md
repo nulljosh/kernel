@@ -20,7 +20,7 @@ Moved to docs/roadmap-rows-built.md (rows 3 to 99, all built; 67 and 93 still wa
 - [ ] (11-01: narration cached in KV) Workers AI ran out of its 10,000 free daily neurons on 2026-10-28 (narration scripts, Ask, page photos and the Aura-2 fallback fail until 00:00 UTC). Workers Paid is $5 a month (Joshua's call). Then tune the meaning floor (0.6) on real bge scores.
 - [ ] (blocked: App Review, 20.0.1 iOS waiting and Mac in review 2026-11-01) French listing: Apple refused "Kernel" in fr-FR (taken). Use Noyau; the app info is locked while 19.0.0 is in review, so add it on the next version (`asc apps rename --locale fr-FR --name Noyau`).
 - [ ] Joshua's checks: Kernel's actions in the Shortcuts app (v35), Handoff between iPhone and Mac (v37), Spotlight results (v40), the signed-in Mac walk, Listen on a real phone with the screen locked, Goodreads in iOS dark mode, two devices merging highlights.
-- [ ] Summaries still to finish from PDFs (no more page photos): Agentic AI 1 to 11, Apple 1 to 12, Becoming Steve Jobs 1 to 10, ChatGPT 4 on, Claude AI past 16 (4 to 16 done 2026-11-23), Data Science For Dummies 1 to 19, Exercise 1 to 2, Hackers and Painters 1, Video Game Design 10 to 12 (never photographed, needs a PDF), plus Cracking AP Computer Science, Raw and The Man Who Solved the Market. Claude AI For Dummies still has no cover.
+- [ ] Missing chapters, book by book, are in [docs/summary-gaps.md](docs/summary-gaps.md). Each needs its PDF.
 
 ## Hazard
 `scripts/sync-summaries.sh` copies iCloud over the repo, it does not merge. On 2026-08-17 it replaced a full The Optimist with a shorter iCloud copy, and git was the only place four chapters still lived. After every sync run `git diff --stat` and treat a summary that got smaller as a bug, never a change to commit.
@@ -68,11 +68,10 @@ History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in 
 ## Ingested 2026-12-07
 
 ## Ingested 2026-12-13
-- [ ] (Note "Kernel") "Ingest all new raw files."
+- [ ] (Note "Kernel") Needs better organization.
+- [ ] (Note "Kernel") More like Audible: read the whole book aloud, not only the summary. Question: how close can it get within copyright? Likely line: a file the reader owns, read on their own device.
 
 ## Book loop, 2026-12-13
-- [ ] Cocoa Design Patterns (intro, 1 to 6), Designing Data-Intensive Applications (preface, 1, 2) and iOS Development at Scale (intro, 1, 2). Photos are already read to text. Delete the photos only after each import is checked.
-- [ ] Data Science For Dummies 1 to 19 are 400-byte placeholders, not summaries, and their photos are gone. Needs the PDF.
 - [ ] Ship 20.1.1 to the Mac App Store first, then iPhone.
 - [ ] iOS 20.1.0 was rejected. Reading why needs a fresh App Store Connect web sign-in.
 - [ ] Check the player gap on iPad (roomForPlayer is only checked on iPhone).
