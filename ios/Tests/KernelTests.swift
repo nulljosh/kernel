@@ -42,6 +42,20 @@ final class KernelTests: XCTestCase {
         XCTAssertEqual(ListenState.catchUp(mine, server: edited).pos.ch, 2)   // the text changed since: keep ours
     }
 
+    func testFinishedBookLeavesCurrentlyReading() {
+        func e(_ t: String, ch: Int, done: Bool) -> SummaryEntry {
+            SummaryEntry(rowID: nil, slug: t, title: t, content: "", updatedAt: "v", listen: ListenState(for: "v", chapters: [:], pos: .init(ch: ch, line: 0)), cover: nil, shareToken: nil, notes: done ? ["finished": "2026-12-13"] : nil)
+        }
+        let reading = e("A", ch: 3, done: false), done = e("B", ch: 3, done: true), fresh = e("C", ch: 0, done: false), doneUnplayed = e("D", ch: 0, done: true)
+        let all = [done, reading, fresh, doneUnplayed]
+        let kept = { (show: String) in all.filter { Topics.keep(show, $0) }.map(\.title) }
+        XCTAssertEqual(kept("started"), ["A"]); XCTAssertEqual(kept("new"), ["C"]); XCTAssertEqual(kept("finished"), ["B", "D"]); XCTAssertEqual(kept("all").count, 4)
+        XCTAssertEqual(all.sorted(by: "title").first?.title, "A")
+        let gr = ["How AI Thinks: A Guide", "Fiend"].map { DataStore.GoodreadsBook(title: $0, author: "", cover: nil, url: nil, readAt: nil, rating: nil) }
+        XCTAssertEqual(DataStore.without(["How AI Thinks"], gr).map(\.title), ["Fiend"])
+        XCTAssertEqual(DataStore.without([], gr).count, 2)
+    }
+
     func testKindleClippings() {
         let text = "The Book (Jane Doe)\r\n- Your Highlight on page 3 | Location 40-41\r\n\r\nA line worth keeping.\r\n==========\r\nThe Book (Jane Doe)\r\n- Your Note on page 4\r\n\r\nmy note\r\n==========\r\n"
         let books = Kindle.parse(text)

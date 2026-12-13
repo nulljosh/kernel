@@ -63,7 +63,7 @@ struct SummaryDetailView: View {
             #if os(macOS)
             List(selection: chapter ?? .constant(nil)) { rows(entry) }.listStyle(.inset)
             #else
-            List { rows(entry) }.frame(maxWidth: 680).frame(maxWidth: .infinity).listStyle(.plain)
+            List { rows(entry) }.frame(maxWidth: 680).frame(maxWidth: .infinity).listStyle(.plain).roomForPlayer()
             #endif
         }
         // iPhone: the cover header already names the book, so the bar holds only controls (like Music's album
@@ -269,6 +269,7 @@ struct ChapterView: View {
             }
             .task { if let jump { try? await Task.sleep(for: .milliseconds(200)); withAnimation { proxy.scrollTo(jump, anchor: .center) } } }
         }
+        .roomForPlayer()
         // The chapter's own heading opens the text, so on iPhone the bar holds only the controls.
         #if os(iOS)
         .navigationTitle("")

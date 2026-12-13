@@ -111,8 +111,8 @@ struct LibraryView: View {
         #endif
         // Playback follows you off the chapter: a bar along the bottom with pause and stop,
         // on every screen, for as long as something is playing or paused.
-        .safeAreaInset(edge: .bottom) { if speaker.playing || speaker.paused || speaker.loading { MiniPlayer(store: store) } }
-        .animation(.snappy, value: speaker.playing || speaker.paused || speaker.loading)
+        .safeAreaInset(edge: .bottom) { if speaker.active { MiniPlayer(store: store).onGeometryChange(for: CGFloat.self) { $0.size.height } action: { speaker.barHeight = $0 } } }
+        .animation(.snappy, value: speaker.active)
         #if os(macOS)
         .frame(minWidth: 1040, minHeight: 600)
         #endif
@@ -173,12 +173,7 @@ struct LibraryView: View {
             }
         }
         #if os(iOS)
-        // iPhone: Settings (your account) sits in a bottom bar, search at the top (#86).
-        if sizeClass == .compact {
-            ToolbarItem(placement: .bottomBar) {
-                Button { showAccount = true } label: { Label("Settings", systemImage: "gearshape").labelStyle(.titleAndIcon) }
-            }
-        } else { accountItem }
+        if sizeClass != .compact { accountItem }   // iPhone: Settings is at the bottom, see iosList
         #else
         accountItem
         #endif
@@ -199,11 +194,17 @@ struct LibraryView: View {
             .navigationTitle("Summaries")
             .navigationBarTitleDisplayMode(sizeClass == .regular ? .inline : .automatic)
             .toolbar { accountButton }.highlights(store)
+            // iPhone: Settings (your account) sits at the bottom, search at the top (#86). An inset, so roomForPlayer
+            // can lift it above the player; a system bottom bar stays put and gets covered.
+            .safeAreaInset(edge: .bottom) {
+                if sizeClass == .compact {
+                    Button { showAccount = true } label: { Label("Settings", systemImage: "gearshape").frame(minHeight: 44).padding(.horizontal, 18).contentShape(Capsule()) }
+                        .font(.kernel(.body)).buttonStyle(.plain).foregroundStyle(amber).pillGlass()
+                }
+            }
+            .roomForPlayer()
     }
     #endif
-
-    /// A book you are partway through.
-    private func started(_ e: SummaryEntry) -> Bool { e.listen?.for == e.updatedAt && ((e.listen?.pos.ch ?? 0) > 0 || (e.listen?.pos.line ?? 0) > 0) }
 
     @ViewBuilder
     private var list: some View {
@@ -230,12 +231,12 @@ struct LibraryView: View {
             ContentUnavailableView("No summaries yet", systemImage: "books.vertical", description: Text("Summaries on this account show up here."))
         } else {
             // Books you are partway through come first; no group headers.
-            let rows = store.summaryIndex.filter { show == "all" || (Topics.keep(show, $0) ?? ((show == "started") == started($0))) }.sorted(by: sort, started: started)
+            let rows = store.summaryIndex.filter { Topics.keep(show, $0) }.sorted(by: sort)
             let q = query.trimmingCharacters(in: .whitespaces).lowercased()
             let shown = q.isEmpty ? rows : rows.filter { $0.title.lowercased().contains(q) || $0.content.lowercased().contains(q) }
             // The Goodreads shelves, folded so a few hundred read books do not bury the
             // summaries. Currently reading starts open; a search opens whatever it hits.
-            let shelves = [("Currently reading", store.goodreadsReading), ("Read on Goodreads, no summary yet", PhotoNext.shared.ordered(store.goodreadsQueue)), ("Want to read", store.goodreadsToRead)]
+            let shelves = [("Currently reading", DataStore.without(store.summaryIndex.filter { $0.finished != nil }.map(\.title), store.goodreadsReading)), ("Read on Goodreads, no summary yet", PhotoNext.shared.ordered(store.goodreadsQueue)), ("Want to read", store.goodreadsToRead)]
                 .map { ($0.0, q.isEmpty ? $0.1 : $0.1.filter { $0.title.lowercased().contains(q) || $0.author.lowercased().contains(q) }) }
                 .filter { !$0.1.isEmpty }
             Group {
@@ -268,7 +269,7 @@ struct LibraryView: View {
     @ViewBuilder
     private func listRows(_ shown: [SummaryEntry], _ shelves: [(String, [DataStore.GoodreadsBook])], _ q: String) -> some View {
         // The book you are partway through gets a card on top; it leaves the plain rows so it shows once.
-        let cont = q.isEmpty ? shown.first(where: started) : nil
+        let cont = q.isEmpty ? shown.first(where: \.started) : nil
         if Goal.shared.target > 0 && q.isEmpty { GoalRow().listRowSeparator(.hidden) }
         if let cont {
             #if os(macOS)
@@ -329,7 +330,7 @@ struct LibraryView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.title).font(.kernel(.body))
                 Group {
-                    if let pos = entry.listen?.pos, started(entry) { Text("Resume · Ch \(pos.ch + 1) · \(duration(minutes(entry.content)))") }
+                    if let pos = entry.listen?.pos, entry.started { Text("Resume · Ch \(pos.ch + 1) · \(duration(minutes(entry.content)))") }
                     else { Text("\(duration(minutes(entry.content)))") }
                 }
                 .font(.kernel(.footnote)).foregroundStyle(.secondary)

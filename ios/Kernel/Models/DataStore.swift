@@ -48,16 +48,10 @@ final class DataStore {
             let data = try? await URLSession.shared.data(from: url).0
             (reading, read, toRead) = (data.flatMap { try? JSONDecoder().decode(Out.self, from: $0) }?.books ?? [], [], [])
         } else { goodreadsReading = []; goodreadsToRead = []; goodreadsQueue = []; goodreadsRead = []; return }
-        let norm = { (s: String) in s.lowercased().replacingOccurrences(of: "[^a-z0-9]+", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces) }
-        // Split each title once: with 500 summaries and 500 read books this runs 250,000 times.
-        let have = summaryIndex.map { norm($0.title) }.filter { !$0.isEmpty }.map { (words: Set($0.split(separator: " ")), flat: $0.replacingOccurrences(of: " ", with: "")) }
         goodreadsReading = reading
         goodreadsToRead = toRead
         goodreadsRead = read
-        goodreadsQueue = read.filter { b in
-            let t = norm(b.title), words = Set(t.split(separator: " ")), flat = t.replacingOccurrences(of: " ", with: "")
-            return !have.contains { h in h.words.isSubset(of: words) || flat.contains(h.flat) }
-        }.sorted { ($0.readAt ?? "") > ($1.readAt ?? "") }
+        goodreadsQueue = Self.without(summaryIndex.map(\.title), read).sorted { ($0.readAt ?? "") > ($1.readAt ?? "") }
     }
 
     init() {
@@ -101,12 +95,12 @@ final class DataStore {
 
     /// Screenshot automation only: a believable shelf from the bundled sample summaries.
     private static func sampleShelf() -> [SummaryEntry] {
-        let picks = ["the-optimist", "the-contrarian", "ai-in-business", "data-science", "statistics-for-dummies", "good-feng-shui"]
-        let titles = ["the-optimist": "The Optimist", "the-contrarian": "The Contrarian", "ai-in-business": "AI in Business For Dummies",
+        let picks = ["hackers-and-painters", "effective-c", "ai-in-business", "data-science", "statistics-for-dummies", "good-feng-shui"]
+        let titles = ["hackers-and-painters": "Hackers and Painters", "effective-c": "Effective C", "ai-in-business": "AI in Business For Dummies",
                       "data-science": "Data Science For Dummies", "statistics-for-dummies": "Statistics For Dummies", "good-feng-shui": "Good Feng Shui"]
         // Verified by eye against the real editions (2026-10-02); the real shelf reads covers from its rows.
-        let covers = ["the-optimist": "https://covers.openlibrary.org/b/id/15154965-M.jpg",
-                      "the-contrarian": "https://covers.openlibrary.org/b/id/11433880-M.jpg",
+        let covers = ["hackers-and-painters": "https://covers.openlibrary.org/b/isbn/9780596006624-M.jpg",
+                      "effective-c": "https://images-na.ssl-images-amazon.com/images/P/1718504128.01.L.jpg",
                       "ai-in-business": "https://images-na.ssl-images-amazon.com/images/P/1394377347.01.L.jpg",
                       "data-science": "https://covers.openlibrary.org/b/id/13285377-M.jpg",
                       "statistics-for-dummies": "https://covers.openlibrary.org/b/id/9700982-M.jpg",
@@ -119,8 +113,8 @@ final class DataStore {
             // The real summaries are private and not in the repo; a CI checkout reads the public sample under each title.
             let file = { (n: String) in Bundle.main.url(forResource: n, withExtension: "md") ?? Bundle.main.url(forResource: n, withExtension: "md", subdirectory: "summaries") }
             guard let url = file(slug) ?? file("sample"), let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
-            // The Optimist is partway through, so the store shots show the Continue card.
-            let partway = slug == "the-optimist"
+            // Hackers and Painters is partway through, so the store shots show the Continue card.
+            let partway = slug == "hackers-and-painters"
             return SummaryEntry(rowID: nil, slug: slug, title: titles[slug] ?? slug, content: text, updatedAt: partway ? "snapshot" : nil,
                                 listen: partway ? ListenState(for: "snapshot", chapters: [:], pos: .init(ch: 3, line: 0)) : slug == "data-science" ? marked : nil, cover: covers[slug], shareToken: nil)
         }.sorted { $0.title < $1.title }
@@ -219,7 +213,7 @@ final class DataStore {
     static func shelf() -> [SummaryEntry] { CommandLine.flag("UITEST_SNAPSHOT") ? sampleShelf() : readCache() }
     /// The book you are partway through, from the rows kept on disk (or the screenshot shelf), for Continue my book.
     static func lastStarted() -> SummaryEntry? {
-        shelf().first { e in e.listen?.for == e.updatedAt && ((e.listen?.pos.ch ?? 0) > 0 || (e.listen?.pos.line ?? 0) > 0) }
+        shelf().first(where: \.started)
     }
 
     /// Your collections, A to Z. Same as the web's.

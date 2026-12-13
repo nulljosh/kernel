@@ -199,3 +199,18 @@ extension WebPage: NSViewRepresentable {
     func updateNSView(_ v: WKWebView, context: Context) {}
 }
 #endif
+
+extension DataStore {
+    /// Goodreads books that match none of these summary titles: every word of the title is in the Goodreads one, or the
+    /// two match with the spaces removed ("Feng Shui", "Fengshui"). Same rule as the web.
+    nonisolated static func without(_ titles: [String], _ shelf: [GoodreadsBook]) -> [GoodreadsBook] {
+        let norm = { (s: String) in s.lowercased().replacingOccurrences(of: "[^a-z0-9]+", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces) }
+        // Split each title once: with 500 summaries and 500 read books this runs 250,000 times.
+        let have = titles.map(norm).filter { !$0.isEmpty }.map { (words: Set($0.split(separator: " ")), flat: $0.replacingOccurrences(of: " ", with: "")) }
+        guard !have.isEmpty else { return shelf }
+        return shelf.filter { b in
+            let t = norm(b.title), words = Set(t.split(separator: " ")), flat = t.replacingOccurrences(of: " ", with: "")
+            return !have.contains { h in h.words.isSubset(of: words) || flat.contains(h.flat) }
+        }
+    }
+}

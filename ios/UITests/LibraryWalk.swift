@@ -193,7 +193,7 @@ final class LibraryWalk: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "UITEST_CONTINUE"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["The Optimist"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["Hackers and Painters"].waitForExistence(timeout: 15))
         sleep(2)
         saveTo("continue-my-book", XCUIScreen.main.screenshot())
     }

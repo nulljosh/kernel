@@ -3,8 +3,8 @@ set -euo pipefail
 SRC="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Documents/Misc/Books"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$ROOT/summaries"
-APP_DEST="$ROOT/ios/Kernel/Resources/summaries"
-mkdir -p "$DEST" "$APP_DEST"
+# Never copy these into ios/: anything in Kernel/Resources ships inside the app (ios/scripts/sample-shelf.sh).
+mkdir -p "$DEST"
 
 # ponytail: every write goes through here. A routine run on 2026-08-17 replaced a complete
 # 498KB summary with a stale 304KB copy and four chapters survived only because they were
@@ -56,7 +56,6 @@ for book_dir in "$SRC"/*/ "$SRC"/*/*/; do
   if [[ -n "$md" && -f "$md" ]]; then
     out_slug="$(basename "$md" -summary.md)"
     safe_cp "$md" "$DEST/$out_slug.md" || continue
-    safe_cp "$md" "$APP_DEST/$out_slug.md" || true
     echo "Synced: $out_slug.md (markdown)"
     continue
   fi
@@ -64,7 +63,6 @@ for book_dir in "$SRC"/*/ "$SRC"/*/*/; do
   pdf=("$book_dir"*-summary*.pdf)
   if [[ -f "${pdf[0]:-}" ]]; then
     pdftotext -layout "${pdf[0]}" "$DEST/$slug.md"
-    safe_cp "$DEST/$slug.md" "$APP_DEST/$slug.md" || true
     echo "Synced: $slug.md (pdftotext fallback)"
   fi
 done

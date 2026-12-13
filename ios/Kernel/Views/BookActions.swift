@@ -33,7 +33,7 @@ struct FinishedButton: View {
     let store: DataStore, slug: String
 
     var body: some View {
-        let done = store.summary(for: slug)?.notes?["finished"] != nil
+        let done = store.summary(for: slug)?.finished != nil
         Button { Task { await store.setFinished(!done, for: slug) } } label: {
             HStack(spacing: 4) { Image(systemName: done ? "checkmark.circle.fill" : "checkmark.circle"); Text(done ? "Finished" : "Mark finished") }
         }

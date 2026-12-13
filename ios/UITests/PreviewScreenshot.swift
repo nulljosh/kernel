@@ -9,7 +9,7 @@ final class PreviewScreenshot: XCTestCase {
         app.launch()
         sleep(8)   // covers load over the network; the iPad shot caught placeholders at 3
         snapshot("0Library")
-        let first = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Optimist'")).firstMatch
+        let first = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
         if first.waitForExistence(timeout: 5) {
             first.tap()
             sleep(3)
@@ -21,6 +21,30 @@ final class PreviewScreenshot: XCTestCase {
                 snapshot("2Chapter")
             }
         }
+    }
+
+    /// The README set: the library, a book, a chapter, and the player over the library. Run by scripts/shots.sh readme.
+    func testReadme() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
+        app.launch()
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
+        XCTAssertTrue(book.waitForExistence(timeout: 15))
+        sleep(8)   // covers load over the network
+        saveTo("Library", XCUIScreen.main.screenshot())
+        book.tap(); sleep(4)
+        saveTo("Summary", XCUIScreen.main.screenshot())
+        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Chapter 2'")).firstMatch   // below the key ideas
+        for _ in 0..<4 where !(chapter.exists && chapter.isHittable) { app.swipeUp(); sleep(1) }
+        chapter.tap(); sleep(4)
+        saveTo("Chapter", XCUIScreen.main.screenshot())
+        app.terminate()
+        app.launchArguments.append("UITEST_PLAYER")
+        app.launch()
+        XCTAssertTrue(app.descendants(matching: .any)["nowPlayingTitle"].firstMatch.waitForExistence(timeout: 15)); sleep(6)
+        let settings = app.buttons["Settings"].firstMatch
+        XCTAssertTrue(settings.exists && settings.isHittable, "the player must not cover Settings")
+        saveTo("Player", XCUIScreen.main.screenshot())
     }
 
     /// The Kernel Pro paywall from the StoreKit test file (Kernel.storekit); also the App Review image.
@@ -43,12 +67,12 @@ final class PreviewScreenshot: XCTestCase {
         XCTAssertTrue(open.waitForExistence(timeout: 10))
         open.tap()
         sleep(2)
-        save("signin", XCUIScreen.main.screenshot())
+        saveTo("signin", XCUIScreen.main.screenshot())
         let toggle = app.buttons["New here? Create an account"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
         toggle.tap()
         sleep(1)
-        save("create", XCUIScreen.main.screenshot())
+        saveTo("create", XCUIScreen.main.screenshot())
     }
 
     /// A real session on jaybulb-api: sign in with a QA account (TEST_RUNNER_QA_EMAIL and
@@ -180,7 +204,7 @@ final class PreviewScreenshot: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
         app.launch()
-        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Optimist'")).firstMatch
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 15)); book.tap()
         XCTAssertTrue(app.buttons["Download"].firstMatch.waitForExistence(timeout: 10), "a signed-in book should offer Download")
         sleep(1)
@@ -205,7 +229,7 @@ final class PreviewScreenshot: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
         app.launch()
-        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Optimist'")).firstMatch
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 15)); book.tap()
         let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Chapter 1'")).firstMatch
         XCTAssertTrue(chapter.waitForExistence(timeout: 20)); chapter.tap()
@@ -273,7 +297,7 @@ final class PreviewScreenshot: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
         app.launch()
-        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Optimist'")).firstMatch
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 15)); book.tap()
         sleep(3)
         saveTo("hero-0", XCUIScreen.main.screenshot())
@@ -326,7 +350,7 @@ final class PreviewScreenshot: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
         app.launch()
-        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Optimist'")).firstMatch
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 15))
         sleep(1)
         saveTo("ipad-library", XCUIScreen.main.screenshot())
@@ -361,7 +385,7 @@ final class PreviewScreenshot: XCTestCase {
         app.launchArguments.append("UITEST_SNAPSHOT")
         app.launch()
         sleep(4)
-        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Optimist'")).firstMatch
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 10)); book.tap()
         sleep(4)
         let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Chapter 1'")).firstMatch

@@ -2,11 +2,8 @@
 
 Every version of Kernel, newest first. Before 2026-10-28 the app was called Bookrank, and before that Uprighty, Spine and Books.
 
-
-
-
-
-
+## 20.1.1 (2026-12-13)
+Private book summaries no longer ship inside the iPhone and Mac apps. Builds up to 20.1.0 carried 17 of Joshua's as plain files; now a release build that holds any summary but the public sample fails. A book you mark finished leaves Currently playing, Continue, Resume and the Currently reading shelf, in the apps and on the web, and Not started no longer lists it. On iPhone the player sits above Settings instead of covering it. README screenshots come from one command, `sh ios/scripts/shots.sh readme`.
 ## 20.1.0 (2026-11-16)
 Add a book imports a PDF or EPUB you own on the web, iPhone, iPad and Mac, and summarizes each chapter for you (or keeps it word for word if you choose). Scanned PDFs are read on the device in the apps. Page photos and the document camera are gone. Signing in now lands on your summaries instead of leaving Settings open.
 ## 20.0.1 (2026-10-30)

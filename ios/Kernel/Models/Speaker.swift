@@ -22,7 +22,8 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     private(set) var playing = false
     private(set) var paused = false
     private(set) var loading = false
-    /// One narrator explains the chapter; on by default and remembered. The signed-out sample has no script to build, so it reads the notes.
+    var barHeight: CGFloat = 0
+    /// One narrator explains the chapter; on by default. The sample has no script, so it reads the notes.
     var explain: Bool = UserDefaults.standard.object(forKey: "bookrank.explain") as? Bool ?? true {
         didSet {
             UserDefaults.standard.set(explain, forKey: "bookrank.explain")

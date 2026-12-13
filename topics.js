@@ -11,5 +11,12 @@ const TOPICS = {
 
 const RE = Object.fromEntries(Object.entries(TOPICS).map(([t, ks]) => [t, new RegExp(`\\b(?:${ks.join('|')})\\b`, 'i')]));
 export const topicsOf = title => Object.keys(RE).filter(t => RE[t].test(title || ''));
+// Where you are with a book. One rule for the list, Resume and the Show filter; the same as SummaryEntry in Book.swift.
+const begun = r => !!(r.listen && r.listen.for === r.updated_at && r.listen.pos && (r.listen.pos.ch || r.listen.pos.line));
+/** Partway through: a saved place, and not marked finished. */
+export const inProgress = r => begun(r) && !r.notes?.finished;
+/** Whether a row stays under a Show filter: all, started, new, finished or "topic:<name>". */
+export const keeps = (show, r) => show === 'started' ? inProgress(r) : show === 'new' ? !begun(r) && !r.notes?.finished
+  : show === 'finished' ? !!r.notes?.finished : show.startsWith('topic:') ? topicsOf(r.title).includes(show.slice(6)) : true;
 /** The topics two books or more share, in the list's own order. */
 export const shelfTopics = titles => Object.keys(RE).filter(t => titles.filter(x => RE[t].test(x || '')).length >= 2);

@@ -18,9 +18,14 @@ enum Topics {
         all.filter { $0.re.firstMatch(in: title, range: NSRange(title.startIndex..., in: title)) != nil }.map(\.name)
     }
 
-    /// For the "finished" or a "topic:<name>" Show filter, whether the book stays; nil for any other filter.
-    static func keep(_ show: String, _ e: SummaryEntry) -> Bool? {
-        show == "finished" ? e.notes?["finished"] != nil : show.hasPrefix("topic:") ? of(e.title).contains(String(show.dropFirst(6))) : nil
+    /// Whether a book stays under a Show filter: all, started, new, finished or "topic:<name>". Same as keeps in topics.js.
+    static func keep(_ show: String, _ e: SummaryEntry) -> Bool {
+        switch show {
+        case "started": e.started
+        case "new": !e.begun && e.finished == nil
+        case "finished": e.finished != nil
+        default: show.hasPrefix("topic:") ? of(e.title).contains(String(show.dropFirst(6))) : true
+        }
     }
 
     /// The topics two books or more share.

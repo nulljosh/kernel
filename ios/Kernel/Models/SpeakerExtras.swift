@@ -118,3 +118,8 @@ private struct Paper: ViewModifier {
         if s.playing { s.natural = s.natural }
     }
 }
+
+extension Speaker {
+    /// Something is playing, paused or on its way, so the player bar is up.
+    var active: Bool { playing || paused || loading }
+}

@@ -201,7 +201,30 @@ struct Thumb: View {
     }
 }
 
+/// Keeps a page clear of the player. The bar is an inset around the navigation stack, and iOS does not pass that inset
+/// to the pages inside, so each page leaves the bar's height free itself. The Mac does pass it on.
+private struct PlayerRoom: ViewModifier {
+    var speaker = Speaker.shared
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: speaker.active ? speaker.barHeight : 0).allowsHitTesting(false) }
+    }
+}
+
 extension View {
+    @ViewBuilder func roomForPlayer() -> some View {
+        #if os(iOS)
+        modifier(PlayerRoom())
+        #else
+        self
+        #endif
+    }
+
+    /// A floating capsule: Liquid Glass on iOS 26 and macOS 26, the bar material before that.
+    @ViewBuilder func pillGlass() -> some View {
+        if #available(iOS 26, macOS 26, *) { glassEffect(.regular.interactive(), in: .capsule).padding(.bottom, 4) }
+        else { background(.bar, in: Capsule()).padding(.bottom, 4) }
+    }
+
     /// The player floats as Liquid Glass on iOS 26 and macOS 26; earlier systems keep the plain bar.
     @ViewBuilder func barGlass() -> some View {
         if #available(iOS 26, macOS 26, *) {

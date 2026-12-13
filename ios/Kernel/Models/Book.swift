@@ -70,17 +70,27 @@ struct ListenState: Codable {
     }
 }
 
+extension SummaryEntry {
+    /// You have a saved place in this text.
+    var begun: Bool { listen?.for == updatedAt && ((listen?.pos.ch ?? 0) > 0 || (listen?.pos.line ?? 0) > 0) }
+    /// The day you marked it finished, if you did.
+    var finished: String? { notes?["finished"] }
+    /// Partway through: begun and not marked finished. The one rule for the Continue card, Resume, Siri, CarPlay and
+    /// the widget. Same as inProgress in topics.js.
+    var started: Bool { begun && finished == nil }
+}
+
 extension [SummaryEntry] {
     /// The library in the order picked in Sort (recent, title, progress, short), books in progress first. Same orders as the web.
     /// ponytail: progress parses every book's chapters per call; cache it if a big library stutters.
-    func sorted(by sort: String, started: @escaping (SummaryEntry) -> Bool) -> [SummaryEntry] {
-        let frac = { (e: SummaryEntry) in started(e) ? Double((e.listen?.pos.ch ?? 0) + 1) / Double(Swift.max(1, parseChapters(e.content).count)) : 0 }
+    func sorted(by sort: String) -> [SummaryEntry] {
+        let frac = { (e: SummaryEntry) in e.started ? Double((e.listen?.pos.ch ?? 0) + 1) / Double(Swift.max(1, parseChapters(e.content).count)) : 0 }
         let by: [SummaryEntry] = switch sort {
         case "title": self.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         case "progress": self.sorted { frac($0) > frac($1) }
         case "short": self.sorted { $0.content.count < $1.content.count }
         default: self.sorted { ($0.updatedAt ?? "") > ($1.updatedAt ?? "") }
         }
-        return by.filter(started) + by.filter { !started($0) }
+        return by.filter(\.started) + by.filter { !$0.started }
     }
 }
