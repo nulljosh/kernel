@@ -41,7 +41,6 @@ History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in 
 - [ ] (Note "Kernel") Copy the UI and UX of this book tracking app: "Book Tracker" home with colored count tiles (All, Library, Wishlist, Not Owned, Statistics, Quotes), a pages-read / minutes-listened chart, reading statuses list (Unread, To read, Reading, Read, Not finished), floating + button. Screenshot: ~/Documents/Code/notes/attachments/2026-11-14/kernel-1.png
 
 ## Ingested 2026-11-18
-- [x] We got the ChatGPT for Dummies PDF.
 - [ ] Summarize-books skill should delete the HEIC scans of a book once we have a PDF.
 - [ ] Find PDFs for missing books and patch missing cover thumbnails (Claude AI for Dummies has no cover, notes/attachments/2026-11-18/22283-1.png).
 - [ ] Needs Zero to One (Peter Thiel). We bought it on Apple Books.
@@ -51,10 +50,8 @@ History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in 
 
 ## Ingested 2026-11-23
 
-- [x] **Kernel**: Mark as finished should remove the nook from currently reading
   - Obviously
   - It’s broken right now.
-- [x] **Kernel**: Kernel
   - Bottom audio bar overwrites or covers bottom nav.
   - Screenshots (not yet read): `notes/attachments/2026-11-23/22851-1.png`
 - [ ] **Kernel**: Claude for dummies
@@ -67,19 +64,13 @@ History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in 
 
 ## Ingested 2026-11-29
 - [ ] iOS app still opens the profile on launch; Egoism should go to Home Screen
-- [x] Refresh screenshots, make them consistent
 
 ## Ingested 2026-12-07
-- [x] README screenshots are still stale. "Asked 100x", so do this first.
 
 ## Ingested 2026-12-13
-- [x] (Note "Kernel") "Update ingest skill to organize books folders first." The skill is `summarize-books`.
-- [x] (Note "Kernel") "Is the tool to ingest and summarize in the repo?" Half: the upload is (`scripts/import-summaries.py`), the steps that read a PDF and write the summary are the `summarize-books` skill in dotfiles.
 - [ ] (Note "Kernel") "Ingest all new raw files."
 
 ## Book loop, 2026-12-13
-- [x] Kuhn (all 13 chapters), ChatGPT 4 to 18, Coding with AI: summarized and imported. Covers set for Kuhn, Coding with AI and Claude.
-- [x] Claude 17 to 22, Video Game Design 15 to 19 and glossary: imported.
 - [ ] Cocoa Design Patterns (intro, 1 to 6), Designing Data-Intensive Applications (preface, 1, 2) and iOS Development at Scale (intro, 1, 2). Photos are already read to text. Delete the photos only after each import is checked.
 - [ ] Data Science For Dummies 1 to 19 are 400-byte placeholders, not summaries, and their photos are gone. Needs the PDF.
 - [ ] Ship 20.1.1 to the Mac App Store first, then iPhone.
