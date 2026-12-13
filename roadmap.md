@@ -74,5 +74,5 @@ History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in 
 
 ## Ingested 2026-12-13
 - [ ] (Note "Kernel") "Update ingest skill to organize books folders first." The skill is `summarize-books`.
-- [ ] (Note "Kernel") "Is the tool to ingest and summarize in the repo?"
+- [x] (Note "Kernel") "Is the tool to ingest and summarize in the repo?" Half: the upload is (`scripts/import-summaries.py`), the steps that read a PDF and write the summary are the `summarize-books` skill in dotfiles.
 - [ ] (Note "Kernel") "Ingest all new raw files."
