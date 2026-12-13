@@ -82,6 +82,6 @@ History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in 
 - [x] Claude 17 to 22, Video Game Design 15 to 19 and glossary: imported.
 - [ ] Cocoa Design Patterns (intro, 1 to 6), Designing Data-Intensive Applications (preface, 1, 2) and iOS Development at Scale (intro, 1, 2). Photos are already read to text. Delete the photos only after each import is checked.
 - [ ] Data Science For Dummies 1 to 19 are 400-byte placeholders, not summaries, and their photos are gone. Needs the PDF.
-- [ ] Live Mac 20.0.1 has 17 private summaries inside it. Ship 20.1.1 to replace it.
+- [ ] Ship 20.1.1 to the Mac App Store first, then iPhone.
 - [ ] iOS 20.1.0 was rejected. Reading why needs a fresh App Store Connect web sign-in.
 - [ ] Check the player gap on iPad (roomForPlayer is only checked on iPhone).

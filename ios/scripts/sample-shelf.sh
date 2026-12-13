@@ -1,6 +1,5 @@
 #!/bin/sh
-# Runs at the end of every app build (project.yml). Book summaries are private and must never ship: builds up to
-# 20.1.0 carried 17 of them inside the app. Debug builds get a few, for screenshots; a Release build that holds any
+# Runs at the end of every app build (project.yml). Book summaries are private and must never ship. Debug builds get a few, for screenshots; a Release build that holds any
 # summary but sample.md fails here.
 set -e
 res="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH"
