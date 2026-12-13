@@ -10,9 +10,9 @@ Alongside it runs Kernel Pro, the paid-to-free plan. Kernel and five other apps 
 
 - The book pass is done (2026-12-13). Every page photo in iCloud Books is summarized, imported and cleared. Missing chapters are in `docs/summary-gaps.md`; each needs its PDF from Joshua.
 - Kernel 20.2.0 is pushed to git. The web half is live. No store build has been submitted. Mac 20.0.1 is live. iOS 20.1.0 is rejected in App Store Connect, and the reason needs a fresh App Store Connect web sign-in.
-- The web was deployed on 2026-12-13 with the older `functions/api/speak.js` and `apple.js`, because the Kernel Pro receipt change (809abcd) waits for approval. Until then, deploy from a worktree with those two files checked out from `809abcd^`.
+- The web was deployed on 2026-12-13 with the older `functions/api/speak.js` and `apple.js`, because the Kernel Pro receipt change (9c456d2) waits for approval. Until then, deploy from a worktree with those two files checked out from `9c456d2^`.
 - Kernel Pro products: monthly $4.99, yearly $39.99, three-day trial, every territory except China. Review notes tell the reviewer where Pro lives: sign in, Account, Listening, Kernel Pro.
-- The server accepts a live subscription (commit 809abcd). It is not deployed yet, and KERNEL_FREE_SINCE is not set yet.
+- The server accepts a live subscription (commit 9c456d2). It is not deployed yet, and KERNEL_FREE_SINCE is not set yet.
 - Paid-to-free queue: Epiphany has its Pro subscription products (monthly $1.99, yearly $14.99, 7-day trial), but its paywall review screenshot and submission are still needed. Patois, Machaon, Talli and Melete are not started.
 
 ## Next, in order
