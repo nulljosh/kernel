@@ -61,3 +61,33 @@ struct ContinueCard: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+/// The Show filter as one row of pills with counts: where you are with a book, then its topics.
+struct FilterRow: View {
+    let filters: [(tag: String, name: String, count: Int)]
+    let current: String
+    let pick: (String) -> Void
+
+    var body: some View {
+        ScrollViewReader { row in ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(filters, id: \.tag) { f in
+                    let on = f.tag == current
+                    Button { withAnimation(.snappy) { pick(f.tag) } } label: {
+                        HStack(spacing: 6) {
+                            Text(LocalizedStringKey(f.name)).fontWeight(on ? .semibold : .regular)
+                            Text("\(f.count)").monospacedDigit().opacity(0.75)
+                        }
+                        .font(.kernel(.subheadline)).foregroundStyle(on ? AnyShapeStyle(onAmber) : AnyShapeStyle(.primary))
+                        .padding(.horizontal, 14).frame(minHeight: 36)
+                        .background(on ? AnyShapeStyle(amber) : AnyShapeStyle(.quaternary.opacity(0.5)), in: Capsule())
+                        .frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+        }
+        .scrollClipDisabled()
+        .onAppear { if current != "all" { row.scrollTo(current, anchor: .center) } } }   // the one in use starts in sight
+    }
+}

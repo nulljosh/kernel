@@ -57,9 +57,9 @@
     <div class="goal" id="goal"></div>
     <div class="today hide" id="today"><h4>Today's five</h4><ol></ol><button type="button" id="todayDone">Done for today</button></div>
     <input type="search" id="find" class="hide" placeholder="Search your summaries" aria-label="Search your summaries" autocomplete="off">
+    <div class="filters hide" id="show" role="group" aria-label="Show"></div>
     <div class="sortbar hide" id="sortbar">
       <select id="sort" aria-label="Sort"><option value="recent">Recently edited</option><option value="title">Title</option><option value="progress">Progress</option><option value="short">Shortest first</option></select>
-      <select id="show" aria-label="Show"><option value="all">All books</option><option value="started">In progress</option><option value="new">Not started</option></select>
       <button type="button" id="marksBtn" class="hide">Highlights</button>
     </div>
     <ul class="list" id="list"></ul>
@@ -112,7 +112,7 @@ installKeys();
 import { mount, shareUrl, chapters } from './listen.js';
 import { findLine } from './search.js';
 import { thumbs } from './thumbs.js';
-import { shelfTopics, inProgress, keeps } from './topics.js';
+import { shelfFilters, inProgress, keeps } from './topics.js';
 import { lines as meaningLines, closest, related } from './meaning.js';
 import { card, yearCard } from './card.js';
 import { parseExport } from './goodreads-export.js';
@@ -558,7 +558,6 @@ $('marksBtn').onclick = () => {
 $('marksBack').onclick = () => show('listView');
 const pref = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
 $('sort').onchange = () => { try { localStorage.setItem('kernel.sort', $('sort').value); } catch {} load(); };
-$('show').onchange = () => { try { localStorage.setItem('kernel.show', $('show').value); } catch {} load(); };
 async function load() {
   listen?.stop();
   await flush(send);   // saves made offline go first, or the list would show them undone
@@ -571,11 +570,20 @@ async function load() {
   // shelf follows. Progress lives on the row (`listen.pos`), so this survives devices.
   const started = inProgress;   // not the ones you marked finished
   // Sort and filter, remembered in this browser. Progress and length need the text, fetched once.
-  // Show: all, started, new, or a topic (topics.js) that two books or more share.
-  const topics = shelfTopics(data.map(r => r.title));
-  $('show').replaceChildren(...[['all', 'All books'], ['started', 'In progress'], ['new', 'Not started'], ['finished', 'Finished'], ...topics.map(t => ['topic:' + t, t])].map(([v, l]) => new Option(l, v)));
-  let show = pref('kernel.show', 'all'); if (show.startsWith('topic:') && !topics.includes(show.slice(6))) show = 'all';
-  const sort = $('sort').value = pref('kernel.sort', 'recent'); $('show').value = show;
+  // Show: where you are with a book, or a topic two books or more share (topics.js), as a row of pills with counts.
+  const filters = shelfFilters(data);
+  let show = pref('kernel.show', 'all'); if (!filters.some(f => f[0] === show)) show = 'all';
+  const at = $('show').scrollLeft, focused = $('show').contains(document.activeElement);
+  $('show').replaceChildren(...filters.map(([v, name, n]) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', onclick: () => { try { localStorage.setItem('kernel.show', v); } catch {} load(); } });
+    b.setAttribute('aria-pressed', v === show);
+    b.append(Object.assign(document.createElement('span'), { textContent: name }), Object.assign(document.createElement('small'), { textContent: n })); return b;
+  }));
+  $('show').classList.toggle('hide', filters.length < 2);
+  const bar = $('show'), on = bar.querySelector('[aria-pressed=true]'); bar.scrollLeft = at;
+  if (on.offsetLeft < at || on.offsetLeft + on.offsetWidth > at + bar.clientWidth) bar.scrollLeft = on.offsetLeft - 48;   // the one in use stays in sight
+  if (focused) on.focus({ preventScroll: true });
+  const sort = $('sort').value = pref('kernel.sort', 'recent');
   $('sortbar').classList.toggle('hide', data.length < 2);
   if (sort === 'progress' || sort === 'short') await allTexts(data);
   const len = r => (texts?.[r.id] || '').length;
@@ -583,7 +591,6 @@ async function load() {
   const order = { title: (a, b) => a.title.localeCompare(b.title), progress: (a, b) => frac(b) - frac(a), short: (a, b) => len(a) - len(b) }[sort];
   const shown = data.filter(r => keeps(show, r));
   if (order) shown.sort(order);   // recent is the server's order
-  if (!shown.length && data.length) $('listMsg').textContent = show === 'started' ? 'Nothing in progress.' : 'Every book is started.';
   // Then your collections, A to Z, then everything in none of them.
   const rest = shown.filter(r => !started(r));
   const names = [...new Set(data.map(r => r.collection).filter(Boolean))].sort((a, b) => a.localeCompare(b));

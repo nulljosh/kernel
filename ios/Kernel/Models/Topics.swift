@@ -28,6 +28,15 @@ enum Topics {
         }
     }
 
+    /// The filters worth offering, each with its count. One that holds nothing, or every book, says nothing new.
+    /// Same as shelfFilters in topics.js.
+    static func filters(_ es: [SummaryEntry]) -> [(tag: String, name: String, count: Int)] {
+        let fixed = [("all", "All books"), ("started", "In progress"), ("new", "Not started"), ("finished", "Finished")]
+        return (fixed + shelf(es.map(\.title)).map { ("topic:" + $0, $0) })
+            .map { f in (tag: f.0, name: f.1, count: es.filter { keep(f.0, $0) }.count) }
+            .filter { $0.tag == "all" || ($0.count > 0 && $0.count < es.count) }
+    }
+
     /// The topics two books or more share.
     static func shelf(_ titles: [String]) -> [String] {
         all.map(\.name).filter { t in titles.filter { of($0).contains(t) }.count >= 2 }

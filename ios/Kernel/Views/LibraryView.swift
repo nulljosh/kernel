@@ -11,7 +11,7 @@ struct LibraryView: View {
     @State private var query = ""
     @State private var meaning: [Meaning.Hit] = []
     @AppStorage("kernel.sort") private var sort = "recent"   // recent, title, progress, short; same keys as the web
-    @AppStorage("kernel.show") private var show = "all"      // all, started, new
+    @AppStorage("kernel.show") private var show = "all"      // see Topics.keep
     @State private var openShelves: Set<String> = ["Currently reading"]
     private static let shelfIcon = ["Currently reading": "book", "Read on Goodreads, no summary yet": "checkmark.circle", "Want to read": "bookmark"]
     @State private var showSample = false
@@ -164,12 +164,8 @@ struct LibraryView: View {
                     Picker("Sort", selection: $sort) {
                         Text("Recently edited").tag("recent"); Text("Title").tag("title"); Text("Progress").tag("progress"); Text("Shortest first").tag("short")
                     }
-                    Picker("Show", selection: $show) {
-                        Text("All books").tag("all"); Text("In progress").tag("started"); Text("Not started").tag("new"); Text("Finished").tag("finished")
-                        ForEach(Topics.shelf(store.summaryIndex.map(\.title)), id: \.self) { Text(LocalizedStringKey($0)).tag("topic:" + $0) }
-                    }
-                } label: { Image(systemName: "line.3.horizontal.decrease") }
-                .accessibilityLabel("Sort and filter")
+                } label: { Image(systemName: "arrow.up.arrow.down") }
+                .accessibilityLabel("Sort")
             }
         }
         #if os(iOS)
@@ -231,7 +227,9 @@ struct LibraryView: View {
             ContentUnavailableView("No summaries yet", systemImage: "books.vertical", description: Text("Summaries on this account show up here."))
         } else {
             // Books you are partway through come first; no group headers.
-            let rows = store.summaryIndex.filter { Topics.keep(show, $0) }.sorted(by: sort)
+            let filters = Topics.filters(store.summaryIndex)
+            let now = filters.contains { $0.tag == show } ? show : "all"   // the last book left this filter, or its topic is gone
+            let rows = store.summaryIndex.filter { Topics.keep(now, $0) }.sorted(by: sort)
             let q = query.trimmingCharacters(in: .whitespaces).lowercased()
             let shown = q.isEmpty ? rows : rows.filter { $0.title.lowercased().contains(q) || $0.content.lowercased().contains(q) }
             // The Goodreads shelves, folded so a few hundred read books do not bury the
@@ -241,9 +239,9 @@ struct LibraryView: View {
                 .filter { !$0.1.isEmpty }
             Group {
                 #if os(macOS)
-                List(selection: $selected) { listRows(shown, shelves, q) }.listStyle(.sidebar)
+                List(selection: $selected) { filterRow(filters, now); listRows(shown, shelves, q) }.listStyle(.sidebar)
                 #else
-                List { listRows(shown, shelves, q) }.frame(maxWidth: 680).frame(maxWidth: .infinity).listStyle(.plain)
+                List { filterRow(filters, now); listRows(shown, shelves, q) }.frame(maxWidth: 680).frame(maxWidth: .infinity).listStyle(.plain)
                 #endif
             }
             #if os(iOS)
@@ -264,6 +262,11 @@ struct LibraryView: View {
                 if let at = Goodreads.shared.data?.at, at.timeIntervalSinceNow < -3600 || CommandLine.flag("GOODREADS_SYNC"), await Goodreads.shared.sync() { await store.loadGoodreads(id) }
             }
         }
+    }
+
+    @ViewBuilder
+    private func filterRow(_ filters: [(tag: String, name: String, count: Int)], _ now: String) -> some View {
+        if filters.count > 1 { FilterRow(filters: filters, current: now) { show = $0 }.listRowSeparator(.hidden) }
     }
 
     @ViewBuilder

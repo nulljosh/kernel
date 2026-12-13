@@ -50,6 +50,8 @@ final class KernelTests: XCTestCase {
         let all = [done, reading, fresh, doneUnplayed]
         let kept = { (show: String) in all.filter { Topics.keep(show, $0) }.map(\.title) }
         XCTAssertEqual(kept("started"), ["A"]); XCTAssertEqual(kept("new"), ["C"]); XCTAssertEqual(kept("finished"), ["B", "D"]); XCTAssertEqual(kept("all").count, 4)
+        XCTAssertEqual(Topics.filters(all).map { "\($0.tag) \($0.count)" }, ["all 4", "started 1", "new 1", "finished 2"])
+        XCTAssertEqual(Topics.filters([fresh]).map(\.tag), ["all"])   // "Not started" would be the whole shelf, so it is not offered
         XCTAssertEqual(all.sorted(by: "title").first?.title, "A")
         let gr = ["How AI Thinks: A Guide", "Fiend"].map { DataStore.GoodreadsBook(title: $0, author: "", cover: nil, url: nil, readAt: nil, rating: nil) }
         XCTAssertEqual(DataStore.without(["How AI Thinks"], gr).map(\.title), ["Fiend"])

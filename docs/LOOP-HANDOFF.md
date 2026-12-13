@@ -9,7 +9,7 @@ Alongside it runs Kernel Pro, the paid-to-free plan. Kernel and five other apps 
 ## Where things stand
 
 - The book pass is done (2026-12-13). Every page photo in iCloud Books is summarized, imported and cleared. Missing chapters are in `docs/summary-gaps.md`; each needs its PDF from Joshua.
-- Kernel 20.1.1 is pushed to git. The web half is live. No store build has been submitted. Mac 20.0.1 is live. iOS 20.1.0 is rejected in App Store Connect, and the reason needs a fresh App Store Connect web sign-in.
+- Kernel 20.2.0 is pushed to git. The web half is live. No store build has been submitted. Mac 20.0.1 is live. iOS 20.1.0 is rejected in App Store Connect, and the reason needs a fresh App Store Connect web sign-in.
 - The web was deployed on 2026-12-13 with the older `functions/api/speak.js` and `apple.js`, because the Kernel Pro receipt change (809abcd) waits for approval. Until then, deploy from a worktree with those two files checked out from `809abcd^`.
 - Kernel Pro products: monthly $4.99, yearly $39.99, three-day trial, every territory except China. Review notes tell the reviewer where Pro lives: sign in, Account, Listening, Kernel Pro.
 - The server accepts a live subscription (commit 809abcd). It is not deployed yet, and KERNEL_FREE_SINCE is not set yet.
@@ -17,7 +17,7 @@ Alongside it runs Kernel Pro, the paid-to-free plan. Kernel and five other apps 
 
 ## Next, in order
 
-1. Ship 20.1.1 to the Mac App Store first, then iPhone. Submitting needs Joshua's yes.
+1. Ship 20.2.0 to the Mac App Store first, then iPhone. Submitting needs Joshua's yes.
 2. Check the player gap on iPad (roomForPlayer is only checked on iPhone). Then the open feature rows in roadmap.md, toward the next major.
 3. Kernel Pro: deploy the server (functions/api/speak.js and apple.js) and set KERNEL_FREE_SINCE only after Kernel is approved, then flip Kernel from $0.99 to free in App Store Connect. Then Epiphany's screenshot and submission, then Patois, Machaon, Talli and Melete, one at a time.
 4. Do not submit any app without Joshua's yes. Use the asc CLI with ASC_BYPASS_KEYCHAIN=1, never the App Store Connect dashboard.

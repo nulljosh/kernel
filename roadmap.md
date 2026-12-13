@@ -68,10 +68,9 @@ History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in 
 ## Ingested 2026-12-07
 
 ## Ingested 2026-12-13
-- [ ] (Note "Kernel") Needs better organization.
 - [ ] (Note "Kernel") More like Audible: read the whole book aloud, not only the summary. Question: how close can it get within copyright? Likely line: a file the reader owns, read on their own device.
 
 ## Book loop, 2026-12-13
-- [ ] Ship 20.1.1 to the Mac App Store first, then iPhone.
+- [ ] Ship 20.2.0 to the Mac App Store first, then iPhone.
 - [ ] iOS 20.1.0 was rejected. Reading why needs a fresh App Store Connect web sign-in.
 - [ ] Check the player gap on iPad (roomForPlayer is only checked on iPhone).

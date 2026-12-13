@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { topicsOf, shelfTopics, inProgress, keeps } from '../topics.js';
+import { topicsOf, shelfTopics, shelfFilters, inProgress, keeps } from '../topics.js';
 
 assert.deepEqual(topicsOf('AI Investing for Dummies'), ['AI and tech', 'Money']);
 assert.deepEqual(topicsOf('Calculus For Dummies'), ['Science and math']);
@@ -12,4 +12,7 @@ const row = (title, ch, finished) => ({ title, updated_at: 'v', listen: { for: '
 const all = [row('A', 3), row('B', 3, true), row('C', 0), row('D', 0, true)], kept = show => all.filter(r => keeps(show, r)).map(r => r.title).join('');
 assert.deepEqual(['started', 'new', 'finished', 'all'].map(kept), ['A', 'C', 'BD', 'ABCD']);
 assert.equal(inProgress({ title: 'E', updated_at: 'v2', listen: { for: 'v1', pos: { ch: 3 } } }), false);   // the text changed since
+// The filter row: counts, and nothing that is empty or the whole shelf.
+assert.deepEqual(shelfFilters(all).map(f => f.join(' ')), ['all All books 4', 'started In progress 1', 'new Not started 1', 'finished Finished 2']);
+assert.deepEqual(shelfFilters([row('How AI Thinks', 0), row('AI in Business', 0), row('Fiend', 0)]).map(f => f[0] + f[2]), ['all3', 'topic:AI and tech2']);
 console.log('topics ok');

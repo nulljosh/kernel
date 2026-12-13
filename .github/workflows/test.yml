@@ -36,6 +36,7 @@ jobs:
           [ -n "$name" ] || name=$(xcrun simctl list devices available | grep -oE 'iPhone [0-9]+ Pro Max' | sort -V | tail -1)
           [ -n "$name" ] || name=$(xcrun simctl list devices available | grep -oE 'iPhone [0-9]+[A-Za-z ]*' | head -1 | sed 's/ *$//')
           echo "SIM=$name" >> "$GITHUB_ENV"; echo "simulator: $name"
+          xcrun simctl bootstatus "$name" -b   # booted before the tests, or the first UI walk times out launching the app (2026-12-13)
       - name: Unit tests
         run: |
           set -o pipefail

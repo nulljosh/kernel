@@ -21,6 +21,7 @@ body.focus .lp-body { grid-template-columns:1fr; } body.focus main { max-width:4
 /* Phones: the title takes the full width and its buttons sit under it, as in the apps. */
 @media (max-width:560px) { #listView > .bar { flex-direction:column; align-items:stretch; gap:0.75rem; } #listView > .bar h1 { font-size:2rem; } }
 input, textarea { font:inherit; width:100%; padding:0.55rem 0.75rem; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--bg2); color:var(--text); }
+input[type=checkbox] { width:auto; accent-color:var(--accent); vertical-align:-2px; margin-right:2px; }
 textarea { min-height:60vh; resize:vertical; line-height:1.6; }
 .gate { max-width:360px; margin:clamp(1rem,7vh,4rem) auto 0; text-align:center; }
 .gate-icon { width:72px; height:72px; border-radius:18px; margin:0 auto 1.5rem; display:block; }
@@ -98,3 +99,7 @@ select, .sortbar select, #goal select, .lp-controls select, .textsize select { a
 input:not([type=checkbox]):not([type=file]) { min-height:44px; border-radius:12px; }
 #find { padding-left:42px; border-radius:12px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='5.2' fill='none' stroke='%238e8e93' stroke-width='1.8'/%3E%3Cpath d='M11 11l3.5 3.5' stroke='%238e8e93' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:15px center; background-size:16px; }
 :focus { outline:none; } :focus-visible { outline:none; box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent); }
+/* The Show filter: one row of pills that scrolls sideways on a phone. */
+.filters { position:relative; display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; margin:16px -3px 8px; padding:3px; } .filters::-webkit-scrollbar { display:none; }
+.filters button { flex:none; border:1px solid var(--border2); background:transparent; color:var(--text); } .filters small { opacity:.75; font-variant-numeric:tabular-nums; }
+.filters button[aria-pressed=true] { background:var(--accent); color:var(--bg); border-color:transparent; font-weight:600; }

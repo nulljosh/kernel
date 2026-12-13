@@ -54,21 +54,26 @@ final class LibraryWalk: XCTestCase {
         app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES"]   // no -kernel.sort here: an argument would pin the setting
         app.launch()
         // The toolbar redraws after each pick, so wait for the menu and the item every time (CI's simulator is slower).
-        func pick(_ item: String) {
-            let menu = app.buttons["Sort and filter"].firstMatch
+        func sort(_ item: String) {
+            let menu = app.buttons["Sort"].firstMatch
             XCTAssertTrue(menu.waitForExistence(timeout: 15)); menu.tap()
             let b = app.buttons[item].firstMatch
             XCTAssertTrue(b.waitForExistence(timeout: 5)); b.tap()
             sleep(1)
         }
-        pick("All books")   // settings persist between runs
-        pick("Shortest first")
-        sleep(1)
+        // The filters are a row of pills on the library, each with its count.
+        func show(_ name: String) {
+            let b = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+            XCTAssertTrue(b.waitForExistence(timeout: 15), name); b.tap()
+            sleep(1)
+            XCTAssertTrue(b.isSelected, "\(name) should be the filter in use")
+        }
+        show("All books")   // settings persist between runs
+        sort("Shortest first")
         saveTo("sort-short", XCUIScreen.main.screenshot())
-        pick("In progress")
-        sleep(1)
+        show("In progress")
         saveTo("show-started", XCUIScreen.main.screenshot())
-        pick("All books"); pick("Recently edited")   // back to the defaults, so later store shots are not filtered
+        show("All books"); sort("Recently edited")   // back to the defaults, so later store shots are not filtered
     }
 
     /// Search by meaning: words that are not in the book still find the line that means it. On the device, no network.

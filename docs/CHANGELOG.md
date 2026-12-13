@@ -2,6 +2,8 @@
 
 Every version of Kernel, newest first. Before 2026-10-28 the app was called Bookrank, and before that Uprighty, Spine and Books.
 
+## 20.2.0 (2026-12-13)
+The library is organized by a row of pills at the top: All books, In progress, Not started, Finished, then your topics, each with its count. They were hidden in a menu before. An empty filter is never offered, and one that empties goes back to All books. Same row in the apps and on the web. The web's "Summarize each chapter" box sits beside its label again.
 ## 20.1.1 (2026-12-13)
 A release build now fails if it holds any summary but the public sample. A book you mark finished leaves Currently playing, Continue, Resume and the Currently reading shelf, in the apps and on the web, and Not started no longer lists it. On iPhone the player sits above Settings instead of covering it. README screenshots come from one command, `sh ios/scripts/shots.sh readme`.
 ## 20.1.0 (2026-11-16)

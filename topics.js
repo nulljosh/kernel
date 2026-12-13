@@ -20,3 +20,7 @@ export const keeps = (show, r) => show === 'started' ? inProgress(r) : show === 
   : show === 'finished' ? !!r.notes?.finished : show.startsWith('topic:') ? topicsOf(r.title).includes(show.slice(6)) : true;
 /** The topics two books or more share, in the list's own order. */
 export const shelfTopics = titles => Object.keys(RE).filter(t => titles.filter(x => RE[t].test(x || '')).length >= 2);
+/** The filters worth offering, each with its count: [value, name, count]. One that holds nothing, or every book, says nothing new. */
+export const shelfFilters = rows => [['all', 'All books'], ['started', 'In progress'], ['new', 'Not started'], ['finished', 'Finished'],
+  ...shelfTopics(rows.map(r => r.title)).map(t => ['topic:' + t, t])]
+  .map(([v, name]) => [v, name, rows.filter(r => keeps(v, r)).length]).filter(([v, , n]) => v === 'all' || (n && n < rows.length));
