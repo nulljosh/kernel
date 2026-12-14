@@ -74,3 +74,6 @@ History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in 
 - [ ] Ship 20.2.0 to the Mac App Store first, then iPhone.
 - [ ] iOS 20.1.0 was rejected. Reading why needs a fresh App Store Connect web sign-in.
 - [ ] Check the player gap on iPad (roomForPlayer is only checked on iPhone).
+
+## Ingested 2026-12-14
+- [ ] (Note "Kernel") "More raw books need organizing + delete folders for books that are finished." Book folders are under iCloud Documents/Misc/Books.
