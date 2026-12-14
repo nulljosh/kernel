@@ -13,7 +13,7 @@ percent of what is already stored; FORCE=1 overrides. Same guard as sync-summari
 import getpass, json, os, pathlib, subprocess, sys, urllib.parse, urllib.request
 
 API = os.environ.get("SPARK_API", "https://api.jaybulb.com")
-OWNER_ID = "e4a89c93-6b53-49be-93eb-8ada05198c69"
+OWNER_ID = "8defb545-5aeb-4654-bc74-45aaeebcbd84"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SUMMARIES = pathlib.Path(os.environ.get("SUMMARIES_DIR", ROOT / "summaries"))
 SHRINK = int(os.environ.get("SHRINK_PCT", "80"))
