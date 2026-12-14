@@ -1,4 +1,4 @@
-# Summary gaps (2026-12-13)
+# Summary gaps (2026-12-14)
 
 Checked chapter by chapter against each summary file. Nothing here can be filled from what is on disk unless it says so.
 
@@ -10,9 +10,14 @@ Checked chapter by chapter against each summary file. Nothing here can be filled
 | Agentic AI For Dummies | 12 to 16 (16 only in part) | 1 to 11, and the end of 16 |
 | Becoming Steve Jobs | 1 to 4, 11 to 17 (4, 11 and 12 only in part) | 5 to 10, and the rest of 4, 11 and 12 |
 | Video Game Design For Dummies | 1 to 9, 13 to 19 | 10 to 12 |
-| Cocoa Design Patterns | Introduction, 1 to 6 | 7 to 32 |
-| Designing Data-Intensive Applications | Preface, 1, 2 | 3 to 12 |
-| iOS Development at Scale | Introduction, 1, 2 | 3 to 17 |
+| Cocoa Design Patterns | Introduction, 1 to 9 | 10 to 32 |
+| Designing Data-Intensive Applications | Preface, 1 to 6, Part II opener | 7 to 12 |
+| iOS Development at Scale | Introduction, 1 to 4 | 5 to 17 |
+| Spooky Canada | Introduction, 1, 2 | 3 on |
+| Dive Into Algorithms | Introduction, 1 to 3 | 4 on |
+| Math for Programming | Introduction, 1 to 3 | 4 on |
+| Math for Security | Introduction, 1, 2 | 3 on |
+| Software Project Management For Dummies | Introduction, 1 | 2 on |
 
 ## Thin chapters
 
