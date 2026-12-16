@@ -5,8 +5,8 @@ Chapter summaries of the books you own, read or listen to, on the web, iPhone, i
 **Old names kept on purpose** (renaming breaks installs, settings or the API): bundle id `com.heyitsmejosh.spine`, `spine-theme`, the `bookrank_summaries` table, `bookrank.*` UserDefaults and localStorage keys, the `bookrank` onboarding key, the `bookrank-data` cache, the `X-Bookrank-App` header, the KMP package `com.nulljosh.bookrank`, the Pages project `bookrank`, the Mac profile "Bookrank Mac App Store", and bookrank.jaybulb.com (the old host, still served beside kernel.jaybulb.com, which is canonical).
 
 ## Map
-- `library.html`: the web app (your summaries, the player, highlights, Ask, Goodreads). Its data layer is `rows`; every read goes through `cached()` so it works offline.
-- `listen.js` + `listen.css`: the player, shared by `library.html` and `share.html`. `marks.js` merges highlights, `goal.js` the weekly goal.
+- `web/`: the whole website. `web/library.html` is the web app (your summaries, the player, highlights, Ask, Goodreads). Its data layer is `rows`; every read goes through `cached()` so it works offline.
+- `web/listen.js` + `listen.css`: the player, shared by `library.html` and `share.html`. `marks.js` merges highlights, `goal.js` the weekly goal.
 - `outbox.js` (web) and `Outbox.swift` (apps) hold saves made offline; `i18n.js` and `ios/Kernel/Localizable.xcstrings` carry French, Spanish and German. New fixed text needs a translation in both.
 - `spark.js`: the client for jaybulb-api (api.jaybulb.com). `functions/api/`: speak, narrate, ask, summarize, goodreads, apple receipts, pay. The whole picture is `docs/ARCHITECTURE.md`.
 - `sw.js`: the service worker. Bump `CACHE` on every web change that touches a precached file.
@@ -14,7 +14,7 @@ Chapter summaries of the books you own, read or listen to, on the web, iPhone, i
 - `books.json`: feeds the public /api, the MCP tools and cover matching.
 - Deploy the web: `sh scripts/build-site.sh` then `npx wrangler pages deploy dist --project-name bookrank --branch main --commit-dirty=true`. A push deploys nothing.
 
-Docs live in `docs/`, tests in `test/`, scripts in `scripts/`. The web app files stay at the root because Pages serves them from there.
+Docs live in `docs/`, tests in `test/`, scripts in `scripts/`. The website lives in `web/`, the brand kit in `brand/`; `scripts/build-site.sh` joins them into `dist/`. `functions/` stays at the root because wrangler looks for it there. Nothing else goes loose in the root.
 
 ## Rules
 - **KV writes run out.** A new voice line costs 4 puts, and the free plan allows 1,000 a day. Never leave a `put` unguarded in `speak.js`; `spend` stops paid voices when it cannot count.

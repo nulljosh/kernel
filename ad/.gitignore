@@ -1,5 +1,6 @@
 cut/
-ad.mp3
+*.mp3
+*.wav
+*.mp4
 align.json
-kernel-ad.mp4
 shots/walk.mov

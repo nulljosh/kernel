@@ -11,7 +11,7 @@
 // ships in the bundle; a KV round trip would add latency for a file that only changes when
 // someone edits it here.
 
-import books from '../../books.json' with { type: 'json' };
+import books from '../../web/books.json' with { type: 'json' };
 
 const MAX_LIMIT = 100;
 const DEFAULT_LIMIT = 20;

@@ -17,9 +17,9 @@ import json, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BOOKS = ROOT / "books.json"
+BOOKS = ROOT / "web/books.json"
 CACHE = ROOT / "scripts" / "covers.json"  # slug -> cover URL, so re-runs cost no requests
-UA = "bookrank.jaybulb.com cover lookup (kernel)"
+UA = "kernel-cover-lookup/1.0"
 SLUG = re.compile(r"goodreads\.com/book/show/([^\"?]+)")
 
 

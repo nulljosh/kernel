@@ -32,7 +32,6 @@
 		27E1DD64DF68F214B45D74CB /* Goal.swift in Sources */ = {isa = PBXBuildFile; fileRef = A849BD03EBC174F2FFE54D4A /* Goal.swift */; };
 		2B17B7865DD62CF46BF23E4F /* ToggleIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E12B00D200582798742517 /* ToggleIntent.swift */; };
 		2B74D800C355932888DD26BA /* StudyViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FDA77A1586E4C2F1342CB0E /* StudyViews.swift */; };
-		2CCE05C8A136F2D80832FE7D /* goodreads-export.js in Resources */ = {isa = PBXBuildFile; fileRef = 80F606F811C028208A2BC559 /* goodreads-export.js */; };
 		2CFA0E400E0D1D38BA872F70 /* API.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75F4E8FFFECCDF017CFF9483 /* API.swift */; };
 		2D22E7FC1961723E71545049 /* WidgetFeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4D1C8308572FB76ACF005C1 /* WidgetFeed.swift */; };
 		2E7C473755BE443C32332247 /* books.json in Resources */ = {isa = PBXBuildFile; fileRef = AAB8DB870805E0D468BF923B /* books.json */; };
@@ -48,6 +47,7 @@
 		3DF8061E6FA0295373D8D194 /* WidgetFeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4D1C8308572FB76ACF005C1 /* WidgetFeed.swift */; };
 		3E23EF187C70DB7602BB46F0 /* Kindle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93033291FD3C083A496ECC0 /* Kindle.swift */; };
 		3E80D7C9704493BF7BA89CAE /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C110E896A31BA878678B4AF /* Intents.swift */; };
+		42AFB9C30DCBD8DA9E5DE43C /* Kernel.icon in Resources */ = {isa = PBXBuildFile; fileRef = 8852A72025FB2F8EEB16AF44 /* Kernel.icon */; };
 		4340AD27703B3A0C81C395B2 /* sample.md in Resources */ = {isa = PBXBuildFile; fileRef = D4426B0F1E4ABEE1A8FBE43C /* sample.md */; };
 		446430E59725102456EF42D5 /* HighlightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C24DF3A97A8C08A72C74B5 /* HighlightsView.swift */; };
 		45CE77ADC37826235076160A /* KernelSans-Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 27964BCEEC32FD8FCABD5DF8 /* KernelSans-Bold.otf */; };
@@ -69,9 +69,9 @@
 		6539F6EAE152BB3329E74AA8 /* AuthStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FB1817D952E630F014265C /* AuthStore.swift */; };
 		669D57B6A0864203977E7B2C /* Outbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = B418C71886BBCDA4C7D77C4A /* Outbox.swift */; };
 		66FA3A9E0BF6F1B90DCF99C4 /* AddPagesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6E725F291428741C2DC63FE /* AddPagesView.swift */; };
-		670187A13FCDD35DCBEBF3C9 /* Kernel.icon in Resources */ = {isa = PBXBuildFile; fileRef = 28F2279A9A1CB974E6CE26AD /* Kernel.icon */; };
 		6892694E45629DB122D66720 /* AddPagesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6E725F291428741C2DC63FE /* AddPagesView.swift */; };
 		69797B18E555C8B2249B0112 /* InboxImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8043810585BC44FD3AEECAF /* InboxImport.swift */; };
+		69F1ED9DE30BAA904493BC27 /* goodreads-parse.js in Resources */ = {isa = PBXBuildFile; fileRef = DA9C28B7ACFBF7129023A960 /* goodreads-parse.js */; };
 		6B7E27DC5B47B2E39C58132D /* SummaryDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 474F2B34359A0AAD47074F04 /* SummaryDetailView.swift */; };
 		6C8B57571F2B2344EAFD461C /* CarPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E70696310B093DF4DB71E8 /* CarPlay.swift */; };
 		6CD61BE9DE06CED37947EC9D /* NowPlaying.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39AB081ED5D2B0F3ABE43AB8 /* NowPlaying.swift */; };
@@ -98,7 +98,6 @@
 		7D91AC8FE21BD77013D341A7 /* EmptyStates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6372CE246108E47F43F82313 /* EmptyStates.swift */; };
 		803B548EAA4AA4A95EB1F49F /* CarPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E70696310B093DF4DB71E8 /* CarPlay.swift */; };
 		80BD2E4062F6A2D29CAF6B1C /* PlayerBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 706C79B39012060E094ED3A4 /* PlayerBar.swift */; };
-		882032A3DA5CCDA7144C7A1D /* goodreads-export.js in Resources */ = {isa = PBXBuildFile; fileRef = 80F606F811C028208A2BC559 /* goodreads-export.js */; };
 		8EAB011874B6025CE7D03B55 /* KernelSans-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A47DFF9E51A5C87B1AACD310 /* KernelSans-Italic.ttf */; };
 		91C415CFDA9075D5D7042AD3 /* Ebook.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7033956A451A6A740DBEDBF /* Ebook.swift */; };
 		91F5416A612BA14C21E4C45E /* KernelWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63DDF21C40031895E52C6117 /* KernelWidgets.swift */; };
@@ -120,7 +119,6 @@
 		ACCB449D99F0182EE6A02236 /* ShareView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2C516FF1EBCD79FEEEB0CFA /* ShareView.swift */; };
 		AD42C274C025C2507F73F186 /* ErrorLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77227AA9D8E08DE7D4BAA0B6 /* ErrorLog.swift */; };
 		ADAC3091BB380871DA2A244D /* ProView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91A7E48293234207435593E0 /* ProView.swift */; };
-		AEF39CDBDB3E4637A6AF044A /* goodreads-parse.js in Resources */ = {isa = PBXBuildFile; fileRef = 93C297DC0982C944762380D7 /* goodreads-parse.js */; };
 		AF0F0C145F186B833E7C466E /* Topics.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBABAAF6830C003A8BE8E6C7 /* Topics.swift */; };
 		B057561980863A3A3C7129DF /* Inbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DC8189B3E0AA39B0CCA6314 /* Inbox.swift */; };
 		B36F0C2C58643588AF88C076 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E21D9EB6A3F3D7AD9ADF6D8E /* Localizable.xcstrings */; };
@@ -141,6 +139,7 @@
 		CE07B90FC1190BF1CE69DD83 /* StudyViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FDA77A1586E4C2F1342CB0E /* StudyViews.swift */; };
 		CF8195898C51A6BFA200D9C8 /* AskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7553A26F78E2CFC07C8E8C6D /* AskView.swift */; };
 		D12FF4622CE8F058B45883AE /* SnapshotHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34FF7AFBD9AF2A74C9FCF5D3 /* SnapshotHelper.swift */; };
+		D38DCA6094E79CB457F049FA /* goodreads-parse.js in Resources */ = {isa = PBXBuildFile; fileRef = DA9C28B7ACFBF7129023A960 /* goodreads-parse.js */; };
 		D4615545AD53FDA0841B2EEB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DFFB1269057E127A040B9672 /* Assets.xcassets */; };
 		D470113015BA41ABC9A2BC58 /* Topics.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBABAAF6830C003A8BE8E6C7 /* Topics.swift */; };
 		D565C3A78EC5B90DC5167013 /* LiveListen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25D2790342906ACA09570911 /* LiveListen.swift */; };
@@ -148,7 +147,8 @@
 		D63E6A6B8F231D6504401456 /* LibraryWalk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 856723BDA9B438B185F67005 /* LibraryWalk.swift */; };
 		D84D644F5D0E2C5DD531C208 /* HighlightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C24DF3A97A8C08A72C74B5 /* HighlightsView.swift */; };
 		DA3546C6E2C6AFBCAAB2387C /* Study.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E5E5547CBBADD9080F8D961 /* Study.swift */; };
-		DD645625E3601F018202F4DA /* Kernel.icon in Resources */ = {isa = PBXBuildFile; fileRef = 28F2279A9A1CB974E6CE26AD /* Kernel.icon */; };
+		DDBC80815471748DC3A4F75F /* goodreads-export.js in Resources */ = {isa = PBXBuildFile; fileRef = 41C80DD10B301617B1A4BE03 /* goodreads-export.js */; };
+		DE4E5C2A3C01DF44A5A03620 /* goodreads-export.js in Resources */ = {isa = PBXBuildFile; fileRef = 41C80DD10B301617B1A4BE03 /* goodreads-export.js */; };
 		DFF212C05C515848174AE351 /* Spotlight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0881CC0060AEE79428999FE2 /* Spotlight.swift */; };
 		E1571319D10CEC3C668E3AB9 /* LocalData.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB42B85672810BED71114D61 /* LocalData.swift */; };
 		E1DAAFF0A9136A82FBA6D304 /* Book.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFD53A14FC46AD38DFFFA927 /* Book.swift */; };
@@ -164,9 +164,9 @@
 		F32152999FACB72DD8645343 /* KernelSans-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4BDA98DFB7F5538965D9B6C7 /* KernelSans-BoldItalic.ttf */; };
 		F5D34F362488A7DD2DADE92F /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED27DE465914D0C6444A386E /* StatsView.swift */; };
 		F7C5BBBC7B5C9F3E4AC9723D /* NowPlaying.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39AB081ED5D2B0F3ABE43AB8 /* NowPlaying.swift */; };
-		F7D405CA6423FBFA213E6E20 /* goodreads-parse.js in Resources */ = {isa = PBXBuildFile; fileRef = 93C297DC0982C944762380D7 /* goodreads-parse.js */; };
 		FD448C9A829C3DE83D0F1875 /* KernelSans-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = 957C80D998A1AC994E7FD9B8 /* KernelSans-Medium.otf */; };
 		FDD2B88F7FC93EC43D72A433 /* AuthStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FB1817D952E630F014265C /* AuthStore.swift */; };
+		FF27ECF490588A78ED618914 /* Kernel.icon in Resources */ = {isa = PBXBuildFile; fileRef = 8852A72025FB2F8EEB16AF44 /* Kernel.icon */; };
 		FFFBDA37D66055E4D74656C7 /* KernelApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF805AA6C2148C3ABD263FF3 /* KernelApp.swift */; };
 /* End PBXBuildFile section */
 
@@ -247,7 +247,6 @@
 		24258C8F8C16CC8576EE2683 /* SpeedWalk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedWalk.swift; sourceTree = "<group>"; };
 		25D2790342906ACA09570911 /* LiveListen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveListen.swift; sourceTree = "<group>"; };
 		27964BCEEC32FD8FCABD5DF8 /* KernelSans-Bold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "KernelSans-Bold.otf"; sourceTree = "<group>"; };
-		28F2279A9A1CB974E6CE26AD /* Kernel.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = Kernel.icon; sourceTree = "<group>"; };
 		29A3854E0210223CC5024821 /* Speaker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Speaker.swift; sourceTree = "<group>"; };
 		2EE1A29C92CB7A038AEFAC56 /* KernelShare.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = KernelShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		30E89FDE042DF5AF90F2C756 /* CommandPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandPalette.swift; sourceTree = "<group>"; };
@@ -255,6 +254,7 @@
 		34FF7AFBD9AF2A74C9FCF5D3 /* SnapshotHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotHelper.swift; sourceTree = "<group>"; };
 		39AB081ED5D2B0F3ABE43AB8 /* NowPlaying.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlaying.swift; sourceTree = "<group>"; };
 		3CBDE31C13E7C542B57DF9C8 /* PhotoNext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoNext.swift; sourceTree = "<group>"; };
+		41C80DD10B301617B1A4BE03 /* goodreads-export.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "goodreads-export.js"; sourceTree = "<group>"; };
 		44143EBB20DFD72FEE93B4B2 /* KernelMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = KernelMac.entitlements; sourceTree = "<group>"; };
 		44A6A07A84C932C63B346AE7 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		474F2B34359A0AAD47074F04 /* SummaryDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummaryDetailView.swift; sourceTree = "<group>"; };
@@ -281,13 +281,12 @@
 		76DC0692BF3E7057D9688487 /* BookActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookActions.swift; sourceTree = "<group>"; };
 		77227AA9D8E08DE7D4BAA0B6 /* ErrorLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorLog.swift; sourceTree = "<group>"; };
 		7B5D7D7D8E4B96BA7A8ED69B /* Kernel.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Kernel.entitlements; sourceTree = "<group>"; };
-		80F606F811C028208A2BC559 /* goodreads-export.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "goodreads-export.js"; sourceTree = "<group>"; };
 		8457AA46B272289E03D54157 /* Narrator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Narrator.swift; sourceTree = "<group>"; };
 		856723BDA9B438B185F67005 /* LibraryWalk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryWalk.swift; sourceTree = "<group>"; };
+		8852A72025FB2F8EEB16AF44 /* Kernel.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = Kernel.icon; sourceTree = "<group>"; };
 		8917EA02FB6A28868C756F74 /* Nudge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Nudge.swift; sourceTree = "<group>"; };
 		91770BC0DC008038C080C201 /* topics.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = topics.json; sourceTree = "<group>"; };
 		91A7E48293234207435593E0 /* ProView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProView.swift; sourceTree = "<group>"; };
-		93C297DC0982C944762380D7 /* goodreads-parse.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "goodreads-parse.js"; sourceTree = "<group>"; };
 		957C80D998A1AC994E7FD9B8 /* KernelSans-Medium.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "KernelSans-Medium.otf"; sourceTree = "<group>"; };
 		970B6EDFC536C3F30CA7C666 /* WidgetPublish.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetPublish.swift; sourceTree = "<group>"; };
 		9C9F810A2EE7CDD4B516ADEF /* Kernel.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Kernel.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -311,6 +310,7 @@
 		D4426B0F1E4ABEE1A8FBE43C /* sample.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = sample.md; sourceTree = "<group>"; };
 		D6E725F291428741C2DC63FE /* AddPagesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddPagesView.swift; sourceTree = "<group>"; };
 		D7C24DF3A97A8C08A72C74B5 /* HighlightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighlightsView.swift; sourceTree = "<group>"; };
+		DA9C28B7ACFBF7129023A960 /* goodreads-parse.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "goodreads-parse.js"; sourceTree = "<group>"; };
 		DB42B85672810BED71114D61 /* LocalData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalData.swift; sourceTree = "<group>"; };
 		DDB58A46E3C7CDBCBF3C08A1 /* KeychainHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainHelper.swift; sourceTree = "<group>"; };
 		DFFB1269057E127A040B9672 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -353,7 +353,7 @@
 				BC1AADD74EBA0362D0D7CC88 /* KernelSans-Semibold.otf */,
 			);
 			name = fonts;
-			path = ../fonts;
+			path = ../web/fonts;
 			sourceTree = "<group>";
 		};
 		1A2FED814490F5B9BF67D7D0 /* UITests */ = {
@@ -490,17 +490,6 @@
 			path = KernelWatch;
 			sourceTree = "<group>";
 		};
-		C33E2ACDD5A8E7A09AEAB085 /* kernel */ = {
-			isa = PBXGroup;
-			children = (
-				80F606F811C028208A2BC559 /* goodreads-export.js */,
-				93C297DC0982C944762380D7 /* goodreads-parse.js */,
-				28F2279A9A1CB974E6CE26AD /* Kernel.icon */,
-			);
-			name = kernel;
-			path = ..;
-			sourceTree = "<group>";
-		};
 		CF328E10257CC6DC3272EEFF /* Share */ = {
 			isa = PBXGroup;
 			children = (
@@ -511,16 +500,27 @@
 			path = Share;
 			sourceTree = "<group>";
 		};
+		E6D6F5EF219702E901CA5D22 /* web */ = {
+			isa = PBXGroup;
+			children = (
+				41C80DD10B301617B1A4BE03 /* goodreads-export.js */,
+				DA9C28B7ACFBF7129023A960 /* goodreads-parse.js */,
+			);
+			name = web;
+			path = ../web;
+			sourceTree = "<group>";
+		};
 		F3C8B680AD9BD3B1C3777E0C = {
 			isa = PBXGroup;
 			children = (
+				8852A72025FB2F8EEB16AF44 /* Kernel.icon */,
 				0E26F8CC828070D4E6EE2F07 /* fonts */,
 				FBA8AD8272F433C19F1171F0 /* Kernel */,
-				C33E2ACDD5A8E7A09AEAB085 /* kernel */,
 				B639F1186DEF4C633D487E80 /* KernelWatch */,
 				CF328E10257CC6DC3272EEFF /* Share */,
 				79D335B6625713AE7E396B15 /* Tests */,
 				1A2FED814490F5B9BF67D7D0 /* UITests */,
+				E6D6F5EF219702E901CA5D22 /* web */,
 				2DCABE1617D698FA8A212C41 /* Widgets */,
 				3BEFBFF1973B1DD95CDE5364 /* Products */,
 			);
@@ -790,7 +790,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				99A95C82729E2AFBF7FDEAA8 /* Assets.xcassets in Resources */,
-				DD645625E3601F018202F4DA /* Kernel.icon in Resources */,
+				42AFB9C30DCBD8DA9E5DE43C /* Kernel.icon in Resources */,
 				45CE77ADC37826235076160A /* KernelSans-Bold.otf in Resources */,
 				5DF53F17E4F000361BDFC400 /* KernelSans-BoldItalic.ttf in Resources */,
 				8EAB011874B6025CE7D03B55 /* KernelSans-Italic.ttf in Resources */,
@@ -799,8 +799,8 @@
 				D617FAA22554FBE8456BD192 /* KernelSans-Semibold.otf in Resources */,
 				B36F0C2C58643588AF88C076 /* Localizable.xcstrings in Resources */,
 				C2B26317A76AB98D25A2E216 /* books.json in Resources */,
-				2CCE05C8A136F2D80832FE7D /* goodreads-export.js in Resources */,
-				AEF39CDBDB3E4637A6AF044A /* goodreads-parse.js in Resources */,
+				DE4E5C2A3C01DF44A5A03620 /* goodreads-export.js in Resources */,
+				D38DCA6094E79CB457F049FA /* goodreads-parse.js in Resources */,
 				4340AD27703B3A0C81C395B2 /* sample.md in Resources */,
 				50C11E5FB151357B7E17D0B6 /* topics.json in Resources */,
 			);
@@ -811,7 +811,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D4615545AD53FDA0841B2EEB /* Assets.xcassets in Resources */,
-				670187A13FCDD35DCBEBF3C9 /* Kernel.icon in Resources */,
+				FF27ECF490588A78ED618914 /* Kernel.icon in Resources */,
 				4B7E78989E303989CF5093AC /* KernelSans-Bold.otf in Resources */,
 				F32152999FACB72DD8645343 /* KernelSans-BoldItalic.ttf in Resources */,
 				92AA9D935A513FE6702F507A /* KernelSans-Italic.ttf in Resources */,
@@ -820,8 +820,8 @@
 				E55BCBA74CB56A40AB05BF22 /* KernelSans-Semibold.otf in Resources */,
 				647DD44F3E5C566CA0D538B7 /* Localizable.xcstrings in Resources */,
 				2E7C473755BE443C32332247 /* books.json in Resources */,
-				882032A3DA5CCDA7144C7A1D /* goodreads-export.js in Resources */,
-				F7D405CA6423FBFA213E6E20 /* goodreads-parse.js in Resources */,
+				DDBC80815471748DC3A4F75F /* goodreads-export.js in Resources */,
+				69F1ED9DE30BAA904493BC27 /* goodreads-parse.js in Resources */,
 				B99ED828E6CE500BF35CABC3 /* sample.md in Resources */,
 				E6454719002FDAC5E181073F /* topics.json in Resources */,
 			);

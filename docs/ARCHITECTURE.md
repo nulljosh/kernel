@@ -1,10 +1,12 @@
 # Architecture
 
-![How Kernel fits together](../architecture.svg)
+![How Kernel fits together](architecture.svg)
 
 Your summaries live in one table on jaybulb-api (api.jaybulb.com, a Cloudflare Worker on D1). The web, iPhone, iPad and Mac all sign in there and read the same rows. Everything that costs money or needs a key (the narrator, the voices, book summaries, Ask, payments) runs as Pages Functions beside the website at kernel.jaybulb.com. Goodreads is read on your own device and never touches either server. The rules every platform shares are in [CLAUDE.md](../CLAUDE.md).
 
 ## Web
+
+All of it is in `web/`, except the brand kit in `brand/`. `scripts/build-site.sh` puts them together in `dist/`.
 
 | File | What it owns |
 |---|---|
@@ -26,7 +28,7 @@ Your summaries live in one table on jaybulb-api (api.jaybulb.com, a Cloudflare W
 | `public-profile.js` | Someone's public profile, and your switches for yours |
 | `sw.js` | Service worker: the shelf and every book work offline |
 | `onboarding.js`, `webmcp.js` | First-run pages; WebMCP tools for agents in the browser ([API](API.md)) |
-| `tokens.css`, `devices.css`, `brand/`, `screens/` | Design tokens, landing frames, the brand kit at /brand, the landing's iPhone screens |
+| `tokens.css`, `brand/`, `screens/` | Design tokens, the brand kit at /brand, the landing's iPhone screens |
 
 ## Apps
 

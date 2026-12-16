@@ -5,8 +5,8 @@
   1080
  ],
  "fps": 30,
- "font": "../fonts/KernelSans-Medium.otf",
- "font_bold": "../fonts/KernelSans-Bold.otf",
+ "font": "../web/fonts/KernelSans-Medium.otf",
+ "font_bold": "../web/fonts/KernelSans-Bold.otf",
  "font_size": 100,
  "palette": {
   "paper": "#faf8f4",

@@ -1,4 +1,4 @@
-import '../goodreads-parse.js';
+import '../web/goodreads-parse.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const { shelf, status, day } = globalThis.GR;

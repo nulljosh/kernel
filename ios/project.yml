@@ -20,12 +20,12 @@ targets:
       - Widgets/ToggleIntent.swift
       - Widgets/Inbox.swift
       - Widgets/ShareView.swift
-      - ../Kernel.icon
-      - path: ../goodreads-parse.js
+      - Kernel.icon
+      - path: ../web/goodreads-parse.js
         buildPhase: resources
-      - path: ../goodreads-export.js
+      - path: ../web/goodreads-export.js
         buildPhase: resources
-      - path: ../fonts
+      - path: ../web/fonts
         includes: ["*.otf", "*.ttf"]
         buildPhase: resources
     info:
@@ -165,12 +165,12 @@ targets:
       - Widgets/WidgetFeed.swift
       - Widgets/ToggleIntent.swift
       - Widgets/Inbox.swift
-      - ../Kernel.icon
-      - path: ../goodreads-parse.js
+      - Kernel.icon
+      - path: ../web/goodreads-parse.js
         buildPhase: resources
-      - path: ../goodreads-export.js
+      - path: ../web/goodreads-export.js
         buildPhase: resources
-      - path: ../fonts
+      - path: ../web/fonts
         includes: ["*.otf", "*.ttf"]
         buildPhase: resources
     info:

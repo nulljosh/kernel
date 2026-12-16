@@ -3,11 +3,13 @@
 .asc-artifacts/
 .asc/artifacts/
 .asc/runs/
+.asc/release/
 **/.asc/artifacts/
 **/.asc/UploadExportOptions.plist
 xcuserdata/
 
 # ASC metadata working dirs (pulled from App Store Connect, not source of truth)
+metadata/
 metadata-mac/
 
 summaries/

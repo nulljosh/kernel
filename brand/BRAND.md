@@ -5,7 +5,7 @@ a summary that ends on a seed: the kernel of a book
 ## The mark
 Three lines of a page, the last one short, ending on a seed: a summary that keeps the kernel of a book. The seed is the same outline as the full stop in Kernel Sans, so the icon, the wordmark ("Kernel.") and every sentence end on one mark.
 
-- `../Kernel.icon` is the source of truth (Icon Composer). Light and dark fills are set in it.
+- `../ios/Kernel.icon` is the source of truth (Icon Composer). Light and dark fills are set in it.
 - `../icon.svg` is the flat copy for READMEs (shown at 80 px). `icon-1024.png` is the App Store icon, no alpha.
 - `mark.svg` is the glyph alone in `currentColor` for your own background.
 - Clear space equal to the width of the glyph's thickest stroke. Smallest size 16 px.

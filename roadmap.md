@@ -1,7 +1,7 @@
 ## Next: 20.2.0 in the stores
 The major stays at 20. One version per App Store submission, no tags in between (see CLAUDE.md).
 
-- [ ] iPhone 20.2.0: build uploaded and the missing Terms of Use link (the 3.1.2 rejection) is in the description. Not resubmitted yet.
+- [ ] iPhone and iPad 20.2.0: in review since 2026-12-15, with the two Pro products and the Terms of Use link Apple asked for.
 - [ ] Mac 20.2.0: in review since 2026-12-15. Fixed after that build, so they ship in 20.2.1: Key ideas listed chapters instead of ideas, the Continue label vanished when the window was not in front, and the command palette icons were blue.
 - [ ] Mac: Kernel Pro is hidden in 20.2.0. Bring it back (AccountView, `ProOffer.ask`) once Apple approves the two Pro products.
 
@@ -67,8 +67,6 @@ History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in 
 - [ ] (Note "Kernel") More like Audible: read the whole book aloud, not only the summary. Question: how close can it get within copyright? Likely line: a file the reader owns, read on their own device.
 
 ## Book loop, 2026-12-13
-- [ ] Ship 20.2.0 to the Mac App Store first, then iPhone.
-- [ ] iOS 20.1.0 was rejected. Reading why needs a fresh App Store Connect web sign-in.
 - [ ] Check the player gap on iPad (roomForPlayer is only checked on iPhone).
 
 ## Ingested 2026-12-14

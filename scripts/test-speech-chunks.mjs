@@ -1,7 +1,7 @@
 // The read-aloud chunker (listen.js): every chunk <= 200 chars, no text dropped, offsets
 // point back into the line (Chrome truncates long utterances, so chunking is required).
 import assert from 'node:assert/strict';
-import { chunk, plain } from '../listen.js';
+import { chunk, plain } from '../web/listen.js';
 
 for (const text of [
   'Short one.',

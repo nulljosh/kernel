@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { fallbackCover } from '../covers.js';
+import { fallbackCover } from '../web/covers.js';
 const a = decodeURIComponent(fallbackCover('The Great Gatsby'));
 assert.match(a, /^data:image\/svg\+xml,<svg/); assert.match(a, />TG</);
 assert.equal(fallbackCover('The Great Gatsby'), fallbackCover('The Great Gatsby'));

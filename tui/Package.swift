@@ -11,7 +11,8 @@ let package = Package(
         .executableTarget(
             name: "kernel-tui",
             dependencies: ["SwiftTUI"],
-            path: "tui"
+            path: ".",
+            sources: ["main.swift"]
         )
     ]
 )

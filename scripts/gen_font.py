@@ -22,7 +22,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(HERE, "fonts")
+OUT = os.path.join(HERE, "web", "fonts")
 SOURCE = "https://cdn.jsdelivr.net/npm/@fontsource/geist-sans@5.3.0/"
 WEIGHTS = {"Regular": 400, "Medium": 500, "Semibold": 600, "Bold": 700}
 # Italics for quotes and highlights: Fontsource has none, so these come from Vercel's own package as TrueType,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write ios/Kernel/Resources/books.json (the app's ranked list) from the root books.json.
+"""Write ios/Kernel/Resources/books.json (the app's ranked list) from the web/books.json.
 
 books.json is the only file to hand-edit. The web shelf, picks, library and
 book_rankings.md outputs were retired 2026-09-21.
@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BOOKS = ROOT / "books.json"
+BOOKS = ROOT / "web/books.json"
 
 # Hard requirements: without these the row cannot be rendered at all.
 REQUIRED = {
@@ -76,7 +76,7 @@ def write_ios(books):
 
 def topics_json():
     """The JSON object literal in topics.js, checked, for Topics.swift."""
-    js = (ROOT / "topics.js").read_text()
+    js = (ROOT / "web/topics.js").read_text()
     body = js[js.index("const TOPICS = ") + 15:js.index("};") + 1]
     return json.dumps(json.loads(body), indent=2, ensure_ascii=False) + "\n"
 
