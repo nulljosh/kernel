@@ -1,0 +1,14 @@
+{
+  "en-US": {
+    "shared": "- Import a PDF or EPUB you own and get each chapter summarized\n- A row of filters at the top: in progress, not started, finished and your topics\n- Finished books leave Continue and Currently reading",
+    "ios": "- Kernel Pro: natural voices for every chapter, with a 3-day free trial. Reading, summaries and the device voice stay free"
+  },
+  "es-ES": {
+    "shared": "- Importa un PDF o EPUB tuyo y obtén un resumen de cada capítulo\n- Una fila de filtros arriba: en curso, sin empezar, terminados y tus temas\n- Los libros terminados salen de Continuar y de Leyendo ahora",
+    "ios": "- Kernel Pro: voces naturales para cada capítulo, con 3 días de prueba gratis. La lectura, los resúmenes y la voz del dispositivo siguen siendo gratis"
+  },
+  "de-DE": {
+    "shared": "- Importiere ein eigenes PDF oder EPUB und erhalte jedes Kapitel zusammengefasst\n- Eine Filterzeile oben: angefangen, nicht begonnen, beendet und deine Themen\n- Beendete Bücher verschwinden aus Fortsetzen und Aktuelle Lektüre",
+    "ios": "- Kernel Pro: natürliche Stimmen für jedes Kapitel, mit 3 Tagen kostenlos zum Testen. Lesen, Zusammenfassungen und die Gerätestimme bleiben kostenlos"
+  }
+}
