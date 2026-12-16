@@ -171,7 +171,7 @@ struct SummaryDetailView: View {
                 .contentTransition(.symbolEffect(.replace))
         }
         .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large)
-        .tint(amber).foregroundStyle(Color("OnAccent"))
+        .tint(amber).modifier(OnAmber())
         .disabled(speaker.chapters.isEmpty)
     }
 

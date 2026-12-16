@@ -1,7 +1,8 @@
 ## Next: 20.2.0 in the stores
 The major stays at 20. One version per App Store submission, no tags in between (see CLAUDE.md).
 
-- [ ] iPhone 20.2.0: waits on the reason Apple rejected 20.1.0, which needs an App Store Connect web sign-in. Check first: the description has no Terms of Use link, which `asc validate` flags for apps with subscriptions.
+- [ ] iPhone 20.2.0: build uploaded and the missing Terms of Use link (the 3.1.2 rejection) is in the description. Not resubmitted yet.
+- [ ] Mac 20.2.0: in review since 2026-12-15. Fixed after that build, so they ship in 20.2.1: Key ideas listed chapters instead of ideas, the Continue label vanished when the window was not in front, and the command palette icons were blue.
 - [ ] Mac: Kernel Pro is hidden in 20.2.0. Bring it back (AccountView, `ProOffer.ask`) once Apple approves the two Pro products.
 
 ## 19.x: gaps from the 19.0 Mobbin pass (2026-10-30)

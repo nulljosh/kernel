@@ -12,6 +12,18 @@ func duration(_ m: Int) -> String { m < 60 ? "\(m) min" : m % 60 == 0 ? "\(m / 6
 
 /// Kernel gold (brand/BRAND.md): #a56200 in light, #f5b83d in dark. `onAmber` is the text on it.
 let amber = Color("AccentColor")
+
+/// Text on a gold button. The Mac greys the button when its window is behind another, so the label goes
+/// back to the normal text colour there or it disappears.
+struct OnAmber: ViewModifier {
+    #if os(macOS)
+    @Environment(\.controlActiveState) private var state
+    private var front: Bool { state != .inactive }
+    #else
+    private let front = true
+    #endif
+    func body(content: Content) -> some View { content.foregroundStyle(front ? Color("OnAccent") : .primary) }
+}
 let onAmber = Color("OnAccent")
 
 /// The bar that keeps playback reachable: a progress line, chapter and book, play/pause, stop.

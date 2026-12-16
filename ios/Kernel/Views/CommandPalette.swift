@@ -49,7 +49,7 @@ struct CommandPalette: View {
             Divider()
             List(shown) { i in
                 Button { i.run(); dismiss() } label: {
-                    HStack { Label(i.title, systemImage: i.icon).lineLimit(1); Spacer(); Text(i.detail).foregroundStyle(.secondary).font(.kernel(.footnote)) }
+                    HStack { Label { Text(i.title) } icon: { Image(systemName: i.icon).foregroundStyle(amber) }.lineLimit(1); Spacer(); Text(i.detail).foregroundStyle(.secondary).font(.kernel(.footnote)) }
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

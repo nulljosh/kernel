@@ -2,6 +2,8 @@
 
 Every version of Kernel, newest first. Before 2026-10-28 the app was called Bookrank, and before that Uprighty, Spine and Books.
 
+## 20.2.1 (next)
+Mac fixes: a book's Key ideas show the ideas (the list drew chapters there), the Continue button keeps its label when the window is behind another, and the command palette's icons are gold. New landing page: one picture with a shelf of covers, the reader, real Mac and iPhone screens, then the specs.
 ## 20.2.0 (2026-12-13)
 The library is organized by a row of pills at the top: All books, In progress, Not started, Finished, then your topics, each with its count. They were hidden in a menu before. An empty filter is never offered, and one that empties goes back to All books. Same row in the apps and on the web. The web's "Summarize each chapter" box sits beside its label again. Kernel Pro stays off the Mac until Apple approves its products.
 ### Was 20.1.1 (never submitted)

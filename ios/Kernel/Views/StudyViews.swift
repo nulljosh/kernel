@@ -8,7 +8,8 @@ struct KeyIdeas: View {
         let ideas = Study.keyIdeas(markdown)
         if !ideas.isEmpty {
             Section("Key ideas") {
-                ForEach(Array(ideas.enumerated()), id: \.offset) { i, t in
+                // Not the bare offset: chapters use 0, 1, 2 too, and the Mac list then draws chapter rows here.
+                ForEach(Array(ideas.enumerated()), id: \.element) { i, t in
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Text("\(i + 1)").font(.kernel(.footnote, weight: .semibold)).foregroundStyle(.tint).monospacedDigit()
                         Text(t).font(.kernel(.subheadline))

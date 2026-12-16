@@ -211,7 +211,7 @@ struct LibraryView: View {
                 Text("Sign in to read them chapter by chapter.")
             } actions: {
                 Button("Sign in") { showAccount = true }
-                    .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large).tint(amber).foregroundStyle(onAmber)
+                    .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large).tint(amber).modifier(OnAmber())
                 Button("Try a sample chapter") {
                     store.loadSample()
                     #if os(macOS)
