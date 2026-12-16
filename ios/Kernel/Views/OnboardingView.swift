@@ -70,7 +70,7 @@ struct OnboardingView: View {
     @ViewBuilder
     private func visual(_ i: Int) -> some View {
         switch i {
-        case 0: KernelMark(side: 160)
+        case 0: CoverFan()
         case 1: Image(systemName: "text.book.closed").font(.system(size: 96, weight: .regular)).foregroundStyle(amber).accessibilityHidden(true)
         default: Image(systemName: "books.vertical").font(.system(size: 96, weight: .regular)).foregroundStyle(amber).accessibilityHidden(true)
         }
@@ -106,6 +106,29 @@ struct OnboardingView: View {
                     .sheet(isPresented: $goodreads) { GoodreadsSignIn { finish(.goodreads) } }
             }
         }
+    }
+}
+
+/// A handful of books fanned out, the Kernel mark on the front one. Opens once; held still with Reduce Motion.
+private struct CoverFan: View {
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var open = false
+    private static let cloth: [Color] = [.init(red: 0.29, green: 0.16, blue: 0.06), .init(red: 0.56, green: 0.32, blue: 0.09), .init(red: 0.69, green: 0.42, blue: 0.13)]
+    var body: some View {
+        ZStack {
+            ForEach(-3...3, id: \.self) { i in
+                RoundedRectangle(cornerRadius: 6).fill(i == 0 ? amber : Self.cloth[3 - abs(i)])
+                    .overlay { if i == 0 { KernelMark(side: 88, color: onAmber) } }
+                    .frame(width: 96, height: 144)
+                    .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+                    .rotationEffect(.degrees(open ? Double(i) * 11 : 0), anchor: .bottom)
+                    .offset(x: open ? CGFloat(i) * 16 : 0)
+                    .zIndex(Double(-abs(i)))
+            }
+        }
+        .padding(.bottom, 16)   // the turned corners hang lower than the front book
+        .onAppear { if still { open = true } else { withAnimation(.spring(duration: 0.8, bounce: 0.25).delay(0.15)) { open = true } } }
+        .accessibilityHidden(true)
     }
 }
 

@@ -26,6 +26,20 @@ final class LibraryWalk: XCTestCase {
         saveTo("search-jumped", XCUIScreen.main.screenshot())
     }
 
+    /// The end of the library clears the player bar, on iPhone and iPad.
+    func testPlayerRoom() {
+        let app = XCUIApplication()
+        app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_PLAYER", "-kernel.onboarded", "YES"]
+        app.launch()
+        let bar = app.buttons["Back a line"].firstMatch
+        XCTAssertTrue(bar.waitForExistence(timeout: 15))
+        let last = app.buttons["Storage on this device"].firstMatch, list = app.collectionViews.firstMatch
+        for _ in 0..<12 where !(last.exists && last.frame.maxY < bar.frame.minY) { list.swipeUp() }
+        saveTo("player-room", XCUIScreen.main.screenshot())
+        XCTAssertTrue(last.exists)
+        XCTAssertLessThan(last.frame.maxY, bar.frame.minY, "the player covers the end of the library")
+    }
+
     /// Collections: put a book in a new one from its page, then the library groups it.
     func testCollections() {
         let app = XCUIApplication()

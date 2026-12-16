@@ -1,6 +1,6 @@
-# Summary gaps (2026-12-14)
+# Summary gaps (2026-12-15)
 
-Checked chapter by chapter against each summary file. Nothing here can be filled from what is on disk unless it says so.
+The one list of what is missing (GitHub issue 146). Checked chapter by chapter against each summary file, and on 2026-12-15 against every older copy on the Mac, in iCloud and in git history: none of them holds a missing chapter. Each gap needs its PDF or EPUB, dropped into iCloud Books.
 
 ## Missing chapters
 
@@ -25,9 +25,9 @@ Checked chapter by chapter against each summary file. Nothing here can be filled
 - Writing a C Compiler: 6 chapters under 150 words (6, 7, 8, 11, 12, 18). The PDF is in iCloud Books.
 - AI in Business: 11 to 14. Good Feng Shui: 3, 4, 15, 17 to 19. Calculus: 1 to 3. No source left for these.
 
-## Covers only, never photographed
+## No file yet
 
-The Man Who Solved the Market, and the ten books in `Raw/raw.pdf`.
+Zero to One (bought on Apple Books, which locks the file, so it needs another copy), Cracking AP Computer Science, Computer Science from Scratch, Cybersecurity for Small Networks, The Man Who Solved the Market (one page on disk), and the ten books in `Raw/raw.pdf` (covers only).
 
 ## Restored
 
