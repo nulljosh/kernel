@@ -1118,7 +1118,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Share/KernelShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202611292027;
+				CURRENT_PROJECT_VERSION = 202612152125;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = Share/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -1127,7 +1127,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 20.1.1;
+				MARKETING_VERSION = 20.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine.share;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1139,7 +1139,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Widgets/KernelWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202611292027;
+				CURRENT_PROJECT_VERSION = 202612152125;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = Widgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -1148,7 +1148,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 20.1.1;
+				MARKETING_VERSION = 20.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine.widgets;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET_EXTENSION";
@@ -1162,7 +1162,7 @@
 				CODE_SIGN_ENTITLEMENTS = Widgets/KernelMacWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 202611292027;
+				CURRENT_PROJECT_VERSION = 202612152125;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = "Widgets/Mac-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1171,7 +1171,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 20.1.1;
+				MARKETING_VERSION = 20.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine.widgets;
 				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET_EXTENSION";
@@ -1205,7 +1205,7 @@
 				CODE_SIGN_ENTITLEMENTS = Kernel/KernelMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 202611292027;
+				CURRENT_PROJECT_VERSION = 202612152125;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = Kernel/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
@@ -1214,7 +1214,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 20.1.1;
+				MARKETING_VERSION = 20.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine;
 				PRODUCT_NAME = Kernel;
 				SDKROOT = macosx;
@@ -1307,7 +1307,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Widgets/KernelWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202611292027;
+				CURRENT_PROJECT_VERSION = 202612152125;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = Widgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -1316,7 +1316,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 20.1.1;
+				MARKETING_VERSION = 20.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine.widgets;
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET_EXTENSION";
@@ -1329,13 +1329,13 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202611292027;
+				CURRENT_PROJECT_VERSION = 202612152125;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Kernel;
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.heyitsmejosh.spine;
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
-				MARKETING_VERSION = 20.1.1;
+				MARKETING_VERSION = 20.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine.watchkitapp;
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
@@ -1349,13 +1349,13 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202611292027;
+				CURRENT_PROJECT_VERSION = 202612152125;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Kernel;
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.heyitsmejosh.spine;
 				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
-				MARKETING_VERSION = 20.1.1;
+				MARKETING_VERSION = 20.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine.watchkitapp;
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
@@ -1369,7 +1369,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Share/KernelShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202611292027;
+				CURRENT_PROJECT_VERSION = 202612152125;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = Share/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -1378,7 +1378,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 20.1.1;
+				MARKETING_VERSION = 20.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine.share;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1446,7 +1446,7 @@
 				CODE_SIGN_ENTITLEMENTS = Kernel/KernelMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 202611292027;
+				CURRENT_PROJECT_VERSION = 202612152125;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = Kernel/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
@@ -1455,7 +1455,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 20.1.1;
+				MARKETING_VERSION = 20.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine;
 				PRODUCT_NAME = Kernel;
 				SDKROOT = macosx;
@@ -1469,7 +1469,7 @@
 				CODE_SIGN_ENTITLEMENTS = Kernel/Kernel.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202611292027;
+				CURRENT_PROJECT_VERSION = 202612152125;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = Kernel/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
@@ -1478,7 +1478,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 20.1.1;
+				MARKETING_VERSION = 20.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1491,7 +1491,7 @@
 				CODE_SIGN_ENTITLEMENTS = Widgets/KernelMacWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 202611292027;
+				CURRENT_PROJECT_VERSION = 202612152125;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = "Widgets/Mac-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1500,7 +1500,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 20.1.1;
+				MARKETING_VERSION = 20.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine.widgets;
 				SDKROOT = macosx;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET_EXTENSION";
@@ -1534,7 +1534,7 @@
 				CODE_SIGN_ENTITLEMENTS = Kernel/Kernel.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202611292027;
+				CURRENT_PROJECT_VERSION = 202612152125;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = Kernel/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
@@ -1543,7 +1543,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 20.1.1;
+				MARKETING_VERSION = 20.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.spine;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";

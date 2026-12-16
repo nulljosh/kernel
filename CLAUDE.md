@@ -25,7 +25,7 @@ Docs live in `docs/`, tests in `test/`, scripts in `scripts/`. The web app files
 - **Goodreads** cookies and shelves stay on the device. Never send them to the server, and never sign in as Joshua.
 - **No audio in QA.** `Speaker.play` returns under `UITEST_PLAYER` and `UITEST_SNAPSHOT`; never press Listen in a simulator.
 - **Screenshots on every UI change**, light and dark: `sh ios/scripts/shots.sh readme` for the README, no argument for the store set (headless simulators, shut down after). On the Mac pass flags dash-style (`-UITEST_SNAPSHOT 1`), or AppKit opens them as files.
-- **Versions: the major stays at 20.** Features bump the minor (20.2, 20.3), fixes bump the patch. A new major only for a real break, like dropping an old sign-in path. The App Store never lets a version go back down.
+- **Versions: the major stays at 20.** Features bump the minor (20.2, 20.3), fixes bump the patch. One version per App Store submission: work in between goes under the next version's changelog entry, with no bump, tag or GitHub release of its own. Tag only a build that went to Apple. A new major only for a real break, like dropping an old sign-in path. The App Store never lets a version go back down.
 - **Summaries never ship.** Only `sample.md` belongs in `ios/Kernel/Resources/summaries`; everything in that folder goes into the app. `ios/scripts/sample-shelf.sh` copies a few into Debug builds for screenshots and fails a Release build that holds more.
 - **Store screenshots** avoid objectionable book text (The Contrarian, The Optimist).
 

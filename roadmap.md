@@ -1,13 +1,8 @@
-## Next: open feature rows, then Joshua's checks
-Semver is honest from here: a feature is a minor, a fix is a patch, and a major only on Joshua's call. Each major ships with a Mobbin pass and an opus-ad film. The repo is at 20.0.0 (GitHub Latest). The iPhone and Mac builds for 19.0.0 are waiting for App Review.
+## Next: 20.2.0 in the stores
+The major stays at 20. One version per App Store submission, no tags in between (see CLAUDE.md).
 
-| Minor | What | Status |
-|---|---|---|
-| docs | Refresh the README screenshots (no version: nothing in the app changed) | built 2026-10-30, light and dark, iPhone |
-| 18.2.0 | Android, desktop and terminal readers open shared links through jaybulb-api | built |
-| 18.2.1 | Web player shows merged highlights right away (a fix) | built |
-| 18.2.2 | Mac Account sheet filled in screenshot mode (a fix) | built |
-| 19.0.0 | Major (Joshua's call, 2026-10-30): Mobbin pass below, launch film (ad/kernel-19.json) | built |
+- [ ] iPhone 20.2.0: waits on the reason Apple rejected 20.1.0, which needs an App Store Connect web sign-in. Check first: the description has no Terms of Use link, which `asc validate` flags for apps with subscriptions.
+- [ ] Mac: Kernel Pro is hidden in 20.2.0. Bring it back (AccountView, `ProOffer.ask`) once Apple approves the two Pro products.
 
 ## 19.x: gaps from the 19.0 Mobbin pass (2026-10-30)
 All rows done. Detail moved to `docs/roadmap-19.md`.

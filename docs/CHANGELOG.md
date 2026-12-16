@@ -3,8 +3,8 @@
 Every version of Kernel, newest first. Before 2026-10-28 the app was called Bookrank, and before that Uprighty, Spine and Books.
 
 ## 20.2.0 (2026-12-13)
-The library is organized by a row of pills at the top: All books, In progress, Not started, Finished, then your topics, each with its count. They were hidden in a menu before. An empty filter is never offered, and one that empties goes back to All books. Same row in the apps and on the web. The web's "Summarize each chapter" box sits beside its label again.
-## 20.1.1 (2026-12-13)
+The library is organized by a row of pills at the top: All books, In progress, Not started, Finished, then your topics, each with its count. They were hidden in a menu before. An empty filter is never offered, and one that empties goes back to All books. Same row in the apps and on the web. The web's "Summarize each chapter" box sits beside its label again. Kernel Pro stays off the Mac until Apple approves its products.
+### Was 20.1.1 (never submitted)
 A release build now fails if it holds any summary but the public sample. A book you mark finished leaves Currently playing, Continue, Resume and the Currently reading shelf, in the apps and on the web, and Not started no longer lists it. On iPhone the player sits above Settings instead of covering it. README screenshots come from one command, `sh ios/scripts/shots.sh readme`.
 ## 20.1.0 (2026-11-16)
 Add a book imports a PDF or EPUB you own on the web, iPhone, iPad and Mac, and summarizes each chapter for you (or keeps it word for word if you choose). Scanned PDFs are read on the device in the apps. Page photos and the document camera are gone. Signing in now lands on your summaries instead of leaving Settings open.
@@ -12,35 +12,35 @@ Add a book imports a PDF or EPUB you own on the web, iPhone, iPad and Mac, and s
 A book with no cover shows its title on a plain cover, under a short amber line, on the book page and in Now Playing, instead of an empty grey box.
 ## 20.0.0 (2026-10-30)
 The next major (Joshua's call): real features and stability, everything since 19.0 in one release. A one-page summary of the whole book, browse by topic, mark a book finished, search at the top and Settings at the bottom on iPhone, Goodreads export import in the apps, and Photograph next to turn the read list into a summary queue. Under the hood: every app, reader and doc on kernel.jaybulb.com, library.html split into library.css and thumbs.js, two big Swift views split, and the GitHub backlog cut from 43 issues to a handful that wait on Joshua or a Mac QA pass. The 19.0 Mobbin pass from the same day stands; every row it found is built. New launch film: a wordless cut of field lines, twenty chapters and the number 20 (ad/field.py).
-## 19.7.0 (2026-10-30)
+### Was 19.7.0
 Photograph next. In "Read on Goodreads, no summary yet", mark the books you mean to summarize; they sort to the top, so the read list doubles as the summary queue. Swipe or right-click in the apps, a button on the web. Kept on each device for now.
-## 19.6.0 (2026-10-30)
+### Was 19.6.0
 Goodreads export import in the apps. A private profile a sign-in cannot reach can bring in Goodreads' own export file (Account > Goodreads > Import a Goodreads export). The apps read it with the same goodreads-export.js the web uses, on the device; the hourly sync leaves an imported copy alone.
-## 19.5.0 (2026-10-30)
+### Was 19.5.0
 iPhone layout: search sits at the top of the library, always visible, and Settings (your account) moved to a bottom bar. iPad and Mac keep the account button in the toolbar.
-## 19.4.0 (2026-10-30)
+### Was 19.4.0
 Mark a book finished. Under the title on iPhone, iPad and Mac, and on the book page on the web, one tap marks it done; the Show menu gets a Finished filter. The day is kept with the book's notes, so every device sees it with no server change. Also: the Mac and iPhone book page's collection menu moved to its own file, and notes counts skip the finished mark.
-## 19.3.2 (2026-10-30)
+### Was 19.3.2
 The apps, the Android and terminal readers, the docs and the launch kit now use kernel.jaybulb.com. bookrank.jaybulb.com still serves the same site for older builds.
-## 19.3.1 (2026-10-30)
+### Was 19.3.1
 Took the chapter questions back out. The note box is just the note box again.
-## 19.3.0 (2026-10-30)
+### Was 19.3.0
 A question to think over above each chapter's note. Removed in 19.3.1.
-## 19.2.0 (2026-10-30)
+### Was 19.2.0
 Browse by topic. The Show menu lists the topics two or more of your books share (AI and tech, Money, Health, Science and math, Lives and history), worked out on the device from each title. One keyword list in `topics.js` feeds the web, and the apps get it as `topics.json`.
-## 19.1.1 (2026-10-30)
+### Was 19.1.1
 Recaps and key ideas no longer show stray italics asterisks. The one-page summary sits centred on the web, with Done focused and spaced below the text.
-## 19.1.0 (2026-10-30)
+### Was 19.1.0
 One-page summary. Under a book's key ideas, one button opens the whole book on a page: each chapter's title and its two-line recap. On iPhone, iPad, Mac and the web, in all four languages.
 ## 19.0.0 (2026-10-30)
 The next major. Everything since the Mac 18.0.0 and iPhone 2.0.0 store versions in one release: rows 19 to 99, share links in every reader, live highlight merging on the web and a filled-in Account sheet. A comparison with Blinkist, Shortform and Readwise Reader set the 19.x roadmap. New launch film: Keep the rest.
-## 18.2.2 (2026-10-30)
+### Was 18.2.2
 Account: the profile link shows kernel.jaybulb.com, and when voice usage cannot be read it says so instead of "Checking" forever. Screenshot mode fills in the name, email, usage and Goodreads so the Mac store shots are complete.
-## 18.2.1 (2026-10-30)
+### Was 18.2.1
 On the web, highlights made on another device show in the player as soon as they merge, instead of after the next toggle or a reopen.
-## 18.2.0 (2026-10-30)
+### Was 18.2.0
 Share links open again in the Android, desktop and terminal readers. They read shared summaries from jaybulb-api, the same place the web and the apps use, instead of the retired Supabase project.
-## 18.1.0 (2026-10-30)
+### Was 18.1.0
 One minor for rows 19 to 99 of the old roadmap table. They were tagged 19.0.0 to 99.0.0, one major per row, which inflated the number; those tags and GitHub releases are gone and the work is one release on top of Mac 18.0.0, the version Apple approved. Each row's note follows.
 
 ### Row 97 (2026-10-29)
@@ -158,3 +158,6 @@ When something breaks, Account > Data > Export error log hands you a text file o
 A startup budget: Kernel's own work before the first screen stays under 50 ms (it measures about 30), checked with an Instruments trace and a launch-time test.
 
 Rows 59 and before, and 18.0.0 and earlier: [CHANGELOG-1-59.md](CHANGELOG-1-59.md).
+
+## Numbers that were folded in (2026-12-15)
+Fourteen versions were tagged on one day, 2026-10-30, and never went to Apple on their own. Their notes now sit under the release that shipped them. A version now exists only when a build goes to Apple. The old commits: 18.1.0 `cd82da4395`, 18.2.0 `004530d542`, 18.2.1 `3ab25a524c`, 18.2.2 `6fa344ba49`, 19.1.0 `0f32e7b04f`, 19.1.1 `3dc6c5b917`, 19.2.0 `e686ac2882`, 19.3.0 `edcb550de4`, 19.3.1 `2dd7e9994d`, 19.3.2 `a7e79a4f9f`, 19.4.0 `0b26eadf64`, 19.5.0 `981114b0f6`, 19.6.0 `05c16ec04b`, 19.7.0 `9591bc3fa8`.

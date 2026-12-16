@@ -302,7 +302,9 @@ struct AccountView: View {
             } else {
                 Text(usageChecked ? "Natural voice usage is unavailable right now." : "Checking natural voice usage").foregroundStyle(.secondary)
             }
+            #if !os(macOS)   // ponytail: Pro joins the Mac once Apple approves its products with the iPhone app
             Button("Kernel Pro") { showPro = true }
+            #endif
         } header: {
             Text("Listening")
         } footer: {

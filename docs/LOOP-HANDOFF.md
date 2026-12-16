@@ -18,7 +18,7 @@ Alongside it runs Kernel Pro, the paid-to-free plan. Kernel and five other apps 
 ## Next, in order
 
 1. Ship 20.2.0 to the Mac App Store first, then iPhone. Submitting needs Joshua's yes.
-2. Check the player gap on iPad (roomForPlayer is only checked on iPhone). Then the open feature rows in roadmap.md, toward the next major.
+2. Check the player gap on iPad (roomForPlayer is only checked on iPhone). Then the open feature rows in roadmap.md.
 3. Kernel Pro: deploy the server (functions/api/speak.js and apple.js) and set KERNEL_FREE_SINCE only after Kernel is approved, then flip Kernel from $0.99 to free in App Store Connect. Then Epiphany's screenshot and submission, then Patois, Machaon, Talli and Melete, one at a time.
 4. Do not submit any app without Joshua's yes. Use the asc CLI with ASC_BYPASS_KEYCHAIN=1, never the App Store Connect dashboard.
 
