@@ -23,3 +23,7 @@ No paid Workers AI or ElevenLabs plan until Kernel Pro brings in money. The icon
 `scripts/sync-summaries.sh` copies iCloud over the repo, it does not merge. On 2026-08-17 it replaced a full The Optimist with a shorter iCloud copy, and git was the only place four chapters still lived. After every sync run `git diff --stat` and treat a summary that got smaller as a bug, never a change to commit.
 
 History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in [docs/SHIPPING.md](docs/SHIPPING.md).
+
+## Ingested 2026-12-17
+- [ ] (Note "Kernel") The Mac app shows up as "kernelmac" instead of just the name.
+- [ ] (Note "Kernel") Needs library integration: refresh what is checked out and until when. iCal integration etc.?
