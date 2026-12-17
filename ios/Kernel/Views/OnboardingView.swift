@@ -116,19 +116,26 @@ private struct CoverFan: View {
     private static let cloth: [Color] = [.init(red: 0.29, green: 0.16, blue: 0.06), .init(red: 0.56, green: 0.32, blue: 0.09), .init(red: 0.69, green: 0.42, blue: 0.13)]
     var body: some View {
         ZStack {
-            ForEach(-3...3, id: \.self) { i in
-                RoundedRectangle(cornerRadius: 6).fill(i == 0 ? amber : Self.cloth[3 - abs(i)])
-                    .overlay { if i == 0 { KernelMark(side: 88, color: onAmber) } }
-                    .frame(width: 96, height: 144)
-                    .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
-                    .rotationEffect(.degrees(open ? Double(i) * 11 : 0), anchor: .bottom)
-                    .offset(x: open ? CGFloat(i) * 16 : 0)
-                    .zIndex(Double(-abs(i)))
-            }
+            ForEach(-3...3, id: \.self) { book($0) }
         }
         .padding(.bottom, 16)   // the turned corners hang lower than the front book
         .onAppear { if still { open = true } else { withAnimation(.spring(duration: 0.8, bounce: 0.25).delay(0.15)) { open = true } } }
         .accessibilityHidden(true)
+    }
+
+    // Its own function with typed steps: as one expression, CI's Xcode gives up type-checking it.
+    private func book(_ i: Int) -> some View {
+        let depth: Int = abs(i)
+        let cloth: Color = i == 0 ? amber : Self.cloth[3 - depth]
+        let turn: Double = open ? Double(i) * 11 : 0
+        let slide: CGFloat = open ? CGFloat(i) * 16 : 0
+        return RoundedRectangle(cornerRadius: 6).fill(cloth)
+            .overlay { if i == 0 { KernelMark(side: 88, color: onAmber) } }
+            .frame(width: 96, height: 144)
+            .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+            .rotationEffect(.degrees(turn), anchor: .bottom)
+            .offset(x: slide)
+            .zIndex(Double(-depth))
     }
 }
 
