@@ -51,6 +51,8 @@ def main() -> int:
     data["UIBackgroundModes"] = ["audio"]
     # xcodegen drops this boolean too; without it every build waits on the compliance question.
     data["ITSAppUsesNonExemptEncryption"] = False
+    # The Mac target writes the same file last, with its own wording.
+    data["NSFaceIDUsageDescription"] = "Sign in faster with Face ID."
     PLIST.write_bytes(plistlib.dumps(data))
 
     print(f"Info.plist: CFBundleShortVersionString={marketing}, CFBundleVersion={build}, {len(IPAD_ORIENTATIONS)} iPad orientations")

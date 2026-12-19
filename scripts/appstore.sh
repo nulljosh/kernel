@@ -36,7 +36,8 @@ mkdir "$WORK/Payload"; ditto -x -k "$IN/Kernel-iOS.zip" "$WORK/Payload"; APP="$W
 W="$APP/PlugIns/KernelWidgets.appex"; S="$APP/PlugIns/KernelShare.appex"
 [ "$(defaults read "$APP/Info.plist" CFBundleIdentifier)" = $ID ] && [ -d "$W" ] && [ -d "$S" ] || { echo "not Kernel with its widgets and share sheet"; exit 1; }
 VERSION=$(defaults read "$APP/Info.plist" CFBundleShortVersionString); BUILD=$(defaults read "$APP/Info.plist" CFBundleVersion)
-for x in "$W" "$S"; do [ "$(defaults read "$x/Info.plist" CFBundleVersion)" = "$BUILD" ] || { echo "$(basename "$x") has another build number"; exit 1; }; done
+# XcodeGen writes version 1 into the parts' Info.plist; the store wants them to match the app
+for x in "$W" "$S"; do /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD" -c "Set :CFBundleShortVersionString $VERSION" "$x/Info.plist"; done
 cp "$PRO/APP.profile" "$APP/embedded.mobileprovision"; cp "$PRO/WIDGETS.profile" "$W/embedded.mobileprovision"; cp "$PRO/SHARE.profile" "$S/embedded.mobileprovision"
 xattr -cr "$APP"; chmod -R a+rX "$APP"
 ours "$HERE/../ios/Widgets/KernelWidgets.entitlements" $ID.widgets "$WORK/w.plist"
