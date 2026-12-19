@@ -25,5 +25,4 @@ No paid Workers AI or ElevenLabs plan until Kernel Pro brings in money. The icon
 History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in [docs/SHIPPING.md](docs/SHIPPING.md).
 
 ## Ingested 2026-12-17
-- [ ] (Note "Kernel") The Mac app shows up as "kernelmac" instead of just the name.
 - [ ] (Note "Kernel") Needs library integration: refresh what is checked out and until when. iCal integration etc.?
