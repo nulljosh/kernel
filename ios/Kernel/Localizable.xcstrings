@@ -6270,6 +6270,28 @@
           }
         }
       }
+    },
+    "Sign in with Apple is not available on this device right now. Check that Settings shows your Apple Account, or use your email below.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter avec Apple n'est pas disponible sur cet appareil pour le moment. Vérifiez que votre compte Apple apparaît dans Réglages, ou utilisez votre adresse e-mail ci-dessous."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar sesión con Apple no está disponible en este dispositivo ahora mismo. Comprueba que tu cuenta de Apple aparece en Ajustes, o usa tu correo electrónico abajo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Apple anmelden ist auf diesem Gerät gerade nicht verfügbar. Prüfe, ob dein Apple Account in den Einstellungen angezeigt wird, oder nutze unten deine E-Mail-Adresse."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
