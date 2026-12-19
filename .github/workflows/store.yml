@@ -1,0 +1,27 @@
+# The iPhone app as the App Store wants it, built with the newest Xcode and not signed (artifact "store").
+# The certificates stay off GitHub: scripts/appstore.sh signs it on Joshua's Mac. Run by hand, or push to the branch "store".
+name: store
+on:
+  workflow_dispatch:
+  push:
+    branches: [store]
+permissions:
+  contents: read
+jobs:
+  store:
+    runs-on: macos-26
+    timeout-minutes: 30
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install --quiet xcodegen
+      - name: Archive
+        run: |
+          X=$(ls -d /Applications/Xcode_2*.app | grep -vi beta | sort -V | tail -1); echo "$X"; export DEVELOPER_DIR=$X
+          build=$(grep -m1 -oE 'CURRENT_PROJECT_VERSION: "[0-9]+"' project.yml | grep -oE '[0-9]+')
+          xcodegen && python3 scripts/prepare-plist.py "$build"; mkdir -p out
+          xcodebuild archive -quiet -scheme Kernel -configuration Release -destination "generic/platform=iOS" -archivePath build/iOS.xcarchive COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { grep -E 'error:' build.log | sort -u | head -30; tail -5 build.log; exit 1; }
+          ditto -c -k --keepParent build/iOS.xcarchive/Products/Applications/Kernel.app out/Kernel-iOS.zip
+          ls -la out; plutil -p build/iOS.xcarchive/Products/Applications/Kernel.app/Info.plist | grep -E 'Version|DTXcode|DTSDKName'
+      - uses: actions/upload-artifact@v4
+        with: { name: store, path: ios/out }

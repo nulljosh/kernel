@@ -55,6 +55,11 @@ final class AuthStore {
         switch result {
         case .failure(let e as ASAuthorizationError) where e.code == .canceled:
             return false
+        case .failure(let e as ASAuthorizationError):
+            // Apple's own text here is "The operation couldn't be completed. (... error 1000.)", usually a device with
+            // no Apple Account. App Review met it on 20.2.0, so say what to do instead.
+            ErrorLog.note("Sign in with Apple: \(e.code.rawValue)")
+            throw API.Failure(message: String(localized: "Sign in with Apple is not available on this device right now. Check that Settings shows your Apple Account, or use your email below."))
         case .failure(let e):
             throw e
         case .success(let a):
