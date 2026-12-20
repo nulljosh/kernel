@@ -26,3 +26,7 @@ History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in 
 
 ## Ingested 2026-12-17
 - [ ] (Note "Kernel") Needs library integration: refresh what is checked out and until when. iCal integration etc.?
+
+## Ingested 2026-12-19
+- [ ] (Note "Kernel") Should be a feature showing partially uploaded or summarized books. We may already have this, check first.
+- [ ] (Note "Kernel") Find "iOS Development at Scale". Where are we, what chapter?
