@@ -244,7 +244,7 @@ final class LibraryWalk: XCTestCase {
     /// library's own Storage row sits at the foot of the sidebar).
     func testStorage() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_ACCOUNT", "-kernel.onboarded", "YES", "-kernel.tab", "home"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_ACCOUNT", "-kernel.onboarded", "YES", "-kernel.tab", "library"]
         app.launch()
         let open = app.buttons["Storage on this device"].firstMatch
         XCTAssertTrue(app.staticTexts["Listening"].waitForExistence(timeout: 10))
