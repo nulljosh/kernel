@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The full player, opened from the mini player: the cover big, the book and chapter, where you
-/// are in the chapter with the time left, the controls, and the chapters to jump between.
+/// are in the chapter, the time left in the book, the controls, and the chapters to jump between.
 struct NowPlaying: View {
     let store: DataStore
     var speaker = Speaker.shared
@@ -13,8 +13,6 @@ struct NowPlaying: View {
         let entry = speaker.slug.flatMap { store.summary(for: $0) }
         let cover = entry.flatMap { store.cover(for: $0) }
         let on = speaker.playing && !speaker.paused
-        let left = speaker.lines.indices.contains(speaker.line)
-            ? minutes(speaker.lines[speaker.line...].map(\.line).joined(separator: " ")) : 0
         NavigationStack {
             VStack(spacing: 20) {
                 Spacer(minLength: 8)
@@ -38,18 +36,18 @@ struct NowPlaying: View {
                         .tint(amber)
                         .disabled(speaker.lines.count < 2)
                     HStack {
-                        Text("Line \(min(speaker.line + 1, max(speaker.lines.count, 1))) of \(max(speaker.lines.count, 1))")
+                        Text("Chapter \(speaker.ch + 1) of \(max(speaker.chapters.count, 1))")
                         Spacer()
-                        Text("\(duration(left)) left")
+                        Text("\(duration(speaker.minutesLeft)) left")   // in the book, at this speed
                     }
                     .font(.kernel(.caption)).foregroundStyle(.secondary).monospacedDigit()
                 }
                 HStack(spacing: 44) {
-                    Button("Back a line", systemImage: "gobackward") { speaker.nudge(-1) }
+                    Button("Back 15 seconds", systemImage: "gobackward.15") { speaker.jump(-15) }
                     Button(on ? "Pause" : "Play", systemImage: on ? "pause.circle.fill" : "play.circle.fill") { speaker.toggle() }
                         .font(.system(size: 64)).foregroundStyle(amber)
                         .contentTransition(.symbolEffect(.replace))
-                    Button("Forward a line", systemImage: "goforward") { speaker.nudge(1) }
+                    Button("Forward 30 seconds", systemImage: "goforward.30") { speaker.jump(30) }
                 }
                 .labelStyle(.iconOnly).font(.kernel(.title2)).buttonStyle(.plain)
                 HStack {
@@ -57,6 +55,7 @@ struct NowPlaying: View {
                         Picker("Speed", selection: Binding(get: { speaker.rate }, set: { speaker.rate = $0 })) {
                             ForEach([Float(0.75), 1, 1.25, 1.5, 1.75, 2], id: \.self) { Text("\($0, specifier: "%g")×").tag($0) }
                         }
+                        VoiceMenu()
                     } label: { Text("\(speaker.rate, specifier: "%g")×").monospacedDigit() }
                     Spacer()
                     Menu {

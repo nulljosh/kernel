@@ -3,7 +3,17 @@ import SwiftUI
 /// Chapters: the coarsest heading level that yields at least two, "# " before "## ", the
 /// same rule as listen.js chapters(). A leading heading with nothing under it is the book
 /// title, not a chapter. No headings = one chapter.
+/// Kept per text: a whole book is a megabyte and the library asks for the same one on every render.
 func parseChapters(_ markdown: String) -> [Speaker.Chapter] {
+    if let hit = parsed.object(forKey: markdown as NSString) { return hit.chapters }
+    let made = splitChapters(markdown)
+    parsed.setObject(Parsed(made), forKey: markdown as NSString)
+    return made
+}
+private final class Parsed { let chapters: [Speaker.Chapter]; init(_ c: [Speaker.Chapter]) { chapters = c } }
+nonisolated(unsafe) private let parsed = NSCache<NSString, Parsed>()   // NSCache locks itself
+
+private func splitChapters(_ markdown: String) -> [Speaker.Chapter] {
     func split(_ mark: String) -> [(title: String, text: String, body: String)] {
         var parts: [(String, String, String)] = []
         var cur: [String]? = nil
@@ -75,7 +85,8 @@ struct SummaryDetailView: View {
         .navigationTitle(entry?.title ?? "Summary")
         #endif
         .toolbar {
-            if let url = shareURL {
+            if entry?.full == true { EmptyView() }   // the book itself is yours alone: no public link
+            else if let url = shareURL {
                 ShareLink(item: url) { Label("Share", systemImage: "square.and.arrow.up") }
                     .contextMenu { Button("Stop sharing", role: .destructive) { Task { await store.stopSharing(slug); shareURL = nil } } }
             } else {
@@ -112,7 +123,7 @@ struct SummaryDetailView: View {
                 }
             Text(entry?.title ?? "Summary").font(.kernel(.title2, weight: .bold)).multilineTextAlignment(.center).lineLimit(3)
             Text("\(speaker.chapters.count) chapters · \(duration(minutes(speaker.chapters.map(\.text).joined())))").font(.kernel(.footnote)).foregroundStyle(.secondary)
-            if speaker.natural && slug != "sample" { offlineButton }
+            if speaker.hosted && slug != "sample" { offlineButton }
             if entry != nil && slug != "sample" { HStack(spacing: 16) { CollectionMenu(store: store, slug: slug, current: entry?.collection); FinishedButton(store: store, slug: slug) } }
         }
         .frame(maxWidth: .infinity)
@@ -131,7 +142,7 @@ struct SummaryDetailView: View {
         playButton
             .listRowSeparator(.hidden)
             .selectionDisabled()
-        KeyIdeas(markdown: store.summaryMarkdown(for: slug))
+        if entry?.full != true { KeyIdeas(markdown: store.summaryMarkdown(for: slug)) }
         if let f = findLine(store.summaryMarkdown(for: slug), find) {
             Section("Found") {
                 #if os(macOS)

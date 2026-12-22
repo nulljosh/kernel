@@ -28,7 +28,7 @@ const text = s => decode(s.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 export function section(xhtml) {
   const body = (xhtml.match(/<body[\s\S]*<\/body>/i) || [xhtml])[0];
   const title = text((body.match(/<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/i) || [])[1] || '');
-  const parts = [...body.matchAll(/<(p|li|h[4-6])[^>]*>([\s\S]*?)<\/\1>/gi)].map(m => (m[1].toLowerCase() === 'li' ? '- ' : '') + text(m[2])).filter(t => t.replace('- ', ''));
+  const parts = [...body.matchAll(/<(p|li|h[4-6])[^>]*>([\s\S]*?)<\/\1>/gi)].map(m => (m[1].toLowerCase() === 'li' ? '- ' : '') + text(m[2])).map(noHash).filter(t => t.replace('- ', ''));
   return { title, text: parts.join('\n\n') };
 }
 
@@ -44,7 +44,7 @@ export async function epubToMarkdown(buf) {
   let md = `# ${title}\n`, n = 0;
   for (const [, idref] of opf.matchAll(/<itemref\b[^>]*idref="([^"]+)"/g)) {
     const s = section(str(dir + decodeURIComponent(items[idref] || '')));
-    if (s.text.length < 200) continue;   // covers, title pages, copyright
+    if (s.text.length < 200 || skips(s.title)) continue;   // covers, title pages, copyright
     md += `\n## ${s.title || `Section ${++n}`}\n\n${s.text}\n`;
   }
   return { title, markdown: md };
@@ -59,9 +59,10 @@ export async function pdfToMarkdown(buf, name = 'Untitled') {
   const lib = await import(PDFJS + 'pdf.min.mjs');
   lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs';
   const doc = await lib.getDocument({ data: buf }).promise, pages = doc.numPages;
-  const title = (await doc.getMetadata().catch(() => null))?.info?.Title?.trim() || name.replace(/\.pdf$/i, '');
+  const title = (await doc.getMetadata().catch(() => null))?.info?.Title?.trim().replace(/^(.*Microsoft Word.*|untitled|chapter|book)$/i, '') || name.replace(/\.pdf$/i, '');
   const marks = [];
-  for (const o of (await doc.getOutline()) || []) {
+  const top = ((await doc.getOutline()) || []).flatMap(o => /^part /i.test(o.title) && o.items?.length ? o.items : [o]);   // "Part I" opens into its chapters
+  for (const o of top) {
     try { const d = typeof o.dest === 'string' ? await doc.getDestination(o.dest) : o.dest; marks.push([o.title, await doc.getPageIndex(d[0])]); } catch {}
   }
   marks.sort((a, b) => a[1] - b[1]);
@@ -71,11 +72,35 @@ export async function pdfToMarkdown(buf, name = 'Untitled') {
   for (const [t, s, e] of parts) {
     const txt = [];
     for (let p = s; p < e; p++) txt.push((await (await doc.getPage(p + 1)).getTextContent()).items.map(i => i.str + (i.hasEOL ? '\n' : '')).join(''));
-    const body = txt.join('\n\n').replace(/[ \t]+/g, ' ').trim();
-    if (body.length >= 200) md += `\n## ${t}\n\n${body}\n`;
+    const body = reflow(txt);
+    if (body.length >= 200 && !skips(t)) md += `\n## ${t}\n\n${body}\n`;
   }
   return { title, markdown: md };
 }
+
+/** Printed pages as prose to listen to: running heads and page numbers go, a word broken over two lines is joined, and
+ *  lines run on into paragraphs, across the page break too. Same as Ebook.reflow. */
+export function reflow(pages) {
+  const lines = pages.map(p => p.split(/\r?\n/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean));
+  const key = s => s.toLowerCase().replace(/[^\p{L}]/gu, ''), seen = new Map();
+  for (const p of lines) for (const k of new Set([...p.slice(0, 2), ...p.slice(-2)].map(key))) seen.set(k, (seen.get(k) || 0) + 1);
+  const isHead = s => { const k = key(s); return k ? s.length < 80 && seen.get(k) >= 3 : s.length <= 6; };
+  const kept = lines.flatMap(p => p.filter((s, i) => !((i < 2 || i >= p.length - 2) && isHead(s))));
+  const widths = kept.map(s => s.length).sort((a, b) => a - b), full = widths[Math.floor(widths.length * 3 / 4)] || 0;
+  const out = [];
+  let open = false;
+  for (const s of kept) {
+    if (!open) out.push(s);
+    else if (/\p{L}-$/u.test(out.at(-1)) && /^\p{Ll}/u.test(s)) out[out.length - 1] = out.at(-1).slice(0, -1) + s;
+    else out[out.length - 1] += ' ' + s;
+    open = !(s.length * 10 < full * 8 && /[.!?:"\u201D]$/.test(s));
+  }
+  return out.map(noHash).join('\n\n');
+}
+/** A "#" opening a paragraph would read as a chapter heading. */
+const noHash = s => s.replace(/^[# ]+/, '');
+/** Nobody listens to these. */
+const skips = name => /^(cover|title page|half title|copyright( page)?|(brief |table of )?contents|contents in detail|index)$/i.test(name.trim());
 
 /** Split text at paragraph breaks into pieces of at most `max` characters (a longer paragraph is cut hard). */
 export function chunks(text, max = 24000) {

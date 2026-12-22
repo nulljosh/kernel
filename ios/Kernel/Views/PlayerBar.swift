@@ -38,11 +38,11 @@ struct MiniPlayer: View {
             ProgressView(value: min(max(speaker.progress, 0), 1)).progressViewStyle(.linear).tint(amber).accessibilityHidden(true)
                 .padding(.horizontal, 20).padding(.top, 8)
             HStack(spacing: 12) {
-                // A line back or forward; whole chapters are in the book's list and on the lock screen.
-                Button("Back a line", systemImage: "gobackward") { speaker.nudge(-1) }.labelStyle(.iconOnly).foregroundStyle(.secondary)
+                // A few seconds back or forward; whole chapters are in the book's list and on the lock screen.
+                Button("Back 15 seconds", systemImage: "gobackward.15") { speaker.jump(-15) }.labelStyle(.iconOnly).foregroundStyle(.secondary)
                 Button(speaker.playing && !speaker.paused ? "Pause" : "Play", systemImage: speaker.loading ? "stop.fill" : (speaker.playing && !speaker.paused ? "pause.fill" : "play.fill")) { speaker.toggle() }
                     .labelStyle(.iconOnly).font(.kernel(.title2)).contentTransition(.symbolEffect(.replace))   // ⌘⇧P lives in the Listen menu
-                Button("Forward a line", systemImage: "goforward") { speaker.nudge(1) }.labelStyle(.iconOnly).foregroundStyle(.secondary)
+                Button("Forward 30 seconds", systemImage: "goforward.30") { speaker.jump(30) }.labelStyle(.iconOnly).foregroundStyle(.secondary)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(speaker.chapters.indices.contains(speaker.ch) ? speaker.chapters[speaker.ch].title : "Listening").font(.kernel(.subheadline)).lineLimit(1)
                     // The book and which voice is speaking; on the Mac, hovering explains a fallback.
@@ -68,7 +68,7 @@ struct MiniPlayer: View {
                     }
                     .pickerStyle(.menu)
                     if let note = speaker.sleepNote { Text(note) }
-                    Toggle("Natural voice", isOn: Binding(get: { speaker.natural }, set: { speaker.natural = $0 }))
+                    VoiceMenu()
                 } label: {
                     HStack(spacing: 4) {
                         if speaker.sleep != 0 { Image(systemName: "moon.fill").foregroundStyle(amber).accessibilityLabel("Sleep timer on") }
@@ -99,19 +99,19 @@ struct MiniPlayer: View {
 /// One Goodreads book: cover, title, author, your stars and the month on the right. Tapping opens it on Goodreads.
 struct GoodreadsRow: View {
     let book: DataStore.GoodreadsBook
-    var store: DataStore? = nil   // set: the row offers Summarize this book (Add pages with the title filled in)
+    var store: DataStore? = nil   // set: the row offers Add this book (Add pages with the title filled in)
     @State private var summarizing = false
     var body: some View {
         link
             .contextMenu {
                 if store != nil {
-                    Button("Summarize this book", systemImage: "doc.badge.plus") { summarizing = true }
-                    Button(next ? "Not next" : "Summarize next", systemImage: next ? "bookmark.slash" : "bookmark") { PhotoNext.shared.toggle(book.id) }
+                    Button("Add this book", systemImage: "doc.badge.plus") { summarizing = true }
+                    Button(next ? "Not next" : "Read next", systemImage: next ? "bookmark.slash" : "bookmark") { PhotoNext.shared.toggle(book.id) }
                 }
             }
             .swipeActions {
                 if store != nil {
-                    Button("Summarize", systemImage: "doc.badge.plus") { summarizing = true }.tint(amber)
+                    Button("Add", systemImage: "doc.badge.plus") { summarizing = true }.tint(amber)
                     Button(next ? "Not next" : "Next", systemImage: "bookmark") { PhotoNext.shared.toggle(book.id) }
                 }
             }
@@ -124,7 +124,7 @@ struct GoodreadsRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(book.title).font(.kernel(.body)).lineLimit(2)
                 Text(book.author).font(.kernel(.footnote)).foregroundStyle(.secondary).lineLimit(1)
-                if next { Label("Summarize next", systemImage: "bookmark").font(.kernel(.caption, weight: .semibold)).foregroundStyle(amber) }
+                if next { Label("Read next", systemImage: "bookmark").font(.kernel(.caption, weight: .semibold)).foregroundStyle(amber) }
                 // Currently reading: the latest Goodreads progress. Read: the start of your review.
                 if let p = book.progress {
                     ProgressView(value: Double(p), total: 100).tint(amber).padding(.top, 2)

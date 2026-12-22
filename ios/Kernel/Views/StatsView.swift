@@ -46,7 +46,7 @@ struct ReadingStats: View {
         let marks = books.flatMap { e in (e.listen?.marks ?? []).map { (e, $0) } }
         let top = dailyFive(marks, text: { $0.1.text }, day: y, n: 1).first
         var rows: [(String, String)] = finished > 0 ? [("\(finished)", finished == 1 ? "book finished" : "books finished")] : []
-        rows += [("\(added)", added == 1 ? "book summarized" : "books summarized"), ("\(marks.count)", "highlights"), (mins >= 60 ? "\(Int((Double(mins) / 60).rounded())) hr" : "\(mins) min", "to listen")]
+        rows += [("\(added)", added == 1 ? "book added" : "books added"), ("\(marks.count)", "highlights"), (mins >= 60 ? "\(Int((Double(mins) / 60).rounded())) hr" : "\(mins) min", "to listen")]
         let card = YearCard(year: year, rows: Array(rows.prefix(4)), quote: top?.1.text, book: top?.0.title ?? "")
         return ShareLink(item: card, preview: SharePreview("Kernel \(y)")) { Label("Share your \(y)", systemImage: "square.and.arrow.up") }
             .font(.kernel(.footnote))

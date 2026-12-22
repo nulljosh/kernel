@@ -6,49 +6,9 @@
 // at once is what made Chrome drop or restart lines; chaining also lets Pause work while
 // the next chapter's script is still loading.
 
-// ---- pure helpers ----
-
-// Chapters: the coarsest heading level that yields at least two, "# " before "## ", the
-// same rule Speaker.swift uses. A leading heading with nothing under it is the book
-// title, not a chapter. No headings = one chapter.
-export function chapters(md) {
-  const src = String(md || '');
-  const split = mark => src.split(new RegExp(`^(?=${mark} )`, 'm')).filter(c => c.startsWith(mark + ' '))
-    .map(c => { const nl = c.indexOf('\n'); return { title: c.slice(mark.length + 1, nl < 0 ? undefined : nl).trim(), text: c, body: nl < 0 ? '' : c.slice(nl).trim() }; });
-  const h1 = split('#').filter((c, i) => i > 0 || c.body);
-  const parts = h1.length > 1 ? h1 : (split('##').length ? split('##') : h1);
-  return parts.length ? parts.map(({ title, text }) => ({ title, text })) : (src.trim() ? [{ title: 'Whole book', text: src }] : []);
-}
-export const plain = md => String(md || '').replace(/[#*_`>\[\]()]/g, ' ').replace(/\s+/g, ' ').trim();
-
-// "Read the notes" mode: every markdown block (paragraph, list item, heading) is one
-// spoken line, so the transcript can highlight it like a host line.
-export function blocks(md) {
-  const out = [];
-  let open = false; // a plain paragraph line is being accumulated
-  for (const raw of String(md || '').split('\n')) {
-    const t = raw.trim();
-    if (!t || /^---+$/.test(t)) { open = false; continue; }
-    const special = /^[-*] |^\d+\. |^#/.test(t);
-    if (special || !open) { out.push({ host: 'A', md: t }); open = !special; }
-    else out[out.length - 1].md += ' ' + t;
-  }
-  // `line` is what gets spoken and highlighted; `md` is what gets rendered.
-  return out.map(b => ({ host: 'A', line: plain(b.md.replace(/^([-*]|\d+\.) /, '')), md: b.md }));
-}
-
-// Chrome truncates utterances past ~15s, so split at sentence bounds and hard-cap the
-// length. Each chunk keeps its offset into the line for word highlighting.
-export function chunk(line, max = 200) {
-  const out = [];
-  let at = 0;
-  for (const s of line.split(/(?<=[.!?])\s+/)) {
-    const start = line.indexOf(s, at); at = start + s.length;
-    for (let i = 0; i < s.length; i += max) out.push({ text: s.slice(i, i + max), offset: start + i });
-  }
-  return out.filter(c => c.text.trim());
-}
-
+// Chapters, lines and passages live in lines.js; re-exported so pages and tests keep importing from here.
+import { chapters, plain, blocks, passages, jumpLine, chunk } from './lines.js';
+export { chapters, plain, blocks, passages, jumpLine, chunk };
 // Device voices live in voices.js; re-exported so pages and tests keep importing from here.
 import { trackReading } from './reading.js';
 import { pickVoices, voicePair } from './voices.js';
@@ -135,6 +95,7 @@ const wordLen = (t, i) => (t.slice(i).match(/^\S+/) || [''])[0].length;
 // Builds the listen view inside `root`: progress bar, controls, chapter sidebar and the
 // transcript with line + word highlighting. `api`:
 //   { title, content, scripts, narrate(i, text, title, total) -> Promise<lines|null>,
+//     full: true for the book itself, read word for word by the device voice (no script, no paid voice),
 //     save(pos, scripts, marks) (optional), voices() -> SpeechSynthesisVoice[], pos: {ch, line},
 //     marks: [{ ch, text }] (saved lines; kept in the row's listen JSON) }
 const NATURAL = '__natural';
@@ -144,6 +105,7 @@ export const minutes = text => Math.max(1, Math.round((text || '').length / 1100
 export const duration = m => m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} hr ${m % 60} min` : `${m / 60} hr`;
 
 export function mount(root, api) {
+  if (api.full) api = { ...api, speak: null };   // a whole book would eat ten months of the shared voice budget
   const synth = globalThis.speechSynthesis;
   const chs = chapters(api.content);
   // Old two-host scripts are dropped so they get rebuilt.
@@ -154,7 +116,9 @@ export function mount(root, api) {
     <div class="lp-bar"><div class="lp-fill"></div></div>
     <div class="lp-controls">
       <button class="lp-prev" aria-label="Previous chapter">◀</button>
+      <button class="lp-back" aria-label="Back 15 seconds">−15</button>
       <button class="lp-play primary">Play</button>
+      <button class="lp-fwd" aria-label="Forward 30 seconds">+30</button>
       <button class="lp-next" aria-label="Next chapter">▶</button>
       <select class="lp-voice" aria-label="Voice"></select>
       <select class="lp-rate" aria-label="Speed">${[0.75, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.75, 2].map(r => `<option value="${r}">${r}×</option>`).join('')}</select>
@@ -173,7 +137,9 @@ export function mount(root, api) {
   const rateKey = () => `bookrank.rate.${api.title || ''}`;
   const voiceKey = () => `bookrank.voice.${api.title || ''}`;
   rateSel.value = localStorage.getItem(rateKey()) || localStorage.getItem('bookrank.rate') || '1';
-  modeSel.value = localStorage.getItem('bookrank.mode') || 'talk';
+  modeSel.value = api.full ? 'read' : localStorage.getItem('bookrank.mode') || 'talk';
+  modeSel.hidden = !!api.full;
+  const lines = i => (api.full ? passages : blocks)(chs[i]?.text || '');
 
   let list = [];
   function fillVoices() {
@@ -234,11 +200,11 @@ export function mount(root, api) {
     voices: () => natural() ? [{ host: 'A' }, { host: 'B' }] : voicePair(list, voiceSel.value),
     rate: () => +rateSel.value,
     scriptFor: async i => {
-      if (modeSel.value !== 'talk') return blocks(chs[i].text);
+      if (modeSel.value !== 'talk') return lines(i);
       if (scripts[i]) return scripts[i];
       const s = await api.narrate(i, chs[i].text, chs[i].title, chs.length);
       if (s) scripts[i] = s;
-      return s || blocks(chs[i].text);
+      return s || lines(i);
     },
     onState: st => {
       if (st.playing) resumed = true;   // "Continue" only once there is a place to go back to, never for a chapter just opened
@@ -307,7 +273,7 @@ export function mount(root, api) {
   const showChapter = async () => { // idle view: the current chapter's text, no audio
     markToc(player.ch);
     text.innerHTML = '<p class="lp-loading">…</p>';
-    const s = modeSel.value === 'talk' && scripts[player.ch] ? scripts[player.ch] : blocks(chs[player.ch]?.text || '');
+    const s = modeSel.value === 'talk' && scripts[player.ch] ? scripts[player.ch] : lines(player.ch);
     renderScript(s, player.ch);
     if (resumed) play.textContent = 'Continue';
     if (api.pos && (api.pos.ch || api.pos.line)) status.textContent = `Resume at ${chs[player.ch].title} · line ${player.line + 1}`;
@@ -323,6 +289,14 @@ export function mount(root, api) {
   play.onclick = () => player.playing ? player.stop() : player.play();
   q('.lp-prev').onclick = () => player.play(Math.max(0, player.ch - 1), 0);
   q('.lp-next').onclick = () => player.play(Math.min(chs.length - 1, player.ch + 1), 0);
+  // ponytail: lands on the start of a line, near enough at 300 characters each.
+  const jump = secs => {
+    const sizes = [...text.children].map(e => (e.dataset.line || '').length); if (!sizes.length) return;
+    const to = jumpLine(sizes, player.line, secs * 1100 / 60 * +rateSel.value);
+    if (player.playing) player.play(player.ch, to); else { player.line = to; resumed = true; text.children[to]?.scrollIntoView({ block: 'center' }); api.save?.({ ch: player.ch, line: to }, scripts, marks); }
+  };
+  q('.lp-back').onclick = () => jump(-15);
+  q('.lp-fwd').onclick = () => jump(30);
   voiceSel.onchange = () => { localStorage.setItem('bookrank.voice', voiceSel.value); localStorage.setItem(voiceKey(), voiceSel.value); if (player.playing) player.play(player.ch, player.line); };
   rateSel.onchange = () => { localStorage.setItem('bookrank.rate', rateSel.value); localStorage.setItem(rateKey(), rateSel.value); if (player.playing) player.play(player.ch, player.line); };
   modeSel.onchange = () => { localStorage.setItem('bookrank.mode', modeSel.value); const spot = player.script?.length ? player.line / player.script.length : 0; player.invalidate(); if (player.playing) player.play(player.ch, 0, spot); else showChapter(); };
@@ -332,9 +306,8 @@ export function mount(root, api) {
     navigator.mediaSession.setActionHandler('pause', () => player.stop());
     navigator.mediaSession.setActionHandler('nexttrack', () => q('.lp-next').onclick());
     navigator.mediaSession.setActionHandler('previoustrack', () => q('.lp-prev').onclick());
-    // Headphone and lock-screen skip buttons move one line, like the apps' player bar.
-    for (const [action, d] of [['seekbackward', -1], ['seekforward', 1]]) {
-      try { navigator.mediaSession.setActionHandler(action, () => { if (player.script?.length) player.play(player.ch, Math.max(0, Math.min(player.script.length - 1, player.line + d))); }); } catch {}
+    for (const [action, secs] of [['seekbackward', -15], ['seekforward', 30]]) {
+      try { navigator.mediaSession.setActionHandler(action, () => jump(secs)); } catch {}
     }
   }
   const persist = () => { if (player.playing) api.save?.({ ch: player.ch, line: player.line }, scripts, marks); };

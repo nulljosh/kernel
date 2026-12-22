@@ -3,7 +3,7 @@
 // loading) fail here before they reach a browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { coverCandidates, chapters, blocks, chunk, pickVoices, voicePair, matchCover, progress, createPlayer, shareUrl } from '../web/listen.js';
+import { passages, jumpLine, coverCandidates, chapters, blocks, chunk, pickVoices, voicePair, matchCover, progress, createPlayer, shareUrl } from '../web/listen.js';
 
 const MD = '# Book\n\n## One\n\nFirst para.\nstill first.\n\n- a\n- b\n\n## Two\n\nSecond.';
 
@@ -163,4 +163,18 @@ test('findLine finds the chapter and line that hold the words, any case', async 
   assert.equal(findLine(md, 'kernel').ch, 1);
   assert.equal(findLine(md, 'nowhere'), null);
   assert.equal(findLine(md, '  '), null);
+});
+
+test('passages cuts a long paragraph at sentence ends, and leaves short ones alone', () => {
+  const s = 'A sentence of a fair length, to add up to a passage worth cutting somewhere. ';
+  const out = passages(`## One\n\nShort.\n\n${s.repeat(12).trim()}`);
+  assert.deepEqual(out.slice(0, 2).map(l => l.line), ['One', 'Short.']);
+  assert.ok(out.length > 4 && out.slice(2).every(l => l.line.length <= 400 && l.line.endsWith('.')));
+  assert.equal(out.slice(2).map(l => l.line).join(' '), s.repeat(12).trim());
+});
+
+test('jumpLine moves by length and stops at the ends', () => {
+  const sizes = [100, 300, 300, 300];
+  assert.equal(jumpLine(sizes, 1, 550), 3); assert.equal(jumpLine(sizes, 0, 9999), 3);
+  assert.equal(jumpLine(sizes, 3, -275), 2); assert.equal(jumpLine(sizes, 0, -275), 0);
 });

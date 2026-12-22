@@ -55,7 +55,8 @@ struct ChapterEnd: View {
     var body: some View {
         let chs = parseChapters(store.summaryMarkdown(for: slug))
         let text = chs.indices.contains(ch) ? chs[ch].text : ""
-        let lines = Study.recap(text), qs = Study.quiz(text, book: store.summaryMarkdown(for: slug))
+        let book = store.summary(for: slug)?.full == true   // recaps and quizzes are made for summaries
+        let lines = book ? [] : Study.recap(text), qs = book ? [] : Study.quiz(text, book: store.summaryMarkdown(for: slug))
         VStack(alignment: .leading, spacing: 12) {
             if !lines.isEmpty || !qs.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {

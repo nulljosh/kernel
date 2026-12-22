@@ -73,6 +73,8 @@ struct ListenState: Codable {
 extension SummaryEntry {
     /// You have a saved place in this text.
     var begun: Bool { listen?.for == updatedAt && ((listen?.pos.ch ?? 0) > 0 || (listen?.pos.line ?? 0) > 0) }
+    /// The book's own text, read word for word, not a summary of it.
+    var full: Bool { notes?["full"] != nil }
     /// The day you marked it finished, if you did.
     var finished: String? { notes?["finished"] }
     /// Partway through: begun and not marked finished. The one rule for the Continue card, Resume, Siri, CarPlay and

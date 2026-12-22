@@ -1,0 +1,42 @@
+# iPhone screenshots, light and dark, on GitHub's Macs (the Mac Mini has no simulators). Run by hand, or push to the
+# branch "shots"; then `gh run download <run> -n shots`. Silent: the screenshot shelf, never the player's sound.
+name: shots
+on:
+  workflow_dispatch:
+  push:
+    branches: [shots]
+permissions:
+  contents: read
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install --quiet xcodegen && xcodegen -q
+      - run: |
+          name=$(xcrun simctl list devices available | grep -oE 'iPhone [0-9]+ Pro Max' | sort -V | tail -1); echo "$name"
+          xcrun simctl bootstatus "$name" -b >/dev/null
+          xcrun simctl status_bar "$name" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
+          T=KernelUITests/PreviewScreenshot
+          for look in light dark; do
+            xcrun simctl ui "$name" appearance $look; mkdir -p "$PWD/shots/$look"
+            TEST_RUNNER_SHOTS_DIR="$PWD/shots/$look" xcodebuild test -project Kernel.xcodeproj -scheme Kernel -destination "platform=iOS Simulator,name=$name" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO \
+              -test-timeouts-enabled YES -default-test-execution-time-allowance 180 \
+              -only-testing:KernelTests -only-testing:$T/testReadme -only-testing:$T/testOnboardingWalk -only-testing:$T/testNowPlaying -only-testing:$T/testSampleRead \
+              -only-testing:KernelUITests/LibraryWalk/testImportWordForWord -only-testing:KernelUITests/LibraryWalk/testPlayerRoom 2>&1 | tee -a shots/log.txt | grep -E "error:|Test Case.*(passed|failed)|TEST" || true
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: ios/shots }
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install --quiet xcodegen && cd ios && xcodegen -q && xcodebuild build -quiet -project Kernel.xcodeproj -scheme KernelMac -destination 'platform=macOS' -derivedDataPath dd CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+      - run: sh scripts/mac-shots.sh shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac-shots, path: shots }

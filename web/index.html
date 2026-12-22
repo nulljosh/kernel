@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kernel, every chapter in plain words</title>
-<meta name="description" content="Chapter by chapter summaries of the books you own. Read them, or listen. Private to your account. iPhone, iPad, Mac and the web.">
+<title>Kernel, your books read to you</title>
+<meta name="description" content="Turn a PDF or EPUB you own into an audiobook, read word for word. Private to your account. iPhone, iPad, Mac and the web.">
 <link rel="canonical" href="https://kernel.jaybulb.com/">
-<meta property="og:title" content="Kernel, every chapter in plain words">
-<meta property="og:description" content="Chapter by chapter summaries of the books you own. Read them, or listen.">
+<meta property="og:title" content="Kernel, your books read to you">
+<meta property="og:description" content="Turn a PDF or EPUB you own into an audiobook, read word for word.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kernel.jaybulb.com/">
 <meta property="og:image" content="https://kernel.jaybulb.com/og.png?v=2">
@@ -25,18 +25,16 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <nav class="localnav" aria-label="Kernel">
-  <div class="pill">
-    <a class="brand" href="#main" aria-label="Kernel home"><img src="/icon.svg" alt="" width="24" height="24">Kernel</a>
-    <a class="navlink" href="#try">Try it</a><a class="navlink" href="#screens">Screens</a><a class="navlink" href="#specs">Specs</a><a class="navlink" href="/library.html">Library</a>
-    <a class="navcta" href="https://apps.apple.com/app/id6792376485">Get the app</a>
-  </div>
+  <a class="brand" href="#main" aria-label="Kernel, top of the page"><svg viewBox="0 0 1024 1024" width="18" height="18" aria-hidden="true"><g stroke="currentColor" stroke-width="96" stroke-linecap="round"><path d="M262 352H762M262 512H762M262 672H520"/></g><path fill="currentColor" d="M650 716C629 712 600 684 600 652C600 625 622 602 650 602C678 602 700 625 700 652C700 684 671 712 650 716Z"/></svg>Kernel</a>
+  <a class="navlink" href="#try">Listen</a><a class="navlink" href="#screens">Screens</a><a class="navlink" href="#specs">Specs</a><a class="navlink" href="/library.html">Library</a>
+  <a class="navcta" href="https://apps.apple.com/app/id6792376485">Get the app</a>
+  <time id="bar-clock" aria-hidden="true"></time>
 </nav>
 
 <main id="main">
 <header class="hero">
-  <div class="hero-card">
-    <!-- Drawn here: the pages of an open book as hills at dusk. -->
-    <svg class="hero-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <!-- Drawn here: the pages of an open book as hills at dusk. -->
+  <svg class="hero-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24140d"/><stop offset=".45" stop-color="#6b3712"/><stop offset=".78" stop-color="#cf8126"/><stop offset="1" stop-color="#f2bd5c"/></linearGradient></defs>
       <rect width="1600" height="900" fill="url(#sky)"/>
       <circle cx="1180" cy="520" r="74" fill="#ffd98a"/>
@@ -45,45 +43,71 @@
       <path fill="#6e3d13" d="M0 750C270 640 580 650 800 762C1020 650 1330 640 1600 750V900H0Z"/>
       <path fill="#4c290f" d="M0 820C280 715 590 720 800 826C1010 720 1320 715 1600 820V900H0Z"/>
     </svg>
-    <h1>Remember <em>every book.</em></h1>
-    <p class="hero-sub">Every chapter in plain words, to read or to hear. On iPhone, iPad, Mac and the web.</p>
-    <p class="hero-cta"><a class="btn" href="#try">Try a chapter</a><a class="btn ghost" href="/library.html">Open my library</a></p>
-    <p class="line" id="line" aria-hidden="true"><b>The Art of War</b><span translate="no">War is serious, so you plan before you move.</span></p>
-    <div class="shelf" aria-hidden="true"><div id="shelf"><span><img src="/covers/shelf/01.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/02.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/03.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/04.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/05.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/06.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/07.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/08.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/09.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/10.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/11.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/12.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/13.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/14.jpg" alt="" width="56" height="84"></span></div></div>
+  <div class="hero-row">
+    <div class="hero-copy">
+      <h1>Your books, <em>read to you.</em></h1>
+      <p class="hero-sub">Add a PDF or EPUB you own. Kernel reads it aloud, word for word, and keeps your place.</p>
+      <p class="hero-cta"><a class="btn" href="#try">Hear a chapter</a><a class="btn ghost" href="/library.html">Open my library</a></p>
+      <p class="line"><b>Free on the web</b><span>iPhone, iPad and Mac too</span></p>
+    </div>
+    <!-- The player as the apps draw it, reading the opening of The Art of War. Silent: hero.js moves the highlight. -->
+    <div class="player" id="player" aria-hidden="true">
+      <div class="player-bar"><i></i><i></i><i></i><span>The Art of War</span></div>
+      <div class="player-body">
+        <p class="player-ch">Laying Plans</p>
+        <div class="player-text" id="player-text" translate="no"><p>The art of war is of vital importance to the State. It is a matter of life and death, a road either to safety or to ruin.</p><p>All warfare is based on deception. Hence, when able to attack, we must seem unable; when using our forces, we must seem inactive.</p><p>Hold out baits to entice the enemy. Feign disorder, and crush him.</p></div>
+        <div class="player-foot"><div class="player-line"><span id="player-fill"></span></div>
+          <div class="player-keys"><span>Chapter 1 of 3</span><svg viewBox="0 0 120 32" width="120" height="32"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9.5A8 8 0 1 1 7.4 14M12 5.6v7.6l-5-3.8z"/><path d="M108 9.5A8 8 0 1 0 112.600 14M108 5.6v7.6l5-3.800z"/></g><circle cx="60" cy="16" r="15" fill="currentColor"/><path d="M55 10.500h3.400v11H55zM61.600 10.500H65v11h-3.400z" class="hole"/></svg><span>1×</span></div></div>
+      </div>
+    </div>
   </div>
+  <div class="shelf" aria-hidden="true"><div id="shelf"><span><img src="/covers/shelf/01.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/02.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/03.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/04.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/05.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/06.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/07.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/08.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/09.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/10.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/11.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/12.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/13.jpg" alt="" width="56" height="84"></span><span><img src="/covers/shelf/14.jpg" alt="" width="56" height="84"></span></div></div>
+  <button class="hero-pause" id="hero-pause" type="button" aria-label="Pause the highlight" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="pa" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="pl" d="M5 3l8 5-8 5z"/></svg></button>
 </header>
 
 <section class="sec" id="try" aria-label="A sample book">
-  <h2>Try a chapter right here.</h2>
-  <p class="sub">The real reader, running on this page.</p>
+  <h2>Hear a chapter right here.</h2>
+  <p class="sub">The real reader, running on this page, in a voice from your own device.</p>
   <div class="app">
     <h3>The Art of War</h3>
-    <p class="by">A sample, three chapters. Press Play to hear it.</p>
+    <p class="by">Sun Tzu, translated by Lionel Giles. Passages from three chapters.</p>
     <div id="reader"></div>
   </div>
 </section>
 
-<section class="sec" id="screens" aria-label="The apps">
-  <h2>Your shelf, wherever you read.</h2>
-  <p class="sub">Your place, notes and highlights follow you.</p>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="/screens/mac-dark.jpg"><img class="wide" src="/screens/mac-light.jpg" alt="Kernel on the Mac: the library, a book's chapters and the chapter you are reading" width="1440" height="900" loading="lazy"></picture>
-  <div class="tiles">
-    <div class="tile"><picture><source media="(prefers-color-scheme: dark)" srcset="/screens/library-dark.jpg"><img src="/screens/library-light.jpg" alt="The library on iPhone" width="520" height="1130" loading="lazy"></picture><p><strong>Library.</strong> <span>Pick up the book you left, or filter by topic.</span></p></div>
-    <div class="tile"><picture><source media="(prefers-color-scheme: dark)" srcset="/screens/summary-dark.jpg"><img src="/screens/summary-light.jpg" alt="A book's page with its key ideas" width="520" height="1130" loading="lazy"></picture><p><strong>Key ideas.</strong> <span>The whole book in a few lines.</span></p></div>
-    <div class="tile"><picture><source media="(prefers-color-scheme: dark)" srcset="/screens/chapter-dark.jpg"><img src="/screens/chapter-light.jpg" alt="Reading a chapter" width="520" height="1130" loading="lazy"></picture><p><strong>Chapters.</strong> <span>Each one readable in a minute or two.</span></p></div>
-    <div class="tile"><picture><source media="(prefers-color-scheme: dark)" srcset="/screens/player-dark.jpg"><img src="/screens/player-light.jpg" alt="Listening from the library" width="520" height="1130" loading="lazy"></picture><p><strong>Listen.</strong> <span>Each word lights up as it is read.</span></p></div>
+<section class="dark" id="book" aria-label="How it reads">
+  <h2>The book itself. Every word.</h2>
+  <p class="sub">Not a summary, unless you ask for one.</p>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="/screens/mac-dark.jpg"><img class="wide" src="/screens/mac-light.jpg" alt="Kernel on the Mac: the library, a book's chapters and the chapter being read" width="1440" height="900" loading="lazy"></picture>
+  <div class="facts">
+    <p><strong>It reads clean.</strong> Page numbers and running heads are gone, and words split across two lines are mended.</p>
+    <p><strong>It follows along.</strong> Each word lights up as you hear it. Tap any line to start from there.</p>
+    <p><strong>It keeps your place.</strong> Stop on your phone, carry on from your Mac.</p>
+    <p><strong>It works on a plane.</strong> Your books and the voice are on your device.</p>
   </div>
 </section>
 
-<section class="sec" id="how" aria-label="How it works">
-  <h2>The ideas stay with you.</h2>
-  <p class="sub">You finish a book and a month later you remember one idea. Kernel keeps the rest.</p>
+<!--trailer-->
+<section class="sec" id="screens" aria-label="On iPhone">
+  <h2>In your pocket.</h2>
+  <p class="sub">Play, pause and skip from the lock screen or your headphones.</p>
+  <div class="tiles">
+    <div class="tile"><picture><source media="(prefers-color-scheme: dark)" srcset="/screens/library-dark.jpg"><img src="/screens/library-light.jpg" alt="The library on iPhone" width="520" height="1130" loading="lazy"></picture><p><strong>Library.</strong> Pick up the book you left.</p></div>
+    <div class="tile"><picture><source media="(prefers-color-scheme: dark)" srcset="/screens/summary-dark.jpg"><img src="/screens/summary-light.jpg" alt="A book's page with its chapters" width="520" height="1130" loading="lazy"></picture><p><strong>Chapters.</strong> Each with the time it takes.</p></div>
+    <div class="tile"><picture><source media="(prefers-color-scheme: dark)" srcset="/screens/chapter-dark.jpg"><img src="/screens/chapter-light.jpg" alt="Following a chapter word by word" width="520" height="1130" loading="lazy"></picture><p><strong>Reader.</strong> Light, dark, sepia or black.</p></div>
+    <div class="tile"><picture><source media="(prefers-color-scheme: dark)" srcset="/screens/player-dark.jpg"><img src="/screens/player-light.jpg" alt="The full player" width="520" height="1130" loading="lazy"></picture><p><strong>Player.</strong> Speed, sleep timer, 15 back, 30 on.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="how" aria-label="More">
+  <h2>And when you want more.</h2>
+  <p class="sub">For the books you study, not only the ones you finish.</p>
   <div class="bento">
-    <div class="big"><h3>Bring your books</h3><p>A PDF or EPUB you own, summarized chapter by chapter. Or your Kindle and Readwise highlights, or your Goodreads shelves.</p></div>
-    <div><h3>Today's five</h3><p>Lines you highlighted come back, five a day.</p></div>
+    <div class="big"><h3>Short version, too</h3><p>Ask for a summary instead and each chapter becomes a few key ideas in plain words.</p></div>
+    <div class="big"><h3>Your highlights come back</h3><p>Mark a line while you listen. Five return each day. Kindle and Readwise highlights come along.</p></div>
     <div><h3>Ask a chapter</h3><p>Type a question and get an answer from that chapter.</p></div>
-    <div><h3>Search by meaning</h3><p>Find the idea when you forgot the words.</p></div>
-    <div><h3>Works offline</h3><p>Download a book and it opens and plays with no connection.</p></div>
+    <div><h3>Goodreads</h3><p>Your shelves sit next to your books, with your progress.</p></div>
+    <div><h3>Scanned pages</h3><p>The apps read a scanned PDF on your device.</p></div>
   </div>
 </section>
 
@@ -91,16 +115,16 @@
   <h2>Specs</h2>
   <p class="sub">The short version.</p>
   <details class="spec"><summary>Where it runs</summary><p>iPhone and iPad with iOS 17 or later, Mac with macOS 14 or later, and any modern browser.</p></details>
-  <details class="spec"><summary>What it reads</summary><p>PDF and EPUB files you own, Kindle and Readwise highlights, and your Goodreads shelves.</p></details>
-  <details class="spec"><summary>Listening</summary><p>One narrator explains each chapter in English, French, Spanish or German, or read it in light, dark or sepia. Your place is saved either way, offline too.</p></details>
-  <details class="spec"><summary>Privacy</summary><p>Your summaries stay in your account. Nothing is public unless you share it. Your Goodreads login stays on your device and never reaches Kernel.</p></details>
+  <details class="spec"><summary>What it reads</summary><p>PDF and EPUB files you own, without DRM. Books bought from Kindle, Apple Books or Audible are locked and will not open.</p></details>
+  <details class="spec"><summary>The voice</summary><p>Your device's own. On iPhone and Mac you can download better ones for free in Settings, under Accessibility, and Kernel uses the best you have.</p></details>
+  <details class="spec"><summary>Privacy</summary><p>Your books stay in your account, for you alone. The text of a book can never be shared by link. Your Goodreads login stays on your device.</p></details>
 </section>
 </main>
 
 <footer>
   <section class="story" aria-label="About Kernel">
     <svg viewBox="0 0 1024 1024" aria-hidden="true"><g stroke="currentColor" stroke-width="84" stroke-linecap="round"><path d="M262 352H762M262 512H762M262 672H520"/></g><path fill="currentColor" d="M650 716C629 712 600 684 600 652C600 625 622 602 650 602C678 602 700 625 700 652C700 684 671 712 650 716Z"/></svg>
-    <div><h2>Keep every chapter.</h2><p>The kernel is the part of the seed worth keeping. Each chapter becomes a short summary in plain words: the ideas, then the takeaways.</p></div>
+    <div><h2>The shelf you never get to.</h2><p>Everyone owns books they mean to read. Kernel reads them to you, on the bus, in the kitchen, before bed. The kernel is the part of the seed worth keeping, and it is still inside.</p></div>
   </section>
   <nav class="dir" aria-label="Footer">
     <div><h3>Kernel</h3><a href="/library.html">Open my library</a><a href="https://apps.apple.com/app/id6792376485">App Store</a><a href="https://github.com/nulljosh/kernel/releases">What's new</a></div>
@@ -116,7 +140,7 @@
 import { mount } from './listen.js';
 const content = await fetch('/sample.md').then(r => r.text()).catch(() => '');
 if (content) mount(document.getElementById('reader'), {
-  title: 'The Art of War, a sample', content, scripts: {},
+  title: 'The Art of War, a sample', content, full: true, scripts: {},
   voices: () => speechSynthesis.getVoices(),
   speak: async () => null,
   narrate: async () => null,

@@ -60,7 +60,7 @@ struct AccountView: View {
             if let id { meta.merge(await goodreadsMeta(id)) { _, new in new } } else { meta["goodreads_avatar"] = .null; meta["goodreads_profile"] = .null }
             try await auth.setMetadata(meta)
             await store.loadGoodreads(id)
-            return id == nil ? "Unlinked." : "Linked. \(store.goodreadsQueue.count) books read, no summary yet."
+            return id == nil ? "Unlinked." : "Linked. \(store.goodreadsQueue.count) books read, not here yet."
         }
     }
 
@@ -155,7 +155,7 @@ struct AccountView: View {
                 Text(isSigningUp ? "Create your account" : "Sign in to Kernel")
                     .font(.kernel(.title, weight: .semibold)).tracking(-0.8)
                     .multilineTextAlignment(.center)
-                Text(isSigningUp ? "Chapter summaries of the books you read, in one private place." : "Your chapter summaries. Private to your account.")
+                Text(isSigningUp ? "The books you own, read to you. Private to your account." : "Your books. Private to your account.")
                     .font(.kernel(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     .padding(.bottom, 8)
 
@@ -377,7 +377,7 @@ struct AccountView: View {
         } header: {
             Text("Notifications")
         } footer: {
-            Text("Each morning at the hour you pick, one of your highlights or a line from a book you summarized; tap it to open the book. Nothing arrives before that hour. The weekly recap comes on the week's last evening with your minutes and days. Nothing leaves this device.")
+            Text("Each morning at the hour you pick, one of your highlights or a line from one of your books; tap it to open the book. Nothing arrives before that hour. The weekly recap comes on the week's last evening with your minutes and days. Nothing leaves this device.")
         }
 
         Section {
@@ -441,7 +441,7 @@ struct AccountView: View {
                 Button("Delete account", role: .destructive) { showDelete = true }
             }
         } footer: {
-            Text("Deletes your account and every summary in it, immediately and permanently. There is no undo. Export first if you want a copy.")
+            Text("Deletes your account and every book in it, immediately and permanently. There is no undo. Export first if you want a copy.")
         }
     }
 

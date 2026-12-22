@@ -13,7 +13,7 @@ struct LibraryView: View {
     @AppStorage("kernel.sort") private var sort = "recent"   // recent, title, progress, short; same keys as the web
     @AppStorage("kernel.show") private var show = "all"      // see Topics.keep
     @State private var openShelves: Set<String> = ["Currently reading"]
-    private static let shelfIcon = ["Currently reading": "book", "Read on Goodreads, no summary yet": "checkmark.circle", "Want to read": "bookmark"]
+    private static let shelfIcon = ["Currently reading": "book", "Read on Goodreads, not here yet": "checkmark.circle", "Want to read": "bookmark"]
     @State private var showSample = false
     @State private var selected: String?   // Mac: the book in the chapters column
     @State private var chapter: Int?        // Mac: the chapter in the text column
@@ -34,7 +34,7 @@ struct LibraryView: View {
             NavigationSplitView {
                 list
                     .navigationSplitViewColumnWidth(min: 280, ideal: 340, max: 520)
-                    .navigationTitle("Summaries")
+                    .navigationTitle("Library")
                     .toolbar { accountButton }.highlights(store)
             } content: {
                 if let slug = selected {
@@ -42,7 +42,7 @@ struct LibraryView: View {
                         .navigationSplitViewColumnWidth(min: 280, ideal: 360, max: 560)
                 } else {
                     ContentUnavailableView("Pick a book", systemImage: "books.vertical", description: Text("Its chapters open here."))
-                        .navigationTitle("Summaries")
+                        .navigationTitle("Library")
                 }
             } detail: {
                 if let slug = selected, let ch = chapter {
@@ -187,7 +187,7 @@ struct LibraryView: View {
         list
             .navigationDestination(isPresented: $showSample) { SummaryDetailView(slug: "sample", store: store) }
             .navigationDestination(item: $openSlug) { SummaryDetailView(slug: $0, store: store) }
-            .navigationTitle("Summaries")
+            .navigationTitle("Library")
             .navigationBarTitleDisplayMode(sizeClass == .regular ? .inline : .automatic)
             .toolbar { accountButton }.highlights(store)
             // iPhone: Settings (your account) sits at the bottom, search at the top (#86). An inset, so roomForPlayer
@@ -206,9 +206,9 @@ struct LibraryView: View {
     private var list: some View {
         if !auth.isSignedIn {
             ContentUnavailableView {
-                Label("Your summaries", systemImage: "books.vertical")
+                Label("Your books, read to you", systemImage: "headphones")
             } description: {
-                Text("Sign in to read them chapter by chapter.")
+                Text("Sign in, add a PDF or EPUB you own, and press play.")
             } actions: {
                 Button("Sign in") { showAccount = true }
                     .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large).tint(amber).modifier(OnAmber())
@@ -224,7 +224,14 @@ struct LibraryView: View {
         } else if store.summaryError != nil {
             LoadFailed { await store.loadSummaries() }
         } else if store.summaryIndex.isEmpty {
-            ContentUnavailableView("No summaries yet", systemImage: "books.vertical", description: Text("Summaries on this account show up here."))
+            ContentUnavailableView {
+                Label("No books yet", systemImage: "books.vertical")
+            } description: {
+                Text("Add a PDF or EPUB you own and Kernel reads it to you.")
+            } actions: {
+                Button("Add a book") { showAddPages = true }
+                    .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large).tint(amber).modifier(OnAmber())
+            }
         } else {
             // Books you are partway through come first; no group headers.
             let filters = Topics.filters(store.summaryIndex)
@@ -234,7 +241,7 @@ struct LibraryView: View {
             let shown = q.isEmpty ? rows : rows.filter { $0.title.lowercased().contains(q) || $0.content.lowercased().contains(q) }
             // The Goodreads shelves, folded so a few hundred read books do not bury the
             // summaries. Currently reading starts open; a search opens whatever it hits.
-            let shelves = [("Currently reading", DataStore.without(store.summaryIndex.filter { $0.finished != nil }.map(\.title), store.goodreadsReading)), ("Read on Goodreads, no summary yet", PhotoNext.shared.ordered(store.goodreadsQueue)), ("Want to read", store.goodreadsToRead)]
+            let shelves = [("Currently reading", DataStore.without(store.summaryIndex.filter { $0.finished != nil }.map(\.title), store.goodreadsReading)), ("Read on Goodreads, not here yet", PhotoNext.shared.ordered(store.goodreadsQueue)), ("Want to read", store.goodreadsToRead)]
                 .map { ($0.0, q.isEmpty ? $0.1 : $0.1.filter { $0.title.lowercased().contains(q) || $0.author.lowercased().contains(q) }) }
                 .filter { !$0.1.isEmpty }
             Group {
@@ -245,9 +252,9 @@ struct LibraryView: View {
                 #endif
             }
             #if os(iOS)
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your summaries")   // at the top (#86)
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your books")   // at the top (#86)
             #else
-            .searchable(text: $query, prompt: "Search your summaries")
+            .searchable(text: $query, prompt: "Search your books")
             #endif
             .overlay { if shown.isEmpty && shelves.isEmpty && meaning.isEmpty && !q.isEmpty { ContentUnavailableView.search(text: query) } }
             .task(id: q) {   // search by meaning once typing stops, on the device
@@ -334,7 +341,8 @@ struct LibraryView: View {
                 Text(entry.title).font(.kernel(.body))
                 Group {
                     if let pos = entry.listen?.pos, entry.started { Text("Resume · Ch \(pos.ch + 1) · \(duration(minutes(entry.content)))") }
-                    else { Text("\(duration(minutes(entry.content)))") }
+                    else if entry.full { Text("Audiobook · \(duration(minutes(entry.content)))") }
+                    else { Text("Summary · \(duration(minutes(entry.content)))") }
                 }
                 .font(.kernel(.footnote)).foregroundStyle(.secondary)
                 // Where a search matched inside the book: chapter and the line, cut around the words.

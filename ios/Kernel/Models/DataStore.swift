@@ -109,7 +109,12 @@ final class DataStore {
         let marked = ListenState(for: "", chapters: [:], pos: .init(ch: 0, line: 0), marks: [
             .init(ch: 1, text: "Gephi is an open-source network-graph visualization tool, good for exploring relationships and connections as node-and-edge graphs."),
             .init(ch: 0, text: "ImageQuilts lets you compile grids of related images into a single collage, useful for quick visual analysis.")])
-        let shelf: [SummaryEntry] = picks.compactMap { slug in
+        // The book itself, public domain, a chapter in: the audiobook the store shots open on.
+        let book = Bundle.main.url(forResource: "sample", withExtension: "md") ?? Bundle.main.url(forResource: "sample", withExtension: "md", subdirectory: "summaries")
+        let war = (book.flatMap { try? String(contentsOf: $0, encoding: .utf8) }).map {
+            SummaryEntry(rowID: nil, slug: "the-art-of-war", title: "The Art of War", content: $0, updatedAt: "snapshot", listen: ListenState(for: "snapshot", chapters: [:], pos: .init(ch: 1, line: 0)),
+                         cover: nil, shareToken: nil, notes: ["full": "1"]) }
+        let shelf: [SummaryEntry] = (war.map { [$0] } ?? []) + picks.compactMap { slug in
             // The real summaries are private and not in the repo; a CI checkout reads the public sample under each title.
             let file = { (n: String) in Bundle.main.url(forResource: n, withExtension: "md") ?? Bundle.main.url(forResource: n, withExtension: "md", subdirectory: "summaries") }
             guard let url = file(slug) ?? file("sample"), let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
@@ -128,7 +133,7 @@ final class DataStore {
     func loadSample() {
         guard let url = Bundle.main.url(forResource: "sample", withExtension: "md") ?? Bundle.main.url(forResource: "sample", withExtension: "md", subdirectory: "summaries"),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return }
-        summaryIndex = [SummaryEntry(rowID: nil, slug: "sample", title: "The Art of War, a sample", content: text, updatedAt: nil, listen: nil, cover: nil, shareToken: nil)]
+        summaryIndex = [SummaryEntry(rowID: nil, slug: "sample", title: "The Art of War, a sample", content: text, updatedAt: nil, listen: nil, cover: nil, shareToken: nil, notes: ["full": "1"])]
     }
 
     func clearSummaries() {

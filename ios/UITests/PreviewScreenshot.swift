@@ -9,12 +9,12 @@ final class PreviewScreenshot: XCTestCase {
         app.launch()
         sleep(8)   // covers load over the network; the iPad shot caught placeholders at 3
         snapshot("0Library")
-        let first = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
+        let first = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Art of War'")).firstMatch
         if first.waitForExistence(timeout: 5) {
             first.tap()
             sleep(3)
             snapshot("1Summary")
-            let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Chapter 1'")).firstMatch
+            let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Laying Plans'")).firstMatch
             if chapter.waitForExistence(timeout: 20) {
                 chapter.tap()
                 sleep(4)
@@ -28,13 +28,13 @@ final class PreviewScreenshot: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
         app.launch()
-        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Art of War'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 15))
         sleep(8)   // covers load over the network
         saveTo("Library", XCUIScreen.main.screenshot())
         book.tap(); sleep(4)
         saveTo("Summary", XCUIScreen.main.screenshot())
-        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Chapter 2'")).firstMatch   // below the key ideas
+        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Attack by Stratagem'")).firstMatch
         for _ in 0..<4 where !(chapter.exists && chapter.isHittable) { app.swipeUp(); sleep(1) }
         chapter.tap(); sleep(4)
         saveTo("Chapter", XCUIScreen.main.screenshot())
@@ -204,7 +204,7 @@ final class PreviewScreenshot: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
         app.launch()
-        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Art of War'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 15)); book.tap()
         XCTAssertTrue(app.buttons["Download"].firstMatch.waitForExistence(timeout: 10), "a signed-in book should offer Download")
         sleep(1)
@@ -229,9 +229,9 @@ final class PreviewScreenshot: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
         app.launch()
-        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Art of War'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 15)); book.tap()
-        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Chapter 1'")).firstMatch
+        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Laying Plans'")).firstMatch
         XCTAssertTrue(chapter.waitForExistence(timeout: 20)); chapter.tap()
         let ask = app.buttons["Ask"].firstMatch
         XCTAssertTrue(ask.waitForExistence(timeout: 10)); ask.tap()
@@ -260,7 +260,7 @@ final class PreviewScreenshot: XCTestCase {
         app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
         app.launch()
         sleep(3)
-        for shelf in ["Read on Goodreads, no summary yet"] {   // Currently reading starts open
+        for shelf in ["Read on Goodreads, not here yet"] {   // Currently reading starts open
             let h = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", shelf)).firstMatch
             for _ in 0..<4 where !h.isHittable { app.swipeUp() }
             if h.waitForExistence(timeout: 10) { h.tap(); sleep(1) }
@@ -297,7 +297,7 @@ final class PreviewScreenshot: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
         app.launch()
-        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Art of War'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 15)); book.tap()
         sleep(3)
         saveTo("hero-0", XCUIScreen.main.screenshot())
@@ -350,7 +350,7 @@ final class PreviewScreenshot: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
         app.launch()
-        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Art of War'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 15))
         sleep(1)
         saveTo("ipad-library", XCUIScreen.main.screenshot())
@@ -385,10 +385,10 @@ final class PreviewScreenshot: XCTestCase {
         app.launchArguments.append("UITEST_SNAPSHOT")
         app.launch()
         sleep(4)
-        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Art of War'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 10)); book.tap()
         sleep(4)
-        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Chapter 1'")).firstMatch
+        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Laying Plans'")).firstMatch
         XCTAssertTrue(chapter.waitForExistence(timeout: 20)); chapter.tap()
         sleep(3)
         let listen = app.buttons["Listen"].firstMatch

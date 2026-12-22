@@ -31,7 +31,7 @@ final class LibraryWalk: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_PLAYER", "-kernel.onboarded", "YES"]
         app.launch()
-        let bar = app.buttons["Back a line"].firstMatch
+        let bar = app.buttons["Back 15 seconds"].firstMatch
         XCTAssertTrue(bar.waitForExistence(timeout: 15))
         let last = app.buttons["Storage on this device"].firstMatch, list = app.collectionViews.firstMatch
         for _ in 0..<12 where !(last.exists && last.frame.maxY < bar.frame.minY) { list.swipeUp() }
@@ -150,7 +150,7 @@ final class LibraryWalk: XCTestCase {
         saveTo("chapter-note", XCUIScreen.main.screenshot())
     }
 
-    /// Summarize this book on a Goodreads row opens Add a book with the title filled in.
+    /// Add this book on a Goodreads row opens Add a book with the title filled in.
     func testSummarizeFromGoodreads() {
         let app = XCUIApplication()
         app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES"]
@@ -158,7 +158,7 @@ final class LibraryWalk: XCTestCase {
         let row = app.staticTexts["The Man Who Solved the Market"].firstMatch   // no Goodreads link in screenshot data, so it is text, not a button
         for _ in 0..<5 where !row.exists { app.swipeUp() }
         XCTAssertTrue(row.waitForExistence(timeout: 10)); row.press(forDuration: 1.2)
-        app.buttons["Summarize this book"].firstMatch.tap()
+        app.buttons["Add this book"].firstMatch.tap()
         XCTAssertTrue(app.textFields["Book title"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.textFields["Book title"].value as? String, "The Man Who Solved the Market")
         sleep(1)
@@ -185,7 +185,7 @@ final class LibraryWalk: XCTestCase {
         let row = app.staticTexts["The Man Who Solved the Market"].firstMatch
         for _ in 0..<5 where !row.exists { app.swipeUp() }
         XCTAssertTrue(row.waitForExistence(timeout: 10)); row.press(forDuration: 1.2)
-        app.buttons["Summarize this book"].firstMatch.tap()
+        app.buttons["Add this book"].firstMatch.tap()
         let kindle = app.buttons["Import Kindle or Readwise highlights"].firstMatch
         for _ in 0..<3 where !kindle.isHittable { app.swipeUp() }
         XCTAssertTrue(kindle.waitForExistence(timeout: 5))
@@ -201,8 +201,8 @@ final class LibraryWalk: XCTestCase {
         let row = app.staticTexts["The Man Who Solved the Market"].firstMatch
         for _ in 0..<5 where !row.exists { app.swipeUp() }
         XCTAssertTrue(row.waitForExistence(timeout: 10)); row.press(forDuration: 1.2)
-        app.buttons["Summarize this book"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'A PDF or EPUB without DRM becomes a book, a chapter per section, word for word.'")).firstMatch.waitForExistence(timeout: 5))
+        app.buttons["Add this book"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'A PDF or EPUB without DRM becomes an audiobook'")).firstMatch.waitForExistence(timeout: 5))
         sleep(1)
         saveTo("import-word-for-word", XCUIScreen.main.screenshot())
     }
@@ -212,7 +212,7 @@ final class LibraryWalk: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "UITEST_CONTINUE"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["Hackers and Painters"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["The Art of War"].waitForExistence(timeout: 15))
         sleep(2)
         saveTo("continue-my-book", XCUIScreen.main.screenshot())
     }
@@ -277,7 +277,7 @@ final class LibraryWalk: XCTestCase {
         XCTAssertTrue(book.waitForExistence(timeout: 10)); book.tap()
         sleep(3)
         saveTo("ax-book", XCUIScreen.main.screenshot())
-        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Chapter 1'")).firstMatch
+        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Laying Plans'")).firstMatch
         for _ in 0..<6 where !chapter.isHittable { app.swipeUp() }
         if chapter.waitForExistence(timeout: 10) { chapter.tap(); sleep(3); saveTo("ax-chapter", XCUIScreen.main.screenshot()) }
     }

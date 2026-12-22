@@ -11,8 +11,8 @@ struct OnboardingView: View {
     @State private var goodreads = false
 
     private static let pages: [(title: LocalizedStringKey, body: LocalizedStringKey)] = [
-        ("Remember every book.", "Chapter summaries of the books you own, read or listened to."),
-        ("Every chapter in plain words.", "Read it, or press play and one narrator explains it."),
+        ("Your books, read to you.", "Add a PDF or EPUB you own and it becomes an audiobook."),
+        ("Follow every word.", "Each word lights up as it is read, and your place is kept."),
         ("Start with a sample.", "Look at one chapter first. No account needed."),
     ]
 
@@ -71,7 +71,7 @@ struct OnboardingView: View {
     private func visual(_ i: Int) -> some View {
         switch i {
         case 0: CoverFan()
-        case 1: Image(systemName: "text.book.closed").font(.system(size: 96, weight: .regular)).foregroundStyle(amber).accessibilityHidden(true)
+        case 1: Image(systemName: "headphones").font(.system(size: 96, weight: .regular)).foregroundStyle(amber).accessibilityHidden(true)
         default: Image(systemName: "books.vertical").font(.system(size: 96, weight: .regular)).foregroundStyle(amber).accessibilityHidden(true)
         }
     }

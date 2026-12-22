@@ -25,6 +25,33 @@ final class KernelTests: XCTestCase {
         XCTAssertEqual(lines.first?.line, "First line same paragraph.")
     }
 
+    /// The same pages and answer as the reflow test in epub.test.js.
+    func testReflow() {
+        let page = { (n: Int, body: String) in "\(n) THE BOOK\n\(body)" }
+        XCTAssertEqual(Ebook.reflow([
+            page(1, "The first line of the page runs the full width here\nand the second one ends with a bro-\nken word. Short end."),
+            page(2, "# not a heading, only a note that runs the full width\nand this sentence carries on over the page to the next"),
+            page(3, "one, where it stops.\n3"),
+        ]), "The first line of the page runs the full width here and the second one ends with a broken word. Short end.\n\nnot a heading, only a note that runs the full width and this sentence carries on over the page to the next one, where it stops.")
+    }
+
+    /// The same rule as passages() in listen.js.
+    func testPassages() {
+        let s = String(repeating: "A sentence of a fair length, to add up to a passage worth cutting somewhere. ", count: 12).trimmingCharacters(in: .whitespaces)
+        let out = Speaker.passages("## One\n\nShort.\n\n\(s)").map(\.line)
+        XCTAssertEqual(Array(out.prefix(2)), ["One", "Short."])
+        XCTAssertTrue(out.count > 4 && out.dropFirst(2).allSatisfy { $0.count <= 400 && $0.hasSuffix(".") })
+        XCTAssertEqual(out.dropFirst(2).joined(separator: " "), s)
+    }
+
+    func testJumpBySeconds() {
+        let sizes = [100, 300, 300]
+        XCTAssertEqual(Speaker.move(sizes, line: 1, at: 50, by: 275).map { [$0.line, $0.at] }, [2, 25])
+        XCTAssertEqual(Speaker.move(sizes, line: 0, at: 10, by: -275).map { [$0.line, $0.at] }, [0, 0])
+        XCTAssertNil(Speaker.move(sizes, line: 2, at: 200, by: 550))
+        XCTAssertEqual(Speaker.wordStart("one two three", 6), 4)
+    }
+
     func testMarksMergeKeepsBothSidesAndHonoursRemovals() {
         typealias M = ListenState.Mark
         let base = [M(ch: 0, text: "a")], local = [M(ch: 0, text: "a"), M(ch: 1, text: "b")], server = [M(ch: 2, text: "c")]

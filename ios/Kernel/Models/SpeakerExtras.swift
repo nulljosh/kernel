@@ -1,4 +1,4 @@
-import Foundation
+import AVFoundation
 import Observation
 #if os(iOS)
 import UIKit
@@ -37,6 +37,42 @@ extension Speaker {
         }
         return out.map { .init(host: "A", line: plain($0), md: $0) }
     }
+    /// A whole book's lines: the same blocks, with a long paragraph cut at the ends of sentences into passages of 300
+    /// characters or so, so the place, a jump and a highlight are never a page wide. Same as passages() in listen.js.
+    static func passages(_ md: String) -> [ListenState.Line] {
+        blocks(md).flatMap { b -> [ListenState.Line] in
+            guard b.line.utf16.count > 500, let md = b.md else { return [b] }
+            var out = [""]
+            for w in md.split(separator: " ") {
+                out[out.count - 1] += (out[out.count - 1].isEmpty ? "" : " ") + w
+                let end = w.last(where: { !"\"'\u{201D}\u{2019})]".contains($0) })
+                if out[out.count - 1].utf16.count >= 300, let end, ".!?".contains(end) { out.append("") }
+            }
+            return out.filter { !$0.isEmpty }.map { .init(host: "A", line: plain($0), md: $0) }
+        }
+    }
+    /// The start of the word at or before `at` (UTF-16), so a jump never begins mid-word.
+    static func wordStart(_ s: String, _ at: Int) -> Int {
+        let s = s as NSString
+        guard at > 0, at < s.length else { return 0 }
+        let r = s.range(of: " ", options: .backwards, range: NSRange(location: 0, length: at))
+        return r.location == NSNotFound ? 0 : r.location + 1
+    }
+
+    /// Voices on this device in your language, best first, joke voices left out.
+    static func deviceVoices() -> [AVSpeechSynthesisVoice] {
+        let here = Locale.current.identifier.replacingOccurrences(of: "_", with: "-"), lang = here.prefix(2)
+        return AVSpeechSynthesisVoice.speechVoices()
+            .filter { $0.language.hasPrefix(lang) && !$0.voiceTraits.contains(.isNoveltyVoice) && !$0.identifier.contains("eloquence") }
+            .sorted { ($0.quality.rawValue, $0.language == here ? 1 : 0, $1.name) > ($1.quality.rawValue, $1.language == here ? 1 : 0, $0.name) }
+    }
+    /// The voice you picked, else a downloaded Premium or Enhanced one, else the system's own choice.
+    static func deviceVoice(_ id: String) -> AVSpeechSynthesisVoice? {
+        if let v = AVSpeechSynthesisVoice(identifier: id) { return v }
+        if let best = deviceVoices().first, best.quality != .default { return best }
+        return AVSpeechSynthesisVoice(language: Locale.current.identifier) ?? AVSpeechSynthesisVoice(language: "en-US")
+    }
+
     static func plain(_ md: String) -> String {
         md.replacingOccurrences(of: "^([-*]|\\d+\\.) ", with: "", options: .regularExpression)
           .replacingOccurrences(of: "[#*_`>\\[\\]()]", with: " ", options: .regularExpression)
@@ -48,7 +84,7 @@ extension Speaker {
     /// so a tunnel or a plane does not stop the book at the chapter break. Never on cellular or Low Data Mode.
     /// ponytail: one chapter ahead, kept with the book's other lines; the Storage screen is where they go away.
     func prefetchAudio(_ i: Int) {
-        guard natural, let slug, slug != "sample", Net.shared.wifi else { return }
+        guard hosted, let slug, slug != "sample", Net.shared.wifi else { return }
         let host = narrator, task = script(for: i)
         Task.detached(priority: .background) {
             guard let lines = await task.value else { return }
@@ -126,4 +162,52 @@ private struct Paper: ViewModifier {
 extension Speaker {
     /// Something is playing, paused or on its way, so the player bar is up.
     var active: Bool { playing || paused || loading }
+}
+
+extension Speaker {
+    /// Steps people actually use, from a slow read to a fast skim. 2x is the ceiling both the device voice and the player allow.
+    /// AVSpeech's scale is not linear: the raw max (1.0) is about three times normal speech. This maps 1x to the default and 2x
+    /// to a brisk 0.65, so a 2x on the device voice sounds like 2x.
+    static func deviceRate(_ r: Float) -> Float {
+        let d = AVSpeechUtteranceDefaultSpeechRate
+        return r <= 1 ? d * r : min(AVSpeechUtteranceMaximumSpeechRate, d + (r - 1) * 0.15)
+    }
+    static let speeds: [Float] = [0.75, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.75, 2]
+
+    /// `by` characters from a place: the line and the offset in it, the start of the chapter at worst, nil past its end.
+    static func move(_ sizes: [Int], line: Int, at: Int, by: Int) -> (line: Int, at: Int)? {
+        var left = sizes.prefix(line).reduce(0, +) + at + by
+        if left <= 0 { return (0, 0) }
+        for (i, n) in sizes.enumerated() { if left < n { return (i, left) }; left -= n }
+        return nil
+    }
+
+    /// Fetch every line of the loaded book in the natural voice and keep it, so it plays with no connection.
+    /// ponytail: keeps the lines of the current mode (Explain it or the notes); the other mode still needs the network.
+    @MainActor
+    func download() async {
+        guard let slug, downloading == nil else { return }
+        let dir = Narrator.offlineDir(slug)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        downloading = 0
+        defer { downloading = nil }
+        for i in chapters.indices {
+            guard self.slug == slug, let s = await script(for: i).value else { status = "Download stopped. Try again with a connection."; return }
+            for (k, l) in s.enumerated() {
+                if await Narrator.speak(l.line, host: narrator, ch: i, slug: slug) == nil {
+                    status = "Download stopped (\(Narrator.lastFailure ?? "unknown")). Try again later."; return
+                }
+                downloading = (Double(i) + Double(k + 1) / Double(s.count)) / Double(chapters.count)
+            }
+            downloading = Double(i + 1) / Double(chapters.count)
+        }
+        FileManager.default.createFile(atPath: dir.appending(path: "done").path, contents: nil)
+        offline.insert(slug)
+        persist()   // the scripts fetched on the way are what the lines were made from
+    }
+    func removeDownload(_ book: String? = nil) {   // this book, or any book (the Storage screen)
+        guard let slug = book ?? slug else { return }
+        try? FileManager.default.removeItem(at: Narrator.offlineDir(slug))
+        offline.remove(slug)
+    }
 }

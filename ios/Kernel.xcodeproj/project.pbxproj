@@ -52,6 +52,7 @@
 		446430E59725102456EF42D5 /* HighlightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7C24DF3A97A8C08A72C74B5 /* HighlightsView.swift */; };
 		45CE77ADC37826235076160A /* KernelSans-Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 27964BCEEC32FD8FCABD5DF8 /* KernelSans-Bold.otf */; };
 		46921C9C3EC73EA9A2E2A798 /* PhotoNext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CBDE31C13E7C542B57DF9C8 /* PhotoNext.swift */; };
+		47110FECAA6F9C2BC306DBC5 /* LockScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = C512BFD81292C563D1B92E00 /* LockScreen.swift */; };
 		485245FF235D4C63C91869FB /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED27DE465914D0C6444A386E /* StatsView.swift */; };
 		4B7E78989E303989CF5093AC /* KernelSans-Bold.otf in Resources */ = {isa = PBXBuildFile; fileRef = 27964BCEEC32FD8FCABD5DF8 /* KernelSans-Bold.otf */; };
 		50C11E5FB151357B7E17D0B6 /* topics.json in Resources */ = {isa = PBXBuildFile; fileRef = 91770BC0DC008038C080C201 /* topics.json */; };
@@ -98,6 +99,7 @@
 		7D91AC8FE21BD77013D341A7 /* EmptyStates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6372CE246108E47F43F82313 /* EmptyStates.swift */; };
 		803B548EAA4AA4A95EB1F49F /* CarPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E70696310B093DF4DB71E8 /* CarPlay.swift */; };
 		80BD2E4062F6A2D29CAF6B1C /* PlayerBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 706C79B39012060E094ED3A4 /* PlayerBar.swift */; };
+		863034F528681FE93A473676 /* LockScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = C512BFD81292C563D1B92E00 /* LockScreen.swift */; };
 		8EAB011874B6025CE7D03B55 /* KernelSans-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A47DFF9E51A5C87B1AACD310 /* KernelSans-Italic.ttf */; };
 		91C415CFDA9075D5D7042AD3 /* Ebook.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7033956A451A6A740DBEDBF /* Ebook.swift */; };
 		91F5416A612BA14C21E4C45E /* KernelWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63DDF21C40031895E52C6117 /* KernelWidgets.swift */; };
@@ -304,6 +306,7 @@
 		BC1AADD74EBA0362D0D7CC88 /* KernelSans-Semibold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "KernelSans-Semibold.otf"; sourceTree = "<group>"; };
 		C02F014FE819A18AF33F8140 /* KernelMacWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = KernelMacWidgets.entitlements; sourceTree = "<group>"; };
 		C313FC4E891AE9CCEFA3C3B0 /* PreviewScreenshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewScreenshot.swift; sourceTree = "<group>"; };
+		C512BFD81292C563D1B92E00 /* LockScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreen.swift; sourceTree = "<group>"; };
 		C82E2C3E7F816D3A9C7931FA /* Meaning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meaning.swift; sourceTree = "<group>"; };
 		D0332B5062B1D4C2E1124B7D /* KernelWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = KernelWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D2C516FF1EBCD79FEEEB0CFA /* ShareView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareView.swift; sourceTree = "<group>"; };
@@ -436,6 +439,7 @@
 				F93033291FD3C083A496ECC0 /* Kindle.swift */,
 				25D2790342906ACA09570911 /* LiveListen.swift */,
 				DB42B85672810BED71114D61 /* LocalData.swift */,
+				C512BFD81292C563D1B92E00 /* LockScreen.swift */,
 				C82E2C3E7F816D3A9C7931FA /* Meaning.swift */,
 				8457AA46B272289E03D54157 /* Narrator.swift */,
 				4C7B801F028407305CB2D2E5 /* Net.swift */,
@@ -924,6 +928,7 @@
 				6FB9D32EE441567B36649298 /* ListenActivity.swift in Sources */,
 				D565C3A78EC5B90DC5167013 /* LiveListen.swift in Sources */,
 				3A447D6A2A312D3D86BBA73D /* LocalData.swift in Sources */,
+				863034F528681FE93A473676 /* LockScreen.swift in Sources */,
 				A83E380572B1C456801F1DDD /* Meaning.swift in Sources */,
 				E24C6EDA6BF53702DA17FFD3 /* MenuBarPlayer.swift in Sources */,
 				7699430312B7D04FC801034C /* Narrator.swift in Sources */,
@@ -1013,6 +1018,7 @@
 				A14DD4B013F0842DDC4EEC64 /* LibraryView.swift in Sources */,
 				BF3BAC35EDC0D9CA7FD394A3 /* LiveListen.swift in Sources */,
 				E1571319D10CEC3C668E3AB9 /* LocalData.swift in Sources */,
+				47110FECAA6F9C2BC306DBC5 /* LockScreen.swift in Sources */,
 				255D8A8DD3FFFFDAE50C15D1 /* Meaning.swift in Sources */,
 				07BCA7F041CF6853B5EE8106 /* MenuBarPlayer.swift in Sources */,
 				373DEB81E21E2ABA17514E00 /* Narrator.swift in Sources */,

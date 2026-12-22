@@ -222,5 +222,15 @@
   "Source": "Code source",
   "Project": "Projet",
   "The apps": "Les apps",
-  "About Kernel": "À propos de Kernel"
+  "About Kernel": "À propos de Kernel",
+  "Your books. Private to your account.": "Vos livres. Privés, dans votre compte.",
+  "The books you own, read to you. Private to your account.": "Vos livres, lus pour vous. Privés, dans votre compte.",
+  "My library": "Ma bibliothèque",
+  "Search your books": "Rechercher dans vos livres",
+  "Read on Goodreads, not here yet": "Lus sur Goodreads, pas encore ici",
+  "Summarize it instead": "Le résumer plutôt",
+  "Back 15 seconds": "Reculer de 15 secondes",
+  "Forward 30 seconds": "Avancer de 30 secondes",
+  "without DRM and it becomes an audiobook, read to you word for word.": "sans DRM et il devient un livre audio, lu mot à mot.",
+  "No books yet. Choose a PDF or EPUB you own, below.": "Pas encore de livres. Choisissez un PDF ou EPUB à vous, ci-dessous."
 }

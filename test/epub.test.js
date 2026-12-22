@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
-import { epubToMarkdown, section } from '../web/epub.js';
+import { epubToMarkdown, reflow, section } from '../web/epub.js';
 
 function zip(entries) {   // a minimal zip writer for the test: [name, string, deflate?]
   const parts = [], dir = []; let off = 0;
@@ -44,4 +44,15 @@ test('chunks splits at paragraphs and never goes over the cap', async () => {
   assert.ok(out.length > 1 && out.every(c => c.length <= 1000));
   assert.equal(out.join('\n\n').replace(/\s+/g, ''), text.replace(/\s+/g, ''));
   assert.ok(chunks('x'.repeat(2500), 1000).every(c => c.length <= 1000));
+});
+
+// The same pages and answer as testReflow in KernelTests.swift.
+test('reflow drops running heads and page numbers, mends hyphens and joins across pages', () => {
+  const page = (n, body) => `${n} THE BOOK\n${body}`;
+  const out = reflow([
+    page(1, 'The first line of the page runs the full width here\nand the second one ends with a bro-\nken word. Short end.'),
+    page(2, '# not a heading, only a note that runs the full width\nand this sentence carries on over the page to the next'),
+    page(3, 'one, where it stops.\n3'),
+  ]);
+  assert.equal(out, 'The first line of the page runs the full width here and the second one ends with a broken word. Short end.\n\nnot a heading, only a note that runs the full width and this sentence carries on over the page to the next one, where it stops.');
 });

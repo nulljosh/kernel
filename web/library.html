@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>My summaries, Kernel</title>
+<title>My library, Kernel</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="listen.css">
 <link rel="stylesheet" href="/library.css">
@@ -22,7 +22,7 @@
   <section id="gate" class="hide gate">
     <img class="gate-icon" src="icon.svg" width="72" height="72" alt="">
     <h1 id="gateTitle">Sign in to Kernel</h1>
-    <p class="sub" id="gateSub">Your chapter summaries. Private to your account.</p>
+    <p class="sub" id="gateSub">Your books. Private to your account.</p>
     <form class="auth" id="authForm">
       <input type="email" id="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
       <input type="password" id="password" placeholder="Password" aria-label="Password" autocomplete="current-password" minlength="8" required>
@@ -47,7 +47,7 @@
   <!-- list -->
   <section id="listView" class="hide">
     <div class="bar">
-      <div><h1>My summaries</h1><p class="sub" id="who"></p></div>
+      <div><h1>My library</h1><p class="sub" id="who"></p></div>
       <div class="row">
         <button class="primary" id="new">New summary</button>
         <a class="btn" id="profileBtn" href="profile.html">Profile</a>
@@ -56,7 +56,7 @@
     </div>
     <div class="goal" id="goal"></div>
     <div class="today hide" id="today"><h4>Today's five</h4><ol></ol><button type="button" id="todayDone">Done for today</button></div>
-    <input type="search" id="find" class="hide" placeholder="Search your summaries" aria-label="Search your summaries" autocomplete="off">
+    <input type="search" id="find" class="hide" placeholder="Search your books" aria-label="Search your books" autocomplete="off">
     <div class="filters hide" id="show" role="group" aria-label="Show"></div>
     <div class="sortbar hide" id="sortbar">
       <select id="sort" aria-label="Sort"><option value="recent">Recently edited</option><option value="title">Title</option><option value="progress">Progress</option><option value="short">Shortest first</option></select>
@@ -68,7 +68,7 @@
     <div class="stats hide" id="stats"></div>
     <p class="grimport msg" id="grImport">Bring your Goodreads shelves: export them at <a href="https://www.goodreads.com/review/import" target="_blank" rel="noopener">goodreads.com/review/import</a>, then <button type="button" class="link" id="grPick">choose the file</button>. It stays in this browser.<input type="file" id="grFile" accept=".csv,text/csv" hidden></p>
     <p class="grimport msg" id="kindleImport">Kindle or Readwise highlights: <button type="button" class="link" id="kindlePick">choose My Clippings.txt</button> from your Kindle's documents folder, or a Readwise CSV export. Each book gets a highlights chapter.<input type="file" id="kindleFile" accept=".txt,.csv,text/plain,text/csv" hidden></p>
-    <p class="grimport msg" id="epubImport">Your own books: <button type="button" class="link" id="epubPick">choose a PDF or EPUB</button> without DRM and it becomes a book, a chapter per section. <label><input type="checkbox" id="epubSum" checked> Summarize each chapter</label><input type="file" id="epubFile" accept=".pdf,application/pdf,.epub,application/epub+zip" hidden></p>
+    <p class="grimport msg" id="epubImport">Your own books: <button type="button" class="link" id="epubPick">choose a PDF or EPUB</button> without DRM and it becomes an audiobook, read to you word for word. <label><input type="checkbox" id="epubSum"> Summarize it instead</label><input type="file" id="epubFile" accept=".pdf,application/pdf,.epub,application/epub+zip" hidden></p>
   </section>
 
   <!-- editor / listen -->
@@ -138,7 +138,7 @@ let signingUp = false;
 function setMode(up) {
   signingUp = up;
   $('gateTitle').textContent = up ? 'Create your account' : 'Sign in to Kernel';
-  $('gateSub').textContent = up ? 'Chapter summaries of the books you read, in one private place.' : 'Your chapter summaries. Private to your account.';
+  $('gateSub').textContent = up ? 'The books you own, read to you. Private to your account.' : 'Your books. Private to your account.';
   $('submitBtn').textContent = up ? 'Create account' : 'Sign in';
   $("authToggle").textContent = up ? 'Have an account? Sign in' : 'New here? Create an account';
   $('password').autocomplete = up ? 'new-password' : 'current-password';
@@ -262,7 +262,7 @@ let noteCh = 0, noteTimer = 0;
 // Study aids from the summary's own text (study.js): the book's key ideas, and under each chapter a two-line
 // recap and a quiz on its bold terms. Nothing leaves the browser.
 function showIdeas(reading) {
-  const ideas = reading && current ? keyIdeas(current.content || '') : [];
+  const ideas = reading && current && !current.notes?.full ? keyIdeas(current.content || '') : [];
   $('ideas').querySelector('ol').replaceChildren(...ideas.map(t => Object.assign(document.createElement('li'), { textContent: t })));
   $('ideas').classList.toggle('hide', !ideas.length);
 }
@@ -276,7 +276,7 @@ $('onePageBtn').onclick = () => {
 };
 $('onePageClose').onclick = () => $('onePage').close();
 function showChapterEnd(ch) {
-  const c = chapters(current?.content || '')[ch], lines = c ? recap(c.text) : [];
+  const c = current?.notes?.full ? null : chapters(current?.content || '')[ch], lines = c ? recap(c.text) : [];
   $('recap').replaceChildren(...lines.map(t => Object.assign(document.createElement('p'), { textContent: t })));
   $('quizBox').replaceChildren();
   const qs = c ? quiz(c.text, current.content) : [];
@@ -372,7 +372,7 @@ function mountListen() {
   if (!current) { $('listen').innerHTML = ''; return; }
   const st = current.listen?.for === current.updated_at ? current.listen : null;
   listen = mount($('listen'), {
-    title: current.title, content: current.content, scripts: st?.chapters, pos: st?.pos, narrate, speak,
+    title: current.title, content: current.content, full: !!current.notes?.full, scripts: st?.chapters, pos: st?.pos, narrate, speak,
     marks: current.listen?.marks || [],   // kept even when listen.for is stale: a saved line is its text
     voices: () => speechSynthesis.getVoices(),
     onChapter: showNote,
@@ -565,7 +565,7 @@ async function load() {
   if (error) { $('listMsg').replaceChildren('Could not reach your library. Check your connection, then', ' ', Object.assign(document.createElement('button'), { type: 'button', className: 'link', textContent: 'try again', onclick: load }), '.'); return []; }
   texts = null;   // ponytail: refetched once per list view when search or a sort needs it; keep() could feed it instead
   $('list').innerHTML = '';
-  $('listMsg').textContent = off ? 'Offline. Showing your last copy.' : data.length ? '' : 'No summaries yet. Start one with New summary.';
+  $('listMsg').textContent = off ? 'Offline. Showing your last copy.' : data.length ? '' : 'No books yet. Choose a PDF or EPUB you own, below.';
   // Rows with a live resume point come first under "Currently playing"; the untouched
   // shelf follows. Progress lives on the row (`listen.pos`), so this survives devices.
   const started = inProgress;   // not the ones you marked finished
@@ -652,7 +652,7 @@ async function load() {
       for (const li of d.querySelectorAll('li')) { const on = !q || li.dataset.text.includes(q); li.classList.toggle('hide', !on); n += on; }
       d.classList.toggle('hide', !n); if (q && n) d.open = true; shown += n;
     }
-    $('listMsg').textContent = q && !shown ? `Nothing matches "${$('find').value.trim()}".` : (data.length ? '' : 'No summaries yet. Start one with New summary.');
+    $('listMsg').textContent = q && !shown ? `Nothing matches "${$('find').value.trim()}".` : (data.length ? '' : 'No books yet. Choose a PDF or EPUB you own, below.');
     clearTimeout(meaningTimer);
     $('meaning').classList.add('hide');
     if (q.length >= 4) meaningTimer = setTimeout(() => byMeaning(q, data), 500);   // once typing stops
@@ -676,7 +676,7 @@ async function drawStats(list) {
   const share = Object.assign(document.createElement('button'), { type: 'button', textContent: `Share your ${year}` });
   share.onclick = async () => {
     const top = dailyFive(marks, String(year), 1)[0];
-    const blob = await yearCard(year, [[fresh.length, fresh.length === 1 ? 'book summarized' : 'books summarized'], [s.chapters, 'chapters in all'], [s.highlights, 'highlights'], [s.minutes >= 60 ? `${Math.round(s.minutes / 60)} hr` : `${s.minutes} min`, 'to listen']], top?.text, top?.book || '');
+    const blob = await yearCard(year, [[fresh.length, fresh.length === 1 ? 'book added' : 'books added'], [s.chapters, 'chapters in all'], [s.highlights, 'highlights'], [s.minutes >= 60 ? `${Math.round(s.minutes / 60)} hr` : `${s.minutes} min`, 'to listen']], top?.text, top?.book || '');
     const file = new File([blob], `Kernel ${year}.png`, { type: 'image/png' });
     if (navigator.canShare?.({ files: [file] })) navigator.share({ files: [file] }).catch(() => {});
     else Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name }).click();
@@ -746,7 +746,9 @@ $('epubFile').onchange = async () => {
       const { data: { session } } = await db.auth.getSession();
       markdown = await summarizeMarkdown(markdown, session.access_token, (i, n, name) => { $('listMsg').textContent = `Summarizing ${i} of ${n}: ${name}…`; });
     }
-    const { data, error } = await rows.insert(stamp(title, markdown));
+    const full = !$('epubSum').checked;   // the book itself: marked in notes, like finished
+    if (new Blob([markdown]).size > 1.9e6) throw new Error('That book is too long for one import. Split the file in two.');
+    const { data, error } = await rows.insert({ ...stamp(title, markdown), ...(full && { notes: { full: '1' } }) });
     if (error) throw error;
     await load();
     $('listMsg').textContent = `Added ${title}, ${chapters} chapters.`;
@@ -798,7 +800,7 @@ async function goodreadsQueue(data) {
   const nowReading = reading.filter(b => !done.some(h => same(h, norm(b.title))));
   const month = d => d ? new Date(d + 'T00:00').toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : '';
   let anchor = $('list');
-  for (const [label, books, open] of [['Currently reading', nowReading, true], ['Read on Goodreads, no summary yet', todo, false], ['Want to read', toRead, false]]) {
+  for (const [label, books, open] of [['Currently reading', nowReading, true], ['Read on Goodreads, not here yet', todo, false], ['Want to read', toRead, false]]) {
     if (!books.length) continue;
     const d = Object.assign(document.createElement('details'), { className: 'gr', open });
     d.append(Object.assign(document.createElement('summary'), { textContent: `${label} (${books.length})` }));
@@ -845,8 +847,8 @@ function render(reading) {
   $('coll').classList.toggle('hide', !reading || !current);
   $('body').classList.toggle('hide', reading);
   $('toggle').textContent = reading ? 'Edit' : 'Listen';
-  $('share').classList.toggle('hide', !reading);
-  $('download').classList.toggle('hide', !reading || !current);
+  $('share').classList.toggle('hide', !reading || !!current?.notes?.full);   // the book itself never gets a public link
+  $('download').classList.toggle('hide', !reading || !current || !!current.notes?.full);
   if (reading) mountListen(); else listen?.stop();
 }
 $('new').onclick = () => { current = null; $('title').value = ''; $('body').value = ''; showEditor(false); };
