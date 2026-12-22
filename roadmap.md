@@ -23,10 +23,17 @@ Against Audible, Apple Books, Speechify, ElevenReader, Libby, BookPlayer, Bound 
 
 Built rows are in `docs/roadmap-19.md`, `docs/roadmap-20.md` and `docs/roadmap-rows-built.md`.
 
+## Finish 20.3.0 (left 2026-12-21, late)
+- [ ] Read the simulator run on `shots`, fix what fails, then TestFlight with the new Home, Library, splash and first run.
+- [ ] New phone shots into the README, the landing (`#screens` is hidden until then), the trailer and the store.
+- [ ] Product Hunt gallery still shows the old screens; the text, price and logo are new. The launch post (`/posts/bookrank/edit`) is untouched.
+- [ ] Add a Kernel Pro line to the store description, re-apply `docs/store/whats-new.json`, submit iOS 20.3.0. Subtitle and Mac 20.3.0 wait for Mac 20.2.0 to clear review.
+- [ ] After PR 161 is squashed, move the commits after 47f6392 onto main in a new PR.
+
 ## 20.4.0: free and Pro (Joshua, 2026-12-21)
 - [ ] Free is 3 books in the device voice, with highlights, notes, search, Goodreads, sync and export. Pro is unlimited everything: books, natural voices, summaries, Ask a chapter. Whoever already has more than 3 books keeps them.
 - [ ] Apple's payment in the apps (the Mac needs Pro too), a matching Stripe subscription on the web instead of the $1 unlock.
-- [ ] RevenueCat, so one account has Pro everywhere. Joshua makes the account. The privacy label and policy have to name it.
+- [ ] RevenueCat, so one account has Pro everywhere. The account, Apple key, both plans and the `pro` entitlement are set up (project 292c1cce); the app does not use it yet. The privacy label and policy have to name it.
 
 ## Open outside the table
 - [ ] 20.3.0 release, in order (full steps in `docs/LOOP-HANDOFF.md`): a green UI run on `shots`, a TestFlight build with everything, landing phone and Mac shots, store screenshots and iOS submit, Mac after 20.2.0 clears review, PR 161 merged to main.
