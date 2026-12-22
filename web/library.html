@@ -88,6 +88,8 @@
           <div>
         <div class="textsize hide" id="textsize"><select id="theme" aria-label="Reading theme"><option value="">Auto</option><option value="light">Light</option><option value="dark">Dark</option><option value="sepia">Sepia</option></select><button type="button" id="txtDown" aria-label="Smaller text">A&minus;</button><button type="button" id="txtUp" aria-label="Larger text">A+</button></div>
             <label class="coll hide" id="coll">Collection <input id="collection" list="collections" placeholder="None" maxlength="60"></label>
+            <label class="coll">Due back <input type="date" id="due" min="2000-01-01"></label>
+            <button id="dueCal" class="hide">Add to calendar</button>
             <button id="download">Download</button>
             <button id="whole"></button>
             <button id="partial"></button>
@@ -128,6 +130,7 @@ import { parseExport } from './goodreads-export.js';
 import { parseClippings, parseReadwise, kindleChapter, kindleMarks } from './kindle.js';
 import { epubToMarkdown, pdfToMarkdown, summarizeMarkdown } from './epub.js';
 import * as goal from './goal.js';
+import { dueCalendar } from './due.js';
 import { mergeMarks, marksMarkdown, dailyFive, catchUp } from './marks.js';
 
 const db = createClient('https://api.jaybulb.com');
@@ -351,6 +354,20 @@ $('partial').onclick = async () => {
   offline.put(row.id, row);
   const { error } = await save(send, row.id, { notes: row.notes });
   if (error) $('editMsg').textContent = 'Could not save.';
+};
+// Borrowed from a library: the day it is due back, kept in the book's notes under "due" (YYYY-MM-DD). Clear it when returned.
+const drawDue = () => { $('due').value = current?.notes?.due || ''; $('dueCal').classList.toggle('hide', !current?.notes?.due); };
+$('due').onchange = async () => {
+  const row = current, v = $('due').value; if (!row || !$('due').validity.valid) return;   // a year half typed is not a date yet
+  row.notes = { ...row.notes }; if (v) row.notes.due = v; else delete row.notes.due;
+  $('dueCal').classList.toggle('hide', !v);
+  offline.put(row.id, row);
+  const { error } = await save(send, row.id, { notes: row.notes });
+  if (error) $('editMsg').textContent = 'Could not save.';
+};
+$('dueCal').onclick = () => {
+  if (!current?.notes?.due) return;
+  Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([dueCalendar(current, current.notes.due)], { type: 'text/calendar' })), download: `${slugify(current.title)}-due.ics` }).click();
 };
 // Download: every chapter's script and every line's voice, kept on this device. Same as Download in the apps.
 $('download').onclick = async () => {
@@ -649,6 +666,8 @@ async function load() {
     if (pos) name.append(Object.assign(document.createElement('span'), { className: 'resume', textContent: `Ch ${pos.ch + 1}` }));
     a.append(name);
     if (row.notes?.partial) a.append(Object.assign(document.createElement('span'), { className: 'resume', textContent: 'Partly added' }));   // beside the name, not in it: names are never translated
+    const due = row.notes?.due;
+    if (due) a.append(Object.assign(document.createElement('span'), { className: 'resume', textContent: `${due < today() ? 'Was due' : 'Due'} ${new Date(due + 'T00:00').toLocaleDateString(navigator.language, { month: 'short', day: 'numeric' })}` }));
     // A short date in the reader's own language ("Oct 27"), the year only when it is not this one.
     const at = new Date(row.updated_at), thisYear = at.getFullYear() === new Date().getFullYear();
     a.append(Object.assign(document.createElement('time'), { dateTime: row.updated_at, textContent: isNaN(at) ? '' : at.toLocaleDateString(navigator.language, thisYear ? { month: 'short', day: 'numeric' } : { year: 'numeric', month: 'short', day: 'numeric' }) }));
@@ -884,7 +903,7 @@ function render(reading) {
   $('listen').classList.toggle('hide', !reading);
   $('ask').classList.toggle('hide', !reading); $('askA').textContent = '';
   $('noteWrap').classList.toggle('hide', !reading || !current);
-  showIdeas(reading); drawPartial();
+  showIdeas(reading); drawPartial(); drawDue();
   $('textsize').classList.toggle('hide', !reading);
   $('coll').classList.toggle('hide', !reading || !current);
   $('body').classList.toggle('hide', reading);
