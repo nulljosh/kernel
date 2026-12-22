@@ -16,6 +16,7 @@ final class TabWalk: XCTestCase {
         app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
         app.launch()
         guard app.tabBars.buttons["Home"].waitForExistence(timeout: 15) else { return }
+        for tab in ["Home", "Library", "Settings"] { XCTAssertTrue(app.tabBars.buttons[tab].exists, "\(tab) is missing from the bar") }
         sleep(5)
         for tab in ["Home", "Settings"] {
             app.tabBars.buttons[tab].tap(); sleep(3)

@@ -78,7 +78,8 @@ struct LibraryView: View {
                     page("library") { NavigationStack { iosList } }
                         .tabItem { Label("Library", systemImage: "books.vertical") }
                     // Built fresh on each visit, and for each account: a typed password or DELETE never waits there.
-                    page("settings") { if tab == "settings" { AccountView(auth: auth, store: store, inTab: true).id(auth.user?.id) } }
+                    // The clear ground stays: a tab whose content is empty is left out of the bar altogether.
+                    page("settings") { ZStack { Color.clear; if tab == "settings" { AccountView(auth: auth, store: store, inTab: true).id(auth.user?.id) } } }
                         .tabItem { Label("Settings", systemImage: "gearshape") }
                 }
             }
@@ -138,7 +139,7 @@ struct LibraryView: View {
         #if os(macOS)
         .frame(minWidth: 1040, minHeight: 600)
         #endif
-        .preferredColorScheme(theme == "dark" ? .dark : theme == "light" ? .light : nil)
+        .preferredColorScheme(scheme(for: theme))
         .task(id: "\(auth.user?.id.description ?? "") \(store.summaryIndex.count)") { await loadShelves() }
         // Fires once the stored session has been read back, and again on sign-in or
         // sign-out, so the shelf follows the account without a manual refresh.
