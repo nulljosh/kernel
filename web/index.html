@@ -127,16 +127,16 @@
 
 <footer>
   <section class="story" aria-label="About Kernel">
-    <svg viewBox="0 0 1024 1024" aria-hidden="true"><g stroke="currentColor" stroke-width="84" stroke-linecap="round"><path d="M262 352H762M262 512H762M262 672H520"/></g><path fill="currentColor" d="M650 716C629 712 600 684 600 652C600 625 622 602 650 602C678 602 700 625 700 652C700 684 671 712 650 716Z"/></svg>
-    <div><h2>The shelf you never get to.</h2><p>Everyone owns books they mean to read. Kernel reads them to you, on the bus, in the kitchen, before bed. The kernel is the part of the seed worth keeping, and it is still inside.</p></div>
+    <img src="/icon.svg" alt="The Kernel mark: three lines of text, the last one ending in a seed" width="72" height="72" loading="lazy">
+    <div><h2>The shelf you never get to.</h2><p>Kernel reads it to you, on the bus, in the kitchen, before bed. Free on the web, open source, and named for the part of the seed worth keeping.</p></div>
   </section>
   <nav class="dir" aria-label="Footer">
-    <div><h3>Kernel</h3><a href="/library.html">Open my library</a><a href="https://apps.apple.com/app/id6792376485">App Store</a><a href="https://github.com/nulljosh/kernel/releases">What's new</a></div>
+    <div><h3>Use it</h3><a href="#try">Hear a chapter</a><a href="/library.html">Open my library</a><a href="https://apps.apple.com/app/id6792376485">App Store</a></div>
     <div><h3>Developers</h3><a href="https://github.com/nulljosh/kernel">Source</a><a href="https://github.com/nulljosh/kernel/blob/main/docs/API.md">API</a><a href="/brand/">Brand</a></div>
-    <div><h3>Project</h3><a href="/privacy.html">Privacy</a><a href="https://jaybulb.com">jaybulb.com</a></div>
+    <div><h3>Project</h3><a href="https://github.com/nulljosh/kernel/releases">What's new</a><a href="https://github.com/nulljosh/kernel/blob/main/roadmap.md">Roadmap</a><a href="/privacy.html">Privacy</a></div>
   </nav>
-  <p class="meta">Kernel, formerly Bookrank. Apache 2.0. Made in Vancouver.</p>
-  <div class="word-band" aria-hidden="true"><canvas class="word-canvas"></canvas></div>
+  <p class="meta"><span>Kernel &middot; Apache License 2.0</span> <i>&middot;</i> <span>&copy; 2026 <a href="https://jaybulb.com">Joshua Trommel</a></span> <i>&middot;</i> <span>Made with <b>&hearts;&#xFE0E;</b> in Vancouver, BC</span></p>
+  <div class="foot-book" aria-hidden="true"><canvas></canvas></div>
 </footer>
 
 <script type="module">
@@ -154,7 +154,7 @@ if (content) mount(document.getElementById('reader'), {
 </script>
 <script src="/hero.js" defer></script>
 <script type="module" src="/i18n.js"></script>
-<script src="footer-band.js" defer></script>
+<script src="footer-book.js" defer></script>
 <script src="/update.js"></script>
 </body>
 </html>

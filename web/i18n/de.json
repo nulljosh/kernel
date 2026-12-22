@@ -51,7 +51,6 @@
   "In progress": "In Arbeit",
   "In short": "Kurz gesagt",
   "Interests": "Interessen",
-  "Kernel, formerly Bookrank. Apache 2.0. Made in Vancouver.": "Kernel, früher Bookrank. Apache 2.0. Entwickelt in Vancouver.",
   "Key ideas": "Kernideen",
   "Kindle or Readwise highlights:": "Markierungen aus Kindle oder Readwise:",
   "Larger text": "Größerer Text",
@@ -225,9 +224,11 @@
   "On iPhone": "Auf dem iPhone",
   "More": "Mehr",
   "The shelf you never get to.": "Das Regal, das immer wartet.",
-  "Everyone owns books they mean to read. Kernel reads them to you, on the bus, in the kitchen, before bed. The kernel is the part of the seed worth keeping, and it is still inside.": "Jeder hat Bücher, die er noch lesen will. Kernel liest sie dir vor, im Bus, in der Küche, vor dem Einschlafen. Der Kern ist der Teil des Samens, der zählt, und er ist noch drin.",
   "This is a summary": "Das ist eine Zusammenfassung",
   "This is the whole book": "Das ist das ganze Buch",
   "Add a book": "Buch hinzufügen",
-  "← Library": "← Bibliothek"
+  "← Library": "← Bibliothek",
+  "Kernel reads it to you, on the bus, in the kitchen, before bed. Free on the web, open source, and named for the part of the seed worth keeping.": "Kernel liest es dir vor, im Bus, in der Küche, vor dem Schlafen. Kostenlos im Web, Open Source und benannt nach dem Teil des Samens, der zählt.",
+  "Use it": "Nutzen",
+  "Roadmap": "Roadmap"
 }
