@@ -114,10 +114,12 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         Task { await showChapter() }
     }
 
+    @ObservationIgnored private var pausedAt = Date.now
     /// Play / pause. Pausing while a script is still loading cancels the load.
     func toggle() {
         if loading { stop(); return }
-        if playing && !paused { if let p = player { p.pause() } else { synth.pauseSpeaking(at: .word) }; paused = true; persist(); return }
+        if playing && !paused { if let p = player { p.pause() } else { synth.pauseSpeaking(at: .word) }; paused = true; pausedAt = .now; persist(); return }
+        if paused, pausedAt.timeIntervalSinceNow < -60 { jump(-10); return }   // away a while: hear the last few words again
         if paused { if let p = player { p.play() } else { synth.continueSpeaking() }; paused = false; return }
         Task { await play(from: line) }
     }

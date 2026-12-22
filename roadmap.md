@@ -8,6 +8,19 @@ The major stays at 20. One version per App Store submission, no tags in between 
 - [ ] A PDF with no outline is cut every ten pages. Find its chapter headings instead.
 - [ ] Mac: Kernel Pro is hidden in 20.2.0. Bring it back (AccountView, `ProOffer.ask`) once Apple approves the two Pro products.
 
+### Audiobook gaps (Mobbin pass, 2026-12-21)
+Against Audible, Apple Books, Speechify, ElevenReader, Libby, BookPlayer, Bound and Voice Dream. We already match them on word highlighting, 15 and 30 second skips, sleep timer, speed, chapters, sync, offline, themes and importing files.
+
+| Gap | Who has it | Size | Status |
+|---|---|---|---|
+| Resume a few words back after a break | BookPlayer | S | done, 20.3.0 |
+| A cover for books you add: the PDF's first page or the EPUB's own | all | M | gold title cover in 20.3.0, real art next |
+| Hear a voice before you pick it | Speechify, ElevenReader | S | open |
+| Natural voices for whole books | Speechify, ElevenReader | L | open, needs a model on the device |
+| Time played and time left under the bar | Bound, Speechify | S | open |
+| Photograph pages in the app and have them read | Voice Dream | M | open |
+| Send a web page or article to it | Voice Dream, Speechify | M | open |
+
 Built rows are in `docs/roadmap-19.md`, `docs/roadmap-20.md` and `docs/roadmap-rows-built.md`.
 
 ## Open outside the table

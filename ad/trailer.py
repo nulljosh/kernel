@@ -109,7 +109,7 @@ SHOTS = [(n, lambda t, k, i=i: book(A["fills"][i], 1.25 + .06 * k)) for i, n in 
     (2, lambda t, k: card(t, k, "Every word.")),
     (10, lambda t, k: reading(t, k, 10)),
     (4, lambda t, k: mac(t, k, "mac-light", (1.02, .5, .5), (1.12, .52, .48), "dusk")),
-    (2, lambda t, k: mac(t, k, "mac-light", (2.1, .74, .34), (2.0, .72, .38), PAPER)),
+    (2, lambda t, k: mac(t, k, "mac-light", (1.6, .72, .4), (1.5, .7, .42), PAPER)),
     (1, lambda t, k: phone(t, k, "library-light", .5, PAPER)), (1, lambda t, k: phone(t, k, "summary-dark", .5, NIGHT)),
     (1, lambda t, k: phone(t, k, "chapter-light", .5, PAPER)), (1, lambda t, k: phone(t, k, "player-dark", .5, NIGHT)),
     (4, shelf),
@@ -145,7 +145,7 @@ def score(path):
     chords = [(43, (59, 62, 67, 71)), (40, (59, 62, 64, 67)), (36, (60, 64, 67, 71)), (38, (57, 62, 66, 69))]   # G, Em7, Cmaj7, D
     at, marks = 0, []
     for b, _ in SHOTS: marks.append(at); at += b
-    cards, read, app, last = marks[20], marks[23], marks[24], marks[-1]
+    cards, read, app, last = (int(marks[i]) for i in (20, 23, 24, -1))
     k = 0
     for i, b in enumerate(np.arange(0, cards, .5)):      # the art: one more note each bar
         r, c = chords[int(b // 4) % 4]; put(b, pluck(c[(i * 3) % 4] + 12 * (i % 5 == 4)), .10 + .10 * b / cards, .5 * math.sin(i))
