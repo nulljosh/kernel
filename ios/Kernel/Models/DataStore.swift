@@ -115,7 +115,7 @@ final class DataStore {
         // The book itself, public domain, a chapter in: the audiobook the store shots open on.
         let book = Bundle.main.url(forResource: "sample", withExtension: "md") ?? Bundle.main.url(forResource: "sample", withExtension: "md", subdirectory: "summaries")
         let war = (book.flatMap { try? String(contentsOf: $0, encoding: .utf8) }).map {
-            SummaryEntry(rowID: nil, slug: "the-art-of-war", title: "The Art of War", content: $0, updatedAt: "snapshot", listen: ListenState(for: "snapshot", chapters: [:], pos: .init(ch: 1, line: 0)),
+            SummaryEntry(rowID: nil, slug: "the-art-of-war", title: "The Art of War", content: $0, updatedAt: "snapshot", listen: ListenState(for: "snapshot", chapters: [:], pos: .init(ch: 1, line: 0, at: 2)),
                          cover: warCover, shareToken: nil, notes: ["full": "1"]) }
         let shelf: [SummaryEntry] = (war.map { [$0] } ?? []) + picks.compactMap { slug in
             // The real summaries are private and not in the repo; a CI checkout reads the public sample under each title.
@@ -124,7 +124,7 @@ final class DataStore {
             // Hackers and Painters is partway through, so the store shots show the Continue card.
             let partway = slug == "hackers-and-painters"
             return SummaryEntry(rowID: nil, slug: slug, title: titles[slug] ?? slug, content: text, updatedAt: partway ? "snapshot" : nil,
-                                listen: partway ? ListenState(for: "snapshot", chapters: [:], pos: .init(ch: 3, line: 0)) : slug == "data-science" ? marked : nil, cover: covers[slug], shareToken: nil)
+                                listen: partway ? ListenState(for: "snapshot", chapters: [:], pos: .init(ch: 3, line: 0, at: 1)) : slug == "data-science" ? marked : nil, cover: covers[slug], shareToken: nil)
         }.sorted { $0.title < $1.title }
         // UITEST_SHELF=<n> in the environment: a long shelf (500 is Goodreads-sized), to check scrolling and search stay smooth.
         guard let n = Int(ProcessInfo.processInfo.environment["UITEST_SHELF"] ?? ""), !shelf.isEmpty else { return shelf }

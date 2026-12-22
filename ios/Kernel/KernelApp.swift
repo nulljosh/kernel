@@ -90,7 +90,7 @@ struct KernelApp: App {
 
 /// Kernel Sans (fonts/, built by scripts/gen_font.py), registered from the bundle once so
 /// neither Info.plist needs a font list.
-private let kernelFontsRegistered: Void = {
+let kernelFontsRegistered: Void = {
     for name in ["Regular", "Medium", "Semibold", "Bold", "Italic", "BoldItalic"] {
         if let url = Bundle.main.url(forResource: "KernelSans-\(name)", withExtension: "otf") ?? Bundle.main.url(forResource: "KernelSans-\(name)", withExtension: "ttf") {
             CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)

@@ -130,8 +130,8 @@ final class PreviewScreenshot: XCTestCase {
         app.launchArguments += ["-kernel.onboarded", "NO"]
         app.launch()
         let next = app.buttons["Next"].firstMatch
-        XCTAssertTrue(next.waitForExistence(timeout: 15), "the first-run pages should appear after the splash")
-        sleep(1)
+        XCTAssertTrue(next.waitForExistence(timeout: 15), "the first-run pages should be there as the splash lifts")
+        sleep(3)
         saveTo("onboard-1", XCUIScreen.main.screenshot())
         next.tap()
         sleep(1)
@@ -139,7 +139,7 @@ final class PreviewScreenshot: XCTestCase {
         app.buttons["Next"].firstMatch.tap()
         sleep(1)
         saveTo("onboard-3", XCUIScreen.main.screenshot())
-        XCTAssertTrue(app.buttons["Try a sample chapter"].firstMatch.exists)
+        for way in ["Try a sample chapter", "Add your own book", "Bring my Goodreads shelves", "Sign in"] { XCTAssertTrue(app.buttons[way].firstMatch.isHittable, way) }
         app.buttons["Skip"].firstMatch.tap()
         sleep(2)
         saveTo("library-after-skip", XCUIScreen.main.screenshot())

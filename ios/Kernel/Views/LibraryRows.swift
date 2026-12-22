@@ -123,7 +123,54 @@ struct ShelfSection: View {
     }
 }
 
-/// One of your books: cover, title, and what it is or where you are in it.
+/// What a book is, or where you are in it, in one short line. The icon says audiobook or summary.
+private struct BookLine: View {
+    let entry: SummaryEntry
+    var body: some View {
+        let time = duration(minutes(entry.content))
+        if entry.finished != nil { Label("Finished", systemImage: "checkmark.circle.fill").foregroundStyle(amber) }
+        else if let pos = entry.listen?.pos, entry.started { Label("Ch \(pos.ch + 1) · \(time)", systemImage: "play.fill") }
+        else { Label(time, systemImage: entry.full ? "headphones" : "text.alignleft") }
+    }
+}
+
+/// How far into a started book you are, as a thin gold line.
+private struct BookProgress: View {
+    let entry: SummaryEntry
+    var body: some View {
+        ProgressView(value: Double(entry.listen?.pos.ch ?? 0), total: Double(max(parseChapters(entry.content).count, entry.listen?.pos.ch ?? 0, 1))).tint(amber)
+    }
+}
+
+/// A book as its cover: Home's shelves and Library's grid.
+struct BookTile: View {
+    let entry: SummaryEntry
+    let store: DataStore
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Color.clear.aspectRatio(36 / 52, contentMode: .fit)
+                .overlay { GeometryReader { g in Thumb(url: store.cover(for: entry), width: g.size.width, title: entry.title) } }
+                .overlay { RoundedRectangle(cornerRadius: 3).strokeBorder(.primary.opacity(0.08), lineWidth: 1) }   // a white cover on a white page
+                .shadow(color: .black.opacity(0.16), radius: 5, y: 3)
+                .padding(.bottom, 6)
+            if entry.started { BookProgress(entry: entry).padding(.bottom, 2) }
+            Text(entry.title).font(.kernel(.footnote, weight: .semibold)).lineLimit(2).multilineTextAlignment(.leading)
+            BookLine(entry: entry).labelStyle(TightLabel()).font(.kernel(.caption)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// An icon and a word close together; a Label's own gap is made for a full row.
+private struct TightLabel: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 4) { configuration.icon.imageScale(.small); configuration.title }
+    }
+}
+
+/// One of your books as a row: cover, title, and what it is or where you are in it.
 struct SummaryRow: View {
     let entry: SummaryEntry
     let store: DataStore
@@ -131,21 +178,40 @@ struct SummaryRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Thumb(url: store.cover(for: entry))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(entry.title).font(.kernel(.body))
-                Group {
-                    if let pos = entry.listen?.pos, entry.started { Text("Resume · Ch \(pos.ch + 1) · \(duration(minutes(entry.content)))") }
-                    else if entry.full { Text("Audiobook · \(duration(minutes(entry.content)))") }
-                    else { Text("Summary · \(duration(minutes(entry.content)))") }
-                }
-                .font(.kernel(.footnote)).foregroundStyle(.secondary)
+            Thumb(url: store.cover(for: entry), width: 44)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(entry.title).font(.kernel(.body, weight: .medium)).lineLimit(2)
+                BookLine(entry: entry).labelStyle(TightLabel()).font(.kernel(.footnote)).foregroundStyle(.secondary)
+                if entry.started && query.isEmpty { BookProgress(entry: entry) }
                 // Where a search matched inside the book: chapter and the line, cut around the words.
                 if let f = findLine(entry.content, query, full: entry.full) {
                     Text("Ch \(f.ch + 1) · \(snippet(f.text, query))").font(.kernel(.footnote)).foregroundStyle(.secondary).lineLimit(2)
                 }
             }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 4)
+    }
+}
+
+/// Covers three across, a list row at a time, so a shelf of hundreds only builds what is on screen.
+// ponytail: three across at every width; count columns from the width if the sidebar ever gets wide
+struct CoverGrid: View {
+    let books: [SummaryEntry]
+    let store: DataStore
+    let open: (String) -> Void
+    @Environment(\.dynamicTypeSize) private var type
+
+    var body: some View {
+        let n = type.isAccessibilitySize ? 2 : 3
+        ForEach(Array(stride(from: 0, to: books.count, by: n)), id: \.self) { i in
+            HStack(alignment: .top, spacing: 16) {
+                ForEach(i..<(i + n), id: \.self) { k in
+                    if k < books.count {
+                        Button { open(books[k].slug) } label: { BookTile(entry: books[k], store: store) }.buttonStyle(.plain).frame(maxWidth: .infinity)
+                    } else { Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
+                }
+            }
+            .padding(.vertical, 4).listRowSeparator(.hidden)
+        }
     }
 }

@@ -25,3 +25,6 @@ dist/
 .build/
 
 .env
+
+# rendered by launch/make_banner.mjs, kept on App Store Connect
+launch/banner/

@@ -26,18 +26,18 @@ final class LibraryWalk: XCTestCase {
         saveTo("search-jumped", XCUIScreen.main.screenshot())
     }
 
-    /// The end of the library clears the player bar, on iPhone and iPad.
+    /// The end of Home clears the player bar, on iPhone and iPad.
     func testPlayerRoom() {
         let app = XCUIApplication()
         app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_PLAYER", "-kernel.onboarded", "YES", "-kernel.tab", "home"]
         app.launch()
         let bar = app.buttons["Back 15 seconds"].firstMatch
         XCTAssertTrue(bar.waitForExistence(timeout: 15))
-        let last = app.buttons["Storage on this device"].firstMatch, list = app.collectionViews.firstMatch
-        for _ in 0..<12 where !(last.exists && last.frame.maxY < bar.frame.minY) { list.swipeUp() }
+        let last = app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH 'to listen'")).firstMatch   // in the card at the foot of Home
+        for _ in 0..<12 where !(last.exists && last.frame.maxY < bar.frame.minY) { app.swipeUp() }
         saveTo("player-room", XCUIScreen.main.screenshot())
         XCTAssertTrue(last.exists)
-        XCTAssertLessThan(last.frame.maxY, bar.frame.minY, "the player covers the end of the library")
+        XCTAssertLessThan(last.frame.maxY, bar.frame.minY, "the player covers the end of Home")
     }
 
     /// Collections: put a book in a new one from its page, then the library groups it.
@@ -87,7 +87,9 @@ final class LibraryWalk: XCTestCase {
         saveTo("sort-short", XCUIScreen.main.screenshot())
         show("In progress")
         saveTo("show-started", XCUIScreen.main.screenshot())
-        show("All books"); sort("Recently edited")   // back to the defaults, so later store shots are not filtered
+        show("All books"); sort("List")
+        saveTo("library-list", XCUIScreen.main.screenshot())
+        sort("Covers"); sort("Recently edited")   // back to the defaults, so later store shots are not filtered
     }
 
     /// Search by meaning: words that are not in the book still find the line that means it. On the device, no network.
@@ -241,8 +243,7 @@ final class LibraryWalk: XCTestCase {
         saveTo("palette-none", XCUIScreen.main.screenshot())
     }
 
-    /// Storage: what is kept on this device, opened from Account > Data (the same on iPhone and iPad, where the
-    /// library's own Storage row sits at the foot of the sidebar).
+    /// Storage: what is kept on this device, opened from Settings > Data.
     func testStorage() {
         let app = XCUIApplication()
         app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_ACCOUNT", "-UITEST_PAGE", "Data", "-kernel.onboarded", "YES", "-kernel.tab", "library"]
@@ -279,7 +280,7 @@ final class LibraryWalk: XCTestCase {
         app.launch()
         sleep(6)
         saveTo("ax-library", XCUIScreen.main.screenshot())
-        let book = app.cells.element(boundBy: 0)
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Art of War'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 10)); book.tap()
         sleep(3)
         saveTo("ax-book", XCUIScreen.main.screenshot())
@@ -288,7 +289,7 @@ final class LibraryWalk: XCTestCase {
         if chapter.waitForExistence(timeout: 10) { chapter.tap(); sleep(3); saveTo("ax-chapter", XCUIScreen.main.screenshot()) }
     }
 
-    /// The interface in French: the library and Storage, with the books themselves left as written.
+    /// The interface in French: the library and Home, with the books themselves left as written.
     func testFrench() {
         let app = XCUIApplication()
         app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library", "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
@@ -296,18 +297,19 @@ final class LibraryWalk: XCTestCase {
         XCTAssertTrue(app.staticTexts["Bibliothèque"].waitForExistence(timeout: 10))
         sleep(3)
         saveTo("fr-library", XCUIScreen.main.screenshot())
-        let open = app.buttons["Stockage sur cet appareil"].firstMatch
-        for _ in 0..<10 where !open.isHittable { app.swipeUp() }
-        if open.waitForExistence(timeout: 5) { open.tap(); sleep(1); saveTo("fr-storage", XCUIScreen.main.screenshot()) }
+        let home = app.tabBars.buttons["Accueil"].firstMatch
+        XCTAssertTrue(home.waitForExistence(timeout: 5)); home.tap()
+        XCTAssertTrue(app.staticTexts["Votre lecture"].waitForExistence(timeout: 5))
+        saveTo("fr-home", XCUIScreen.main.screenshot())
     }
 
-    /// First run, last page: Goodreads sits under the sample and sign-in, and opens Goodreads' own sign-in. Types nothing.
+    /// First run, last page: Goodreads is one of the three ways in, and opens Goodreads' own sign-in. Types nothing.
     func testOnboardingGoodreads() {
         let app = XCUIApplication()
         app.launchArguments += ["-kernel.onboarded", "NO"]
         app.launch()
         let next = app.buttons["Next"].firstMatch
-        XCTAssertTrue(next.waitForExistence(timeout: 15)); next.tap(); sleep(1)
+        XCTAssertTrue(next.waitForExistence(timeout: 15)); sleep(3); next.tap(); sleep(1)   // the splash lifts off first
         app.buttons["Next"].firstMatch.tap(); sleep(1)
         saveTo("onboard-goodreads", XCUIScreen.main.screenshot())
         let gr = app.buttons["Bring my Goodreads shelves"].firstMatch
