@@ -94,6 +94,9 @@ final class DataStore {
     }
 
     /// Screenshot automation only: a believable shelf from the bundled sample summaries.
+    /// The Standard Ebooks cover of the same translation, public domain (CC0), served from our own site.
+    private static let warCover = "https://kernel.jaybulb.com/covers/the-art-of-war.jpg"
+
     private static func sampleShelf() -> [SummaryEntry] {
         let picks = ["hackers-and-painters", "effective-c", "ai-in-business", "data-science", "statistics-for-dummies", "good-feng-shui"]
         let titles = ["hackers-and-painters": "Hackers and Painters", "effective-c": "Effective C", "ai-in-business": "AI in Business For Dummies",
@@ -109,14 +112,19 @@ final class DataStore {
         let marked = ListenState(for: "", chapters: [:], pos: .init(ch: 0, line: 0), marks: [
             .init(ch: 1, text: "Gephi is an open-source network-graph visualization tool, good for exploring relationships and connections as node-and-edge graphs."),
             .init(ch: 0, text: "ImageQuilts lets you compile grids of related images into a single collage, useful for quick visual analysis.")])
-        let shelf: [SummaryEntry] = picks.compactMap { slug in
+        // The book itself, public domain, a chapter in: the audiobook the store shots open on.
+        let book = Bundle.main.url(forResource: "sample", withExtension: "md") ?? Bundle.main.url(forResource: "sample", withExtension: "md", subdirectory: "summaries")
+        let war = (book.flatMap { try? String(contentsOf: $0, encoding: .utf8) }).map {
+            SummaryEntry(rowID: nil, slug: "the-art-of-war", title: "The Art of War", content: $0, updatedAt: "snapshot", listen: ListenState(for: "snapshot", chapters: [:], pos: .init(ch: 1, line: 0, at: 2)),
+                         cover: warCover, shareToken: nil, notes: ["full": "1"]) }
+        let shelf: [SummaryEntry] = (war.map { [$0] } ?? []) + picks.compactMap { slug in
             // The real summaries are private and not in the repo; a CI checkout reads the public sample under each title.
             let file = { (n: String) in Bundle.main.url(forResource: n, withExtension: "md") ?? Bundle.main.url(forResource: n, withExtension: "md", subdirectory: "summaries") }
             guard let url = file(slug) ?? file("sample"), let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
             // Hackers and Painters is partway through, so the store shots show the Continue card.
             let partway = slug == "hackers-and-painters"
             return SummaryEntry(rowID: nil, slug: slug, title: titles[slug] ?? slug, content: text, updatedAt: partway ? "snapshot" : nil,
-                                listen: partway ? ListenState(for: "snapshot", chapters: [:], pos: .init(ch: 3, line: 0)) : slug == "data-science" ? marked : nil, cover: covers[slug], shareToken: nil)
+                                listen: partway ? ListenState(for: "snapshot", chapters: [:], pos: .init(ch: 3, line: 0, at: 1)) : slug == "data-science" ? marked : nil, cover: covers[slug], shareToken: nil)
         }.sorted { $0.title < $1.title }
         // UITEST_SHELF=<n> in the environment: a long shelf (500 is Goodreads-sized), to check scrolling and search stay smooth.
         guard let n = Int(ProcessInfo.processInfo.environment["UITEST_SHELF"] ?? ""), !shelf.isEmpty else { return shelf }
@@ -128,7 +136,7 @@ final class DataStore {
     func loadSample() {
         guard let url = Bundle.main.url(forResource: "sample", withExtension: "md") ?? Bundle.main.url(forResource: "sample", withExtension: "md", subdirectory: "summaries"),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return }
-        summaryIndex = [SummaryEntry(rowID: nil, slug: "sample", title: "The Art of War, a sample", content: text, updatedAt: nil, listen: nil, cover: nil, shareToken: nil)]
+        summaryIndex = [SummaryEntry(rowID: nil, slug: "sample", title: "The Art of War, a sample", content: text, updatedAt: nil, listen: nil, cover: Self.warCover, shareToken: nil, notes: ["full": "1"])]
     }
 
     func clearSummaries() {
@@ -220,11 +228,7 @@ final class DataStore {
     var collections: [String] { Set(summaryIndex.compactMap(\.collection)).sorted { $0.localizedStandardCompare($1) == .orderedAscending } }
     /// Your note under a chapter; empty removes it. Side data, so updated_at stays.
     func setNote(_ text: String, ch: Int, for slug: String) async { await setNote(text, key: "\(ch)", for: slug) }
-    /// Finished: the day you marked it done, in its notes under "finished" (no new column; same key as the web).
-    func setFinished(_ on: Bool, for slug: String) async {
-        await setNote(on ? String(ISO8601DateFormatter().string(from: .now).prefix(10)) : "", key: "finished", for: slug)
-    }
-    private func setNote(_ text: String, key: String, for slug: String) async {
+    func setNote(_ text: String, key: String, for slug: String) async {
         guard let i = summaryIndex.firstIndex(where: { $0.slug == slug }) else { return }
         var notes = summaryIndex[i].notes ?? [:]
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)

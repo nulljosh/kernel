@@ -1,0 +1,50 @@
+# Every screen and feature on GitHub's Macs (the Mac Mini has no simulators): all the UI tests on an iPhone in light, the
+# main screens in dark, the iPad, then the Mac. Run by hand, or push to the branch "shots"; then `gh run download <run>`.
+# Silent: nothing here presses Listen. testSampleListen, testAdWalk and the timing runs are left out for that and for time.
+name: shots
+on:
+  workflow_dispatch:
+  push:
+    branches: [shots]
+permissions:
+  contents: read
+concurrency: { group: shots, cancel-in-progress: true }
+jobs:
+  ios:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { shard: walk, device: iPhone, look: light, tests: "-only-testing:KernelTests -only-testing:KernelUITests/LibraryWalk" }
+          - { shard: screens, device: iPhone, look: light, tests: "-only-testing:KernelUITests/PreviewScreenshot -only-testing:KernelUITests/TabWalk -only-testing:KernelUITests/SpeedWalk/testBigShelf -skip-testing:KernelUITests/PreviewScreenshot/testTakeScreenshots -skip-testing:KernelUITests/PreviewScreenshot/testSampleListen -skip-testing:KernelUITests/PreviewScreenshot/testAdWalk -skip-testing:KernelUITests/PreviewScreenshot/testLaunchTime -skip-testing:KernelUITests/PreviewScreenshot/testIPad" }
+          - { shard: dark, device: iPhone, look: dark, tests: "-only-testing:KernelUITests/PreviewScreenshot/testReadme -only-testing:KernelUITests/PreviewScreenshot/testOnboardingWalk -only-testing:KernelUITests/PreviewScreenshot/testNowPlaying -only-testing:KernelUITests/PreviewScreenshot/testSignInScreens -only-testing:KernelUITests/TabWalk -only-testing:KernelUITests/LibraryWalk/testAccountSections -only-testing:KernelUITests/LibraryWalk/testStudy" }
+          - { shard: ipad, device: iPad, look: light, tests: "-only-testing:KernelUITests/PreviewScreenshot/testIPad -only-testing:KernelUITests/LibraryWalk/testAccountSections -only-testing:KernelUITests/LibraryWalk/testSearch -only-testing:KernelUITests/LibraryWalk/testPlayerRoom -only-testing:KernelUITests/LibraryWalk/testHighlightsPage" }
+    name: ${{ matrix.shard }}
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install --quiet xcodegen && xcodegen -q
+      - run: |
+          want='iPhone [0-9]* Pro Max'; [ ${{ matrix.device }} = iPad ] && want='iPad Pro 13'
+          name=$(xcrun simctl list devices available | sed -n "s/^ *\\($want.*\\) ([0-9A-F-]\\{36\\}).*/\\1/p" | tail -1); echo "$name"
+          xcrun simctl bootstatus "$name" -b >/dev/null
+          xcrun simctl status_bar "$name" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3
+          xcrun simctl ui "$name" appearance ${{ matrix.look }}; mkdir -p shots
+          set -o pipefail
+          TEST_RUNNER_SHOTS_DIR="$PWD/shots" xcodebuild test -project Kernel.xcodeproj -scheme Kernel -destination "platform=iOS Simulator,name=$name" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 180 ${{ matrix.tests }} 2>&1 | tee shots/log.txt | grep -E "error:|Test Case.*(passed|failed)|TEST"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "${{ matrix.shard }}", path: ios/shots }
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install --quiet xcodegen && cd ios && xcodegen -q && xcodebuild build -quiet -project Kernel.xcodeproj -scheme KernelMac -destination 'platform=macOS' -derivedDataPath dd CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+      - run: sh scripts/mac-shots.sh shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac, path: shots }

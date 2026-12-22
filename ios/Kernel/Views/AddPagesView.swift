@@ -1,8 +1,8 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Add a book: import a PDF or EPUB you own (summarized chapter by chapter through /api/summarize, or kept word for
-/// word), Kindle or Readwise highlights, or type a chapter into a book by hand. Photos of pages are gone (2026-11-15).
+/// Add a book: import a PDF or EPUB you own (read to you word for word, or summarized chapter by chapter through
+/// /api/summarize), Kindle or Readwise highlights, or type a chapter into a book by hand. Photos of pages are gone (2026-11-15).
 struct AddPagesView: View {
     var store: DataStore
     @Environment(\.dismiss) private var dismiss
@@ -15,7 +15,7 @@ struct AddPagesView: View {
     @State private var error: String?
     @State private var saving = false
     @State private var kindle = false
-    @AppStorage("kernel.importSummarize") private var summarize = true
+    @AppStorage("kernel.importSummarize") private var summarize = false
     @State private var ebook = false
     @State private var importing: String?
     @State private var kindleDone: String?
@@ -24,15 +24,15 @@ struct AddPagesView: View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle("Summarize each chapter", isOn: $summarize)
                     Button { ebook = true } label: { Label(importing ?? "Import a PDF or EPUB you own", systemImage: "doc.richtext") }.disabled(importing != nil)
                         .fileImporter(isPresented: $ebook, allowedContentTypes: [.pdf, .epub]) { r in   // its own view: two importers on one view clash
                             guard case .success(let url) = r else { return }
                             Task { await importBook(url) }
                         }
+                    Toggle("Summarize it instead", isOn: $summarize)
                     Button { kindle = true } label: { Label(importing ?? "Import Kindle or Readwise highlights", systemImage: "book.pages") }.disabled(importing != nil)
                 } footer: {
-                    kindleDone.map(Text.init(verbatim:)) ?? Text(summarize ? "A PDF or EPUB without DRM becomes a book, each chapter summarized. Only the summaries are kept. For highlights, choose My Clippings.txt or a Readwise CSV export." : "A PDF or EPUB without DRM becomes a book, a chapter per section, word for word. For highlights, choose My Clippings.txt or a Readwise CSV export.")
+                    kindleDone.map(Text.init(verbatim:)) ?? Text(summarize ? "A PDF or EPUB without DRM becomes a short summary of each chapter. Only the summaries are kept. For highlights, choose My Clippings.txt or a Readwise CSV export." : "A PDF or EPUB without DRM becomes an audiobook, read to you word for word. Only you can see it. For highlights, choose My Clippings.txt or a Readwise CSV export.")
                 }
                 Section {
                     Picker("Book", selection: $book) {
@@ -70,14 +70,16 @@ struct AddPagesView: View {
 
     private func importBook(_ url: URL) async {
         importing = "Reading \(url.lastPathComponent)…"; kindleDone = nil
+        let short = summarize   // the toggle can move while a long book is read
         defer { importing = nil }
         do {
             let ok = url.startAccessingSecurityScopedResource(); defer { if ok { url.stopAccessingSecurityScopedResource() } }
-            var b = try Ebook.markdown(url)
-            if summarize { b.markdown = try await Ebook.summarized(b.markdown) { i, n in importing = "Summarizing \(i) of \(n)…" } }
-            importing = "Adding \(b.title)…"
-            try await store.addBook(title: b.title, markdown: b.markdown)
-            kindleDone = "Added \(b.title)."
+            var b = try await Task.detached(priority: .userInitiated) { try Ebook.markdown(url) }.value   // a scanned book takes a minute
+            if short { b.markdown = try await Ebook.summarized(b.markdown) { i, n in importing = "Summarizing \(i) of \(n)…" } }
+            let title = newTitle.isEmpty ? b.title : newTitle
+            importing = "Adding \(title)…"
+            try await store.addBook(title: title, markdown: b.markdown, full: !short)
+            kindleDone = "Added \(title)."; newTitle = ""   // the next file has a title of its own
         } catch {
             kindleDone = (error as? Ebook.Failure)?.message ?? (error as? API.Failure)?.message ?? "Could not add that book."
         }

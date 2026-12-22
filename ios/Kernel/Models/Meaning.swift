@@ -19,7 +19,7 @@ actor Meaning {
     func search(_ q: String, in books: [SummaryEntry], limit: Int = 5, floor: Double = 0.6) async -> [Hit] {
         guard let qv = await Self.embed([q])?.first else { return [] }
         var hits: [Hit] = []
-        for b in books {
+        for b in books where !b.full {   // a whole book is thousands of lines to send; word search covers it
             for r in await rows(b) where !r.text.localizedCaseInsensitiveContains(q) {   // word matches already show above
                 let s = cosine(qv, r.v)
                 if s >= floor { hits.append(Hit(slug: b.slug, title: b.title, ch: r.ch, line: r.line, chapter: r.chapter, text: r.text, score: s)) }
@@ -32,11 +32,11 @@ actor Meaning {
     /// comes from its book's index when it is there, so most of the time this asks the server for nothing.
     func related(to text: String, from slug: String, in books: [SummaryEntry], limit: Int = 3, floor: Double = 0.7) async -> [Hit] {
         var v: [Double]? = nil
-        if let own = books.first(where: { $0.slug == slug }) { v = await rows(own).first { $0.text == text }?.v }
+        if let own = books.first(where: { $0.slug == slug && !$0.full }) { v = await rows(own).first { $0.text == text }?.v }
         if v == nil { v = await Self.embed([text])?.first }
         guard let v else { return [] }
         var hits: [Hit] = []
-        for b in books where b.slug != slug {
+        for b in books where b.slug != slug && !b.full {
             for r in await rows(b) { let s = cosine(v, r.v); if s >= floor { hits.append(Hit(slug: b.slug, title: b.title, ch: r.ch, line: r.line, chapter: r.chapter, text: r.text, score: s)) } }
         }
         return Array(hits.sorted { $0.score > $1.score }.prefix(limit))

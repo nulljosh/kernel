@@ -2,8 +2,8 @@ import AVFoundation
 import SwiftUI
 import Observation
 
-/// Chapter player over AVSpeechSynthesizer. Mirrors listen.js: "Explain it" fetches a
-/// one-narrator script per chapter from /api/narrate, "Read" speaks the markdown block by block.
+/// Chapter player over AVSpeechSynthesizer. Mirrors listen.js. A whole book is read word for word; a summary is
+/// read as written, or "Explain it" fetches a one-narrator script per chapter from /api/narrate.
 /// The next chapter's script is fetched while the current one plays, the spoken line and
 /// word are published for the transcript to highlight, and the resume point + scripts are
 /// saved on the summary row so the web and the apps pick up at the same line.
@@ -14,7 +14,10 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     private let synth = AVSpeechSynthesizer()
 
     private(set) var slug: String?
-    private(set) var chapters: [Chapter] = []
+    private(set) var chapters: [Chapter] = [] { didSet { sizes = chapters.map(\.text.utf8.count) } }
+    private(set) var sizes: [Int] = []
+    /// The loaded book is the book itself (SummaryEntry.full), not a summary: read word for word, on the device.
+    private(set) var full = false
     private(set) var ch = 0
     private(set) var line = 0
     private(set) var lines: [ListenState.Line] = []   // the chapter on screen
@@ -32,23 +35,22 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
             if playing { Task { await play(from: 0, fraction: spot) } } else { Task { await showChapter() } }
         }
     }
-    private var talks: Bool { explain && slug != "sample" && !notes }
+    private var talks: Bool { explain && !full && !notes }
+    /// ponytail: a whole book is about 500,000 characters, ten months of the shared natural voice budget, so books use the
+    /// device voice. Lift this when a hosted voice costs little enough per book.
+    var hosted: Bool { natural && !full }
+    /// A chapter as spoken lines: a book's long paragraphs in passages, a summary's blocks as they are.
+    private func read(_ i: Int) -> [ListenState.Line] { Self.read(chapters[i].text, full: full) }
+    /// Where the last jump landed inside its line, until the voice says a word there: a second tap counts from it.
+    @ObservationIgnored private var landed = (line: 0, at: 0)
     /// A search result opened the notes view; it lasts until another chapter or book is opened, and is never saved as your mode.
     private var notes = false
-    /// Steps people actually use, from a slow read to a fast skim. 2x is the ceiling both the device voice and the player allow.
-    /// AVSpeech's scale is not linear: the raw max (1.0) is about three times normal speech. This maps 1x to the default and 2x
-    /// to a brisk 0.65, so a 2x on the device voice sounds like 2x.
-    static func deviceRate(_ r: Float) -> Float {
-        let d = AVSpeechUtteranceDefaultSpeechRate
-        return r <= 1 ? d * r : min(AVSpeechUtteranceMaximumSpeechRate, d + (r - 1) * 0.15)
-    }
-    static let speeds: [Float] = [0.75, 0.9, 1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.75, 2]
     /// Remembered per book (a dense text slows down, a story speeds up), falling back to the last speed you picked anywhere.
     var rate: Float = UserDefaults.standard.object(forKey: "bookrank.rate") as? Float ?? 1 {
         didSet {
             UserDefaults.standard.set(rate, forKey: "bookrank.rate")
             if let slug { UserDefaults.standard.set(rate, forKey: "bookrank.rate.\(slug)") }
-            if playing { Task { await play(from: line) } }
+            if playing { Task { await play(from: line, offset: word?.lowerBound ?? 0) } }
         }
     }
     /// The natural narrator, "A" (Alice) or "B" (George): remembered per book, falling back to your last pick. Same as the web.
@@ -69,13 +71,10 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         didSet { UserDefaults.standard.set(natural, forKey: "bookrank.natural"); if playing { Task { await play(from: line) } } }
     }
     private var player: AVAudioPlayer?
-    /// 0...1 across the book; chapters weigh the same because unfetched ones have no line count.
-    var progress: Double {
-        guard !chapters.isEmpty else { return 0 }
-        let within = lines.isEmpty ? 0 : Double(min(line, lines.count)) / Double(lines.count)
-        return min(1, (Double(ch) + within) / Double(chapters.count))
+    /// The device voice you picked (Speaker.deviceVoice falls back to the best one installed).
+    var voiceID: String = UserDefaults.standard.string(forKey: "kernel.voice") ?? "" {
+        didSet { UserDefaults.standard.set(voiceID, forKey: "kernel.voice"); if playing { Task { await play(from: line, offset: word?.lowerBound ?? 0) } } }
     }
-
     private var scripts: [String: [ListenState.Line]] = [:]
     private var prefetch: [Int: Task<[ListenState.Line]?, Never>] = [:]
     private var updatedAt = ""
@@ -83,6 +82,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     private var lineOf: [ObjectIdentifier: (line: Int, offset: Int)] = [:]
     private var lastUtterance: AVSpeechUtterance?
     private var token = 0
+    @ObservationIgnored private var heard = 0
 
     override private init() {
         super.init(); synth.delegate = self
@@ -90,6 +90,8 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
             guard let self, self.playing, !self.paused, !self.loading else { return }
             Goal.shared.add(5)
+            self.heard += 5
+            if self.heard >= 60 { self.heard = 0; self.persist() }   // an hour-long chapter keeps its place if the app is killed
         }
     }
 
@@ -97,6 +99,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     func load(slug: String, chapters: [Chapter], entry: SummaryEntry?, save: @escaping (ListenState) async -> [ListenState.Mark]) {
         if self.slug == slug { return }
         stop()
+        full = entry?.full ?? false
         self.slug = slug; self.chapters = chapters; self.save = save; notes = false
         if let r = UserDefaults.standard.object(forKey: "bookrank.rate.\(slug)") as? Float { rate = r }
         if let v = UserDefaults.standard.string(forKey: "bookrank.narrator.\(slug)") { narrator = v }
@@ -111,15 +114,17 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         Task { await showChapter() }
     }
 
+    @ObservationIgnored private var pausedAt = Date.now
     /// Play / pause. Pausing while a script is still loading cancels the load.
     func toggle() {
         if loading { stop(); return }
-        if playing && !paused { if let p = player { p.pause() } else { synth.pauseSpeaking(at: .word) }; paused = true; persist(); return }
+        if playing && !paused { if let p = player { p.pause() } else { synth.pauseSpeaking(at: .word) }; paused = true; pausedAt = .now; persist(); return }
+        if paused, pausedAt.timeIntervalSinceNow < -60 { jump(-10); return }   // away a while: hear the last few words again
         if paused { if let p = player { p.play() } else { synth.continueSpeaking() }; paused = false; return }
         Task { await play(from: line) }
     }
     func skip(_ delta: Int) {
-        guard !chapters.isEmpty else { return }
+        guard !chapters.isEmpty, delta < 0 || ch + 1 < chapters.count else { return }   // no next chapter: play on
         ch = max(0, min(chapters.count - 1, ch + delta)); line = 0
         Task { await play(from: 0) }
     }
@@ -158,38 +163,9 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     }
 
     /// Books whose voice lines are all on the device, and how far the current download is (0...1).
-    private(set) var offline: Set<String> = Set((try? FileManager.default.contentsOfDirectory(atPath: URL.applicationSupportDirectory.appending(path: "voice").path)) ?? [])
+    var offline: Set<String> = Set((try? FileManager.default.contentsOfDirectory(atPath: URL.applicationSupportDirectory.appending(path: "voice").path)) ?? [])
         .filter { FileManager.default.fileExists(atPath: Narrator.offlineDir($0).appending(path: "done").path) }
-    private(set) var downloading: Double?
-
-    /// Fetch every line of the loaded book in the natural voice and keep it, so it plays with no connection.
-    /// ponytail: keeps the lines of the current mode (Explain it or the notes); the other mode still needs the network.
-    @MainActor
-    func download() async {
-        guard let slug, downloading == nil else { return }
-        let dir = Narrator.offlineDir(slug)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        downloading = 0
-        defer { downloading = nil }
-        for i in chapters.indices {
-            guard self.slug == slug, let s = await script(for: i).value else { status = "Download stopped. Try again with a connection."; return }
-            for (k, l) in s.enumerated() {
-                if await Narrator.speak(l.line, host: narrator, ch: i, slug: slug) == nil {
-                    status = "Download stopped (\(Narrator.lastFailure ?? "unknown")). Try again later."; return
-                }
-                downloading = (Double(i) + Double(k + 1) / Double(s.count)) / Double(chapters.count)
-            }
-            downloading = Double(i + 1) / Double(chapters.count)
-        }
-        FileManager.default.createFile(atPath: dir.appending(path: "done").path, contents: nil)
-        offline.insert(slug)
-        persist()   // the scripts fetched on the way are what the lines were made from
-    }
-    func removeDownload(_ book: String? = nil) {   // this book, or any book (the Storage screen)
-        guard let slug = book ?? slug else { return }
-        try? FileManager.default.removeItem(at: Narrator.offlineDir(slug))
-        offline.remove(slug)
-    }
+    var downloading: Double?
 
     /// Highlights for the book that is loaded.
     private(set) var marks: [ListenState.Mark] = []
@@ -200,14 +176,21 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         persist()
     }
 
-    /// Back or forward one line in the chapter that is playing.
-    func nudge(_ delta: Int) {
+    /// Back or forward by seconds in this chapter, at the current speed; past the end is the next chapter.
+    /// The device voice lands on the word. ponytail: a natural clip starts at its line.
+    func jump(_ seconds: Double) {
         guard !lines.isEmpty else { return }
-        go(to: ch, line: max(0, min(lines.count - 1, line + delta)))
+        let to = Self.move(lines.map(\.line.utf16.count), line: line, at: word?.lowerBound ?? (landed.line == line ? landed.at : 0), by: Int(seconds * 1100 / 60 * Double(rate)))
+        guard let to else { if ch + 1 < chapters.count { skip(1) }; return }
+        // A jump inside one line would replay it from the top on a natural clip, so there it steps a whole line.
+        let step = player != nil && to.line == line ? max(0, min(lines.count - 1, line + (seconds < 0 ? -1 : 1))) : to.line
+        let at = step == to.line ? to.at : 0
+        line = step; word = nil; landed = (step, at)
+        if playing || paused { Task { await play(from: step, offset: at) } } else { persist() }
     }
     /// Screenshots only (UITEST_PLAYER): the bar as if paused on a chapter, with nothing spoken.
     func showPausedForScreenshot(chapters: [Chapter]) {
-        self.chapters = chapters; slug = "sample"; ch = 0; lines = Self.blocks(chapters.first?.text ?? ""); line = min(2, max(lines.count - 1, 0)); paused = true; status = ""
+        full = true; self.chapters = chapters; slug = "sample"; ch = 0; lines = chapters.isEmpty ? [] : read(0); line = min(2, max(lines.count - 1, 0)); paused = true; status = ""
     }
     /// Show a chapter without speaking it.
     func open(_ chapter: Int) { stop(); if notes { notes = false; prefetch = [:] }; ch = chapter; line = 0; Task { await showChapter() } }
@@ -215,7 +198,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     func showNotes(_ chapter: Int, at l: Int) {
         guard chapters.indices.contains(chapter) else { return }
         stop(); notes = true; prefetch = [:]; resumed = true
-        ch = chapter; lines = Self.blocks(chapters[chapter].text); line = min(l, max(lines.count - 1, 0))
+        ch = chapter; lines = read(chapter); line = min(l, max(lines.count - 1, 0))
     }
     func go(to chapter: Int, line l: Int = 0) { ch = chapter; line = l; Task { await play(from: l) } }
 
@@ -238,7 +221,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         readSave = Task { try? await Task.sleep(for: .seconds(2)); guard !Task.isCancelled, !playing, top != line else { return }; line = top; persist() }
     }
 
-    private func persist() {
+    func persist() {
         Task { await Goal.shared.remind() }
         guard let save else { return }
         let st = ListenState(for: updatedAt, chapters: scripts, pos: .init(ch: ch, line: line, at: Date.now.timeIntervalSince1970 * 1000), marks: marks)
@@ -251,9 +234,9 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
 
     func script(for i: Int) -> Task<[ListenState.Line]?, Never> {
         if let t = prefetch[i] { return t }
-        let t = Task<[ListenState.Line]?, Never> { [talks = talks, chapters, slug] in
+        let t = Task<[ListenState.Line]?, Never> { [talks = talks, full, chapters, slug] in
             guard i < chapters.count else { return nil }
-            if !talks { return Self.blocks(chapters[i].text) }
+            if !talks { return Self.read(chapters[i].text, full: full) }
             if let s = scripts["\(i)"] { return s }
             if let s = await Narrator.narrate(text: chapters[i].text, title: chapters[i].title, ch: i, total: chapters.count) {
                 // A prefetch that lands after a book switch belongs to the old book. Saving it here
@@ -273,11 +256,11 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     @MainActor
     private func showChapter() async {
         guard ch < chapters.count else { lines = []; return }
-        lines = (talks ? scripts["\(ch)"] : nil) ?? Self.blocks(chapters[ch].text)
+        lines = (talks ? scripts["\(ch)"] : nil) ?? read(ch)
     }
 
     @MainActor
-    private func play(from: Int, fraction: Double? = nil) async {
+    private func play(from: Int, fraction: Double? = nil, offset: Int = 0) async {
         // Screenshot runs are silent, whatever gets tapped: simulator audio plays out loud on Joshua's Mac.
         if CommandLine.flag("UITEST_PLAYER") || CommandLine.flag("UITEST_SNAPSHOT") { return }
         token += 1; let tok = token
@@ -287,7 +270,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         var got = await script(for: ch).value
         guard tok == token else { return }
         loading = false
-        if got == nil { ErrorLog.note("Narrate failed, chapter \(ch + 1)"); status = "Could not build the conversation; reading the notes."; got = Self.blocks(chapters[ch].text) }
+        if got == nil { ErrorLog.note("Narrate failed, chapter \(ch + 1)"); status = "Could not build the conversation; reading the notes."; got = read(ch) }
         guard let script = got, !script.isEmpty else { playing = false; return }
         lines = script
         if ch + 1 < chapters.count { _ = self.script(for: ch + 1); prefetchAudio(ch + 1) } // warm the next chapter
@@ -295,21 +278,22 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
         try? AVAudioSession.sharedInstance().setActive(true)
         #endif
-        let a = AVSpeechSynthesisVoice(language: Locale.current.identifier) ?? AVSpeechSynthesisVoice(language: "en-US")
-        let b = AVSpeechSynthesisVoice.speechVoices().first { $0.language == a?.language && $0.identifier != a?.identifier } ?? a
         line = min(fraction.map { Int($0 * Double(script.count)) } ?? from, script.count - 1)
-        if natural {
+        let start = line; landed = (start, offset)
+        if hosted {
             voice = "Natural voice"
             if await playNatural(script, from: line, tok: tok) { return }
             guard tok == token else { return }   // a line failed: keep going on the device voice from there
             status = "Natural voice unavailable (\(Narrator.lastFailure ?? "unknown")). Using the device voice."
         }
-        voice = "Device voice"
+        let reader = Self.deviceVoice(voiceID)
+        voice = reader?.name ?? String(localized: "Device voice")
         for (k, l) in script[line...].enumerated() {
-            let u = AVSpeechUtterance(string: l.line)
-            u.voice = l.host == "B" ? b : a
+            let skip = k == 0 && line == start ? Self.wordStart(l.line, offset) : 0   // the natural voice may have moved on
+            let u = AVSpeechUtterance(string: (l.line as NSString).substring(from: skip))
+            u.voice = reader
             u.rate = Self.deviceRate(rate)
-            lineOf[ObjectIdentifier(u)] = (line + k, 0)
+            lineOf[ObjectIdentifier(u)] = (line + k, skip)
             if line + k == script.count - 1 { lastUtterance = u }
             synth.speak(u)
         }
@@ -347,8 +331,8 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         if let i = lineOf[ObjectIdentifier(u)]?.line { line = i; word = nil; status = "\(chapters[ch].title) · \(i + 1)/\(lines.count)" }
     }
     func speechSynthesizer(_ s: AVSpeechSynthesizer, willSpeakRangeOfSpeechString r: NSRange, utterance u: AVSpeechUtterance) {
-        guard lineOf[ObjectIdentifier(u)] != nil else { return }
-        word = r.location ..< (r.location + r.length)
+        guard let at = lineOf[ObjectIdentifier(u)]?.offset else { return }
+        word = at + r.location ..< (at + r.location + r.length)
     }
     func speechSynthesizer(_ s: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) {
         guard u === lastUtterance, playing else { return }

@@ -5,7 +5,7 @@ import Vision
 
 /// An EPUB (no DRM) or PDF you own becomes a book: "# Title", then "## " per section. Same EPUB rules as epub.js;
 /// a PDF uses its outline for chapters, or ten pages at a time when it has none. A page with no text layer (a scan)
-/// is read on this device with Vision. `summarized` swaps each chapter for a summary from /api/summarize.
+/// is read on this device with Vision. That text is the audiobook; `summarized` is the other choice, a summary per chapter.
 /// ponytail: plain text only; images and tables are dropped.
 enum Ebook {
     struct Failure: Error { let message: String }
@@ -17,18 +17,23 @@ enum Ebook {
     // MARK: PDF
     static func pdf(_ url: URL) throws -> (title: String, markdown: String) {
         guard let doc = PDFDocument(url: url), doc.pageCount > 0 else { throw Failure(message: "Could not open that PDF.") }
-        let title = (doc.documentAttributes?[PDFDocumentAttribute.titleAttribute] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? url.deletingPathExtension().lastPathComponent
-        let text = { (r: Range<Int>) in r.compactMap { doc.page(at: $0).map(pageText) }.joined(separator: "\n\n").replacingOccurrences(of: "[ \\t]+", with: " ", options: .regularExpression) }
+        // A title left by the program that made the file ("Microsoft Word - ch1.docx") is worse than the file's own name.
+        let title = (doc.documentAttributes?[PDFDocumentAttribute.titleAttribute] as? String).flatMap { t in
+            t.contains("Microsoft Word") || ["", "untitled", "chapter", "book"].contains(t.trimmingCharacters(in: .whitespaces).lowercased()) ? nil : t
+        } ?? url.deletingPathExtension().lastPathComponent
         var parts: [(String, Range<Int>)] = []
-        let marks = (0..<(doc.outlineRoot?.numberOfChildren ?? 0)).compactMap { doc.outlineRoot?.child(at: $0) }
-            .compactMap { o in o.destination?.page.map { (o.label ?? "", doc.index(for: $0)) } }.sorted { $0.1 < $1.1 }
+        let kids = { (o: PDFOutline?) in (0..<(o?.numberOfChildren ?? 0)).compactMap { o?.child(at: $0) } }
+        let marks = kids(doc.outlineRoot).flatMap { o in [o] + ((o.label ?? "").lowercased().hasPrefix("part ") ? kids(o) : []) }   // "Part I" opens into its chapters, and keeps what it says before them
+            .compactMap { o in o.destination?.page.map { (o.label ?? "", doc.index(for: $0)) } }
+            .enumerated().sorted { ($0.element.1, $0.offset) < ($1.element.1, $1.offset) }.map(\.element)   // a Part and its first chapter can share a page
         if marks.count >= 2 {
             for (i, m) in marks.enumerated() { parts.append((m.0, m.1..<(i + 1 < marks.count ? marks[i + 1].1 : doc.pageCount))) }
         } else {
             for s in stride(from: 0, to: doc.pageCount, by: 10) { let e = min(s + 10, doc.pageCount); parts.append(("Pages \(s + 1) to \(e)", s..<e)) }
         }
+        let pages = clean((0..<doc.pageCount).map { i in doc.page(at: i).map(pageText) ?? "" })
         var md = "# \(title)\n"
-        for (name, r) in parts where !r.isEmpty { let t = text(r).trimmingCharacters(in: .whitespacesAndNewlines); if t.count >= 200 { md += "\n## \(name)\n\n\(t)\n" } }
+        for (name, r) in parts where !r.isEmpty && !skips(name) { let t = join(Array(pages[r])); if t.count >= 200 { md += "\n## \(name)\n\n\(t)\n" } }
         guard md.contains("\n## ") else { throw Failure(message: "No readable text in that PDF.") }
         return (title, md)
     }
@@ -41,9 +46,75 @@ enum Ebook {
         let req = VNRecognizeTextRequest(); req.recognitionLevel = .accurate; req.usesLanguageCorrection = true
         try? VNImageRequestHandler(cgImage: img).perform([req])
         var out = ""
-        for l in (req.results ?? []).compactMap({ $0.topCandidates(1).first?.string }) { out += l + (".?!:".contains(l.last ?? " ") ? "\n\n" : " ") }
+        for l in (req.results ?? []).compactMap({ $0.topCandidates(1).first?.string }) { out += l + "\n" }   // reflow joins them
         return out
     }
+
+    private static let headWords: Set = ["chapter", "part", "section", "book", "unit", "lesson", "act", "scene", "day", "week", "appendix"]
+    /// "xviii" as 1,000,018, so front matter keeps its own run of pages, apart from 18.
+    private static func roman(_ s: Substring) -> Int? {
+        guard s.wholeMatch(of: /(xl|l?x{0,3})(ix|iv|v?i{0,3})/) != nil else { return nil }
+        let v = s.map { ["i": 1, "v": 5, "x": 10, "l": 50][$0] ?? 0 }
+        return v.indices.reduce(1_000_000) { $0 + ($1 + 1 < v.count && v[$1] < v[$1 + 1] ? -v[$1] : v[$1]) }
+    }
+
+    /// Each page's lines without its running head, foot and page number, judged over the whole document. Two signs: the same
+    /// line sits at the edge of a page one or two away, or its number climbs with the pages, like a page number does.
+    /// "Chapter 3" on its own climbs too, so a heading word with a number is never dropped for that. Same as clean in epub.js.
+    static func clean(_ pages: [String]) -> [[String]] {
+        let lines = pages.map { $0.components(separatedBy: .newlines).map { $0.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } }
+        let edges = lines.map { Array($0.prefix(2)) + Array($0.dropFirst(2).suffix(2)) }
+        let folios = { (s: String, p: Int) -> [Int] in   // how far each number at either end of the line is from the page it is on
+            guard s.count < 80 else { return [] }
+            var out: [Int] = []
+            for m in [s.firstMatch(of: /^[^\p{L}\d]*(\d{1,4})(?!\d)(.*)$/)?.output, s.firstMatch(of: /^(?:.*\D)?(\d{1,4})[^\p{L}\d]*$/).map({ ($0.0, $0.1, $0.0.dropLast($0.1.count)) })] {
+                guard let m, let n = Int(m.1) else { continue }
+                let rest = String(m.2).lowercased().filter { $0.isLetter || $0.isNumber }   // "14 Chapter 2" is still a head
+                if !Self.headWords.contains(rest) { out.append(n - p) }
+            }
+            // Front matter: "xviii Foreword" or "Foreword xix".
+            for m in [s.firstMatch(of: /^([ivxl]{1,7}) (.*)$/)?.output, s.firstMatch(of: /^(.*) ([ivxl]{1,7})$/).map({ ($0.0, $0.2, $0.1) })] {
+                guard let m, let n = Self.roman(m.1) else { continue }
+                let rest = String(m.2).lowercased().filter { $0.isLetter || $0.isNumber }
+                if !Self.headWords.contains(rest) { out.append(n - p) }
+            }
+            return out
+        }
+        var climbs: [Int: Int] = [:]
+        for (p, e) in edges.enumerated() { for o in Set(e.flatMap { folios($0, p) }) { climbs[o, default: 0] += 1 } }
+        let enough = max(3, pages.count / 10), same = edges.map { Set($0.map { $0.lowercased() }) }
+        return lines.enumerated().map { p, l in
+            l.enumerated().filter { i, s in
+                guard i < 2 || i >= l.count - 2, s.count < 80 else { return true }
+                let k = s.lowercased()
+                return !([p - 2, p - 1, p + 1, p + 2].contains { same.indices.contains($0) && same[$0].contains(k) }
+                    || folios(s, p).contains { climbs[$0, default: 0] >= ($0 > 500_000 ? 3 : enough) } || s.wholeMatch(of: /[ivxl]{1,7}/) != nil)
+            }.map(\.element)
+        }
+    }
+
+    /// Printed pages as prose to listen to: a word broken over two lines is joined, and lines run on into paragraphs,
+    /// across the page break too. Same as reflow in epub.js.
+    /// ponytail: a paragraph ends at a short line that closes a sentence; code and tables come out as prose.
+    static func reflow(_ pages: [String]) -> String { join(clean(pages)) }
+    static func join(_ kept: [[String]]) -> String {
+        let widths = kept.joined().map(\.count).sorted(), full = widths.isEmpty ? 0 : widths[widths.count * 3 / 4]
+        var out: [String] = [], open = false
+        for s in kept.joined() {
+            if open, let last = out.last {
+                if last.hasSuffix("-"), last.dropLast().last?.isLetter == true, s.first?.isLowercase == true { out[out.count - 1] = last.dropLast() + s }
+                else { out[out.count - 1] = last + " " + s }
+            } else { out.append(s) }
+            open = !(s.count * 10 < full * 8 && ".!?:\"\u{201D}".contains(s.last ?? " "))
+        }
+        return out.map(noHash).joined(separator: "\n\n")
+    }
+    /// Nobody listens to these.
+    static func skips(_ name: String) -> Bool {
+        ["cover", "title page", "half title", "copyright", "copyright page", "contents", "brief contents", "contents in detail", "table of contents", "index"].contains(name.trimmingCharacters(in: .whitespaces).lowercased())
+    }
+    /// A "#" opening a paragraph (a code comment, a numbered note) would read as a chapter heading.
+    static func noHash(_ s: String) -> String { String(s.drop { $0 == "#" || $0 == " " }) }
 
     // MARK: Summaries
     /// Split at paragraph breaks into pieces the server takes (24,000 characters); a longer paragraph is cut hard.
@@ -101,8 +172,8 @@ enum Ebook {
         let title = text(String(opf.firstMatch(of: /<dc:title[^>]*>([\s\S]*?)<\/dc:title>/)?.1 ?? "Untitled"))
         var md = "# \(title)\n", n = 0
         for m in opf.matches(of: /<itemref\b[^>]*idref="([^"]+)"/) {
-            let s = section(str(dir + (items[String(m.1)]?.removingPercentEncoding ?? "")))
-            guard s.text.count >= 200 else { continue }   // covers, title pages, copyright
+            let page = str(dir + (items[String(m.1)]?.removingPercentEncoding ?? "")), s = section(page)
+            guard s.text.count >= 200, !skips(s.title), !unspoken(page, s) else { continue }   // covers, title pages, copyright
             n += s.title.isEmpty ? 1 : 0
             md += "\n## \(s.title.isEmpty ? "Section \(n)" : s.title)\n\n\(s.text)\n"
         }
@@ -110,11 +181,20 @@ enum Ebook {
         return (title, md)
     }
 
+    /// Pages nobody wants read to them: a contents list or an index is mostly links, a copyright page has no heading and
+    /// says so. Same as unspoken in epub.js.
+    static func unspoken(_ xhtml: String, _ s: (title: String, text: String)) -> Bool {
+        let body = xhtml.firstMatch(of: /<body[\s\S]*<\/body>/).map { String($0.0) } ?? xhtml
+        let links = body.matches(of: /<a\b[^>]*href=[^>]*>([\s\S]*?)<\/a>/).reduce(0) { $0 + text(String($1.1)).count }
+        return Double(links) > Double(text(body).count) * 0.6
+            || (s.title.isEmpty && s.text.count < 8000 && s.text.range(of: "all rights reserved|copyright ©", options: [.regularExpression, .caseInsensitive]) != nil)
+    }
+
     static func section(_ xhtml: String) -> (title: String, text: String) {
         let body = xhtml.firstMatch(of: /<body[\s\S]*<\/body>/).map { String($0.0) } ?? xhtml
         let title = text(String(body.firstMatch(of: /<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/)?.1 ?? ""))
         let parts = body.matches(of: /<(p|li|h[4-6])[^>]*>([\s\S]*?)<\/(?:p|li|h[4-6])>/).map { m in (m.1.lowercased() == "li" ? "- " : "") + text(String(m.2)) }
-            .filter { !$0.replacingOccurrences(of: "- ", with: "").isEmpty }
+            .map(noHash).filter { !$0.replacingOccurrences(of: "- ", with: "").isEmpty }
         return (title, parts.joined(separator: "\n\n"))
     }
 
@@ -151,11 +231,16 @@ enum Ebook {
 }
 
 extension DataStore {
-    /// A whole new book from Markdown (an imported EPUB or PDF).
-    func addBook(title: String, markdown: String) async throws {
-        let slug = title.lowercased().replacing(/[^a-z0-9]+/, with: "-").trimmingCharacters(in: CharacterSet(charactersIn: "-"))
-        _ = try await API.call("POST", "/rest/bookrank_summaries", json: [
-            "slug": slug.isEmpty ? "untitled" : slug, "title": title, "content": markdown, "updated_at": Date().formatted(.iso8601)])
+    /// A whole new book from Markdown. `full`: the book's own text, an audiobook. Marked in notes, like finished, so there is no new column.
+    func addBook(title: String, markdown: String, full: Bool = false) async throws {
+        guard markdown.utf8.count < 1_900_000 else { throw Ebook.Failure(message: "That book is too long for one import. Split the file in two.") }   // the database takes 2 MB a row
+        let name = title.lowercased().replacing(/[^a-z0-9]+/, with: "-").trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+        let base = name.isEmpty ? "untitled" : name
+        // The slug names the book everywhere, so a summary and the book itself need two.
+        let slug = ([base] + (2...99).map { "\(base)-\($0)" }).first { summary(for: $0) == nil } ?? base
+        var row: [String: Any] = ["slug": slug, "title": title, "content": markdown, "updated_at": Date().formatted(.iso8601)]
+        if full { row["notes"] = ["full": "1"] }
+        _ = try await API.call("POST", "/rest/bookrank_summaries", json: row)
         await loadSummaries()
     }
 }

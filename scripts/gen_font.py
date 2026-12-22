@@ -1,5 +1,5 @@
 """Kernel Sans: Geist (Vercel with basement.studio, SIL Open Font License 1.1, no reserved name), renamed, with its
-full stop redrawn as the Kernel mark: a seed, round on top and pointed at the base.
+full stop redrawn as a seed, round on top and pointed at the base.
 
 Geist is the brief (Joshua, 2026-10-28): proportional, sans serif, between San Francisco and Helvetica. Same method
 as Coda's Quip Sans: pinned release, renamed, OFL shipped beside the fonts, Vercel's copyright kept in the name

@@ -9,12 +9,12 @@ final class PreviewScreenshot: XCTestCase {
         app.launch()
         sleep(8)   // covers load over the network; the iPad shot caught placeholders at 3
         snapshot("0Library")
-        let first = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
+        let first = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Art of War'")).firstMatch
         if first.waitForExistence(timeout: 5) {
             first.tap()
             sleep(3)
             snapshot("1Summary")
-            let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Chapter 1'")).firstMatch
+            let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Laying Plans'")).firstMatch
             if chapter.waitForExistence(timeout: 20) {
                 chapter.tap()
                 sleep(4)
@@ -26,15 +26,15 @@ final class PreviewScreenshot: XCTestCase {
     /// The README set: the library, a book, a chapter, and the player over the library. Run by scripts/shots.sh readme.
     func testReadme() {
         let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library", "UITEST_SNAPSHOT"]
         app.launch()
-        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Art of War'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 15))
         sleep(8)   // covers load over the network
         saveTo("Library", XCUIScreen.main.screenshot())
         book.tap(); sleep(4)
         saveTo("Summary", XCUIScreen.main.screenshot())
-        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Chapter 2'")).firstMatch   // below the key ideas
+        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Attack by Stratagem'")).firstMatch
         for _ in 0..<4 where !(chapter.exists && chapter.isHittable) { app.swipeUp(); sleep(1) }
         chapter.tap(); sleep(4)
         saveTo("Chapter", XCUIScreen.main.screenshot())
@@ -42,15 +42,15 @@ final class PreviewScreenshot: XCTestCase {
         app.launchArguments.append("UITEST_PLAYER")
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["nowPlayingTitle"].firstMatch.waitForExistence(timeout: 15)); sleep(6)
-        let settings = app.buttons["Settings"].firstMatch
-        XCTAssertTrue(settings.exists && settings.isHittable, "the player must not cover Settings")
+        let settings = app.tabBars.buttons["Settings"].firstMatch
+        XCTAssertTrue(settings.exists && settings.isHittable, "the player must not cover the tabs")
         saveTo("Player", XCUIScreen.main.screenshot())
     }
 
     /// The Kernel Pro paywall from the StoreKit test file (Kernel.storekit); also the App Review image.
     func testPaywall() {
         let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT", "UITEST_PAYWALL"]
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library", "UITEST_SNAPSHOT", "UITEST_PAYWALL"]
         app.launch()
         sleep(6)   // StoreKit loads the plans
         save("paywall", XCUIScreen.main.screenshot())
@@ -60,7 +60,7 @@ final class PreviewScreenshot: XCTestCase {
     /// (QA, not the store set): `SHOTS_DIR=/tmp/x xcodebuild test -only-testing:KernelUITests/PreviewScreenshot/testSignInScreens`.
     func testSignInScreens() {
         let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES"]   // the first-run pages would cover the library
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library"]   // the first-run pages would cover the library
         app.launch()
         sleep(3)
         let open = app.buttons["Sign in"].firstMatch
@@ -82,7 +82,7 @@ final class PreviewScreenshot: XCTestCase {
         let env = ProcessInfo.processInfo.environment
         guard let email = env["QA_EMAIL"], let password = env["QA_PASSWORD"] else { throw XCTSkip("no QA account") }
         let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES"]
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library"]
         app.launch()
         let open = app.buttons["Sign in"].firstMatch
         XCTAssertTrue(open.waitForExistence(timeout: 10))
@@ -107,13 +107,13 @@ final class PreviewScreenshot: XCTestCase {
     /// What App Review does: signed out, open the sample chapter and press Listen.
     func testSampleListen() {
         let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES"]
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library"]
         app.launch()
         let sample = app.buttons["Try a sample chapter"]
         XCTAssertTrue(sample.waitForExistence(timeout: 10))
         save("sample-0", XCUIScreen.main.screenshot())
         sample.tap()
-        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Know the ground'")).firstMatch
+        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Laying Plans'")).firstMatch
         XCTAssertTrue(chapter.waitForExistence(timeout: 10))
         chapter.tap()
         let listen = app.buttons["Listen"].firstMatch
@@ -130,8 +130,8 @@ final class PreviewScreenshot: XCTestCase {
         app.launchArguments += ["-kernel.onboarded", "NO"]
         app.launch()
         let next = app.buttons["Next"].firstMatch
-        XCTAssertTrue(next.waitForExistence(timeout: 15), "the first-run pages should appear after the splash")
-        sleep(1)
+        XCTAssertTrue(next.waitForExistence(timeout: 15), "the first-run pages should be there as the splash lifts")
+        sleep(3)
         saveTo("onboard-1", XCUIScreen.main.screenshot())
         next.tap()
         sleep(1)
@@ -139,7 +139,7 @@ final class PreviewScreenshot: XCTestCase {
         app.buttons["Next"].firstMatch.tap()
         sleep(1)
         saveTo("onboard-3", XCUIScreen.main.screenshot())
-        XCTAssertTrue(app.buttons["Try a sample chapter"].firstMatch.exists)
+        for way in ["Try a sample chapter", "Add your own book", "Bring my Goodreads shelves", "Sign in"] { XCTAssertTrue(app.buttons[way].firstMatch.isHittable, way) }
         app.buttons["Skip"].firstMatch.tap()
         sleep(2)
         saveTo("library-after-skip", XCUIScreen.main.screenshot())
@@ -149,14 +149,14 @@ final class PreviewScreenshot: XCTestCase {
     /// Signed out: the library, the sample book and its first chapter. Never presses Listen.
     func testSampleRead() {
         let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES"]
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library"]
         app.launch()
         let sample = app.buttons["Try a sample chapter"].firstMatch
         XCTAssertTrue(sample.waitForExistence(timeout: 15))
         sleep(1)
         saveTo("library", XCUIScreen.main.screenshot())
         sample.tap()
-        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Know the ground'")).firstMatch
+        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Laying Plans'")).firstMatch
         XCTAssertTrue(chapter.waitForExistence(timeout: 10))
         sleep(1)
         saveTo("book", XCUIScreen.main.screenshot())
@@ -168,7 +168,7 @@ final class PreviewScreenshot: XCTestCase {
     /// The player bar's menu (speed, sleep timer), shown silent via UITEST_PLAYER. Never presses Play.
     func testPlayerMenu() {
         let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_PLAYER"]
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library", "UITEST_PLAYER"]
         app.launch()
         let speed = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Speed'")).firstMatch
         XCTAssertTrue(speed.waitForExistence(timeout: 15))
@@ -180,13 +180,13 @@ final class PreviewScreenshot: XCTestCase {
     /// Long-press a line in the sample, highlight it, and find it on the book page. Never presses Listen.
     func testHighlight() {
         let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES"]
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library"]
         app.launch()
         let sample = app.buttons["Try a sample chapter"].firstMatch
         XCTAssertTrue(sample.waitForExistence(timeout: 15)); sample.tap()
-        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Know the ground'")).firstMatch
+        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Laying Plans'")).firstMatch
         XCTAssertTrue(chapter.waitForExistence(timeout: 10)); chapter.tap()
-        let line = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Sun Tzu opens'")).firstMatch
+        let line = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Sun Tzu said'")).firstMatch
         XCTAssertTrue(line.waitForExistence(timeout: 10))
         line.press(forDuration: 1.0)
         let mark = app.buttons["Highlight"].firstMatch
@@ -202,11 +202,11 @@ final class PreviewScreenshot: XCTestCase {
     /// The book page's Download control (offline audio). Shot only; tapping it would spend voice credits.
     func testOfflineButton() {
         let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library", "UITEST_SNAPSHOT"]
         app.launch()
-        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Data Science'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 15)); book.tap()
-        XCTAssertTrue(app.buttons["Download"].firstMatch.waitForExistence(timeout: 10), "a signed-in book should offer Download")
+        XCTAssertTrue(app.buttons["Download"].firstMatch.waitForExistence(timeout: 10), "a summary should offer Download")
         sleep(1)
         saveTo("offline-book", XCUIScreen.main.screenshot())
     }
@@ -214,7 +214,7 @@ final class PreviewScreenshot: XCTestCase {
     /// The Add a book sheet from the library's + button. Imports nothing (that needs a real account).
     func testAddPages() {
         let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library", "UITEST_SNAPSHOT"]
         app.launch()
         let add = app.buttons["Add a book"].firstMatch
         XCTAssertTrue(add.waitForExistence(timeout: 15), "signed in, the library offers Add a book")
@@ -227,11 +227,11 @@ final class PreviewScreenshot: XCTestCase {
     /// The chapter's Ask sheet. Asks nothing (that needs a real account).
     func testAskSheet() {
         let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library", "UITEST_SNAPSHOT"]
         app.launch()
-        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Art of War'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 15)); book.tap()
-        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Chapter 1'")).firstMatch
+        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Laying Plans'")).firstMatch
         XCTAssertTrue(chapter.waitForExistence(timeout: 20)); chapter.tap()
         let ask = app.buttons["Ask"].firstMatch
         XCTAssertTrue(ask.waitForExistence(timeout: 10)); ask.tap()
@@ -239,28 +239,13 @@ final class PreviewScreenshot: XCTestCase {
         saveTo("ask-sheet", XCUIScreen.main.screenshot())
     }
 
-    /// The weekly goal ring on the library, then the goal picker in Account.
-    func testWeeklyGoal() {
-        let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT", "-kernel.goal", "60"]
-        app.launch()
-        XCTAssertTrue(app.staticTexts["38 of 60 min"].firstMatch.waitForExistence(timeout: 15))
-        sleep(1)
-        saveTo("goal-library", XCUIScreen.main.screenshot())
-        app.buttons["Account"].firstMatch.tap()
-        let goal = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Weekly goal'")).firstMatch
-        for _ in 0..<6 where !goal.isHittable { app.swipeUp() }
-        sleep(1)
-        saveTo("goal-account", XCUIScreen.main.screenshot())
-    }
-
     /// Goodreads: the shelves with progress and a review, the Account section, and the sign-in page (signs in to nothing).
     func testGoodreads() {
         let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library", "UITEST_SNAPSHOT"]
         app.launch()
         sleep(3)
-        for shelf in ["Read on Goodreads, no summary yet"] {   // Currently reading starts open
+        for shelf in ["Read on Goodreads, not here yet"] {   // Currently reading starts open
             let h = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", shelf)).firstMatch
             for _ in 0..<4 where !h.isHittable { app.swipeUp() }
             if h.waitForExistence(timeout: 10) { h.tap(); sleep(1) }
@@ -268,7 +253,9 @@ final class PreviewScreenshot: XCTestCase {
         app.swipeUp()
         sleep(1)
         saveTo("goodreads-shelves", XCUIScreen.main.screenshot())
-        app.buttons["Account"].firstMatch.tap()
+        (app.tabBars.buttons["Settings"].exists ? app.tabBars.buttons["Settings"] : app.buttons["Account"].firstMatch).tap()
+        let page = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Goodreads'")).firstMatch
+        XCTAssertTrue(page.waitForExistence(timeout: 10)); page.tap()
         let signIn = app.buttons["Sign in to Goodreads"].firstMatch
         for _ in 0..<6 where !signIn.isHittable { app.swipeUp() }
         sleep(1)
@@ -282,12 +269,12 @@ final class PreviewScreenshot: XCTestCase {
     /// The Currently reading shelf with Goodreads progress, and the default book avatar in Account.
     func testAvatarAndProgress() {
         let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library", "UITEST_SNAPSHOT"]
         app.launch()
         sleep(3)
         app.swipeUp(); sleep(1)   // Currently reading starts open
         saveTo("reading-progress", XCUIScreen.main.screenshot())
-        app.buttons["Account"].firstMatch.tap()
+        (app.tabBars.buttons["Settings"].exists ? app.tabBars.buttons["Settings"] : app.buttons["Account"].firstMatch).tap()
         sleep(2)
         saveTo("avatar", XCUIScreen.main.screenshot())
     }
@@ -295,9 +282,9 @@ final class PreviewScreenshot: XCTestCase {
     /// The book page hero at rest and part-way scrolled (the cover drifts slower than the page).
     func testHero() {
         let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library", "UITEST_SNAPSHOT"]
         app.launch()
-        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Art of War'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 15)); book.tap()
         sleep(3)
         saveTo("hero-0", XCUIScreen.main.screenshot())
@@ -310,7 +297,7 @@ final class PreviewScreenshot: XCTestCase {
     /// The full player from the mini player, silent via UITEST_PLAYER. Never presses Play.
     func testNowPlaying() {
         let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_PLAYER"]
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library", "UITEST_PLAYER"]
         app.launch()
         let title = app.descendants(matching: .any)["nowPlayingTitle"].firstMatch
         XCTAssertTrue(title.waitForExistence(timeout: 15)); title.tap()
@@ -322,11 +309,11 @@ final class PreviewScreenshot: XCTestCase {
     /// Reader text one step up from the largest default, and the text size controls in the menu. Never presses Listen.
     func testTextSize() {
         let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.textSize", "3"]
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library", "-kernel.textSize", "3"]
         app.launch()
         let sample = app.buttons["Try a sample chapter"].firstMatch
         XCTAssertTrue(sample.waitForExistence(timeout: 15)); sample.tap()
-        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Know the ground'")).firstMatch
+        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Laying Plans'")).firstMatch
         XCTAssertTrue(chapter.waitForExistence(timeout: 10)); chapter.tap()
         sleep(2)
         saveTo("text-large", XCUIScreen.main.screenshot())
@@ -339,7 +326,7 @@ final class PreviewScreenshot: XCTestCase {
     /// Cold launch to first frame, five runs. Run against a Release build (`-configuration Release`) for real numbers.
     func testLaunchTime() {
         let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES"]
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library"]
         measure(metrics: [XCTApplicationLaunchMetric()]) { app.launch(); app.terminate() }
     }
 
@@ -348,26 +335,20 @@ final class PreviewScreenshot: XCTestCase {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad only")
         XCUIDevice.shared.orientation = .landscapeLeft
         let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library", "UITEST_SNAPSHOT"]
         app.launch()
-        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Art of War'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 15))
-        sleep(1)
+        sleep(8)   // covers load over the network
         saveTo("ipad-library", XCUIScreen.main.screenshot())
         book.tap()
-        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Chicago'")).firstMatch
+        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Laying Plans'")).firstMatch
         XCTAssertTrue(chapter.waitForExistence(timeout: 10))
         sleep(2)
         saveTo("ipad-book", XCUIScreen.main.screenshot())
         chapter.tap()
         sleep(2)
         saveTo("ipad-chapter", XCUIScreen.main.screenshot())
-    }
-
-    private func saveTo(_ name: String, _ shot: XCUIScreenshot) {
-        let dir = ProcessInfo.processInfo.environment["SHOTS_DIR"] ?? NSTemporaryDirectory()
-        try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
-        try? shot.pngRepresentation.write(to: URL(fileURLWithPath: "\(dir)/\(name).png"))
     }
 
     private func save(_ name: String, _ shot: XCUIScreenshot) {
@@ -385,10 +366,10 @@ final class PreviewScreenshot: XCTestCase {
         app.launchArguments.append("UITEST_SNAPSHOT")
         app.launch()
         sleep(4)
-        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Hackers and Painters'")).firstMatch
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Art of War'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 10)); book.tap()
         sleep(4)
-        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Chapter 1'")).firstMatch
+        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Laying Plans'")).firstMatch
         XCTAssertTrue(chapter.waitForExistence(timeout: 20)); chapter.tap()
         sleep(3)
         let listen = app.buttons["Listen"].firstMatch

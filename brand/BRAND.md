@@ -1,9 +1,11 @@
 # Kernel brand kit and design system
 
-a summary that ends on a seed: the kernel of a book
+an open book with a voice in it
 
 ## The mark
-Three lines of a page, the last one short, ending on a seed: a summary that keeps the kernel of a book. The seed is the same outline as the full stop in Kernel Sans, so the icon, the wordmark ("Kernel.") and every sentence end on one mark.
+An open book with five sound bars cut out of its pages, the tallest on the fold: Kernel reads the book to you. The bars are uneven on purpose; matched ones look like a face. The seed lives on as the full stop in Kernel Sans, so the wordmark ("Kernel.") and every sentence still end on it.
+
+`mark.svg` holds the numbers and `MarkShape` in `ios/Kernel/Views/SplashView.swift` repeats them. After a change run `scripts/make-appicon.sh`, which redraws every PNG. At 16 and 32 px `icon-small.svg` uses three fat bars.
 
 - `../ios/Kernel.icon` is the source of truth (Icon Composer). Light and dark fills are set in it.
 - `../icon.svg` is the flat copy for READMEs (shown at 80 px). `icon-1024.png` is the App Store icon, no alpha.

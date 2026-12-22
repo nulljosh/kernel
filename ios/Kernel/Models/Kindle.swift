@@ -57,9 +57,24 @@ enum Kindle {
     static func chapter(_ content: String, _ lines: [String]) -> String {
         lines.filter { !content.contains($0) }.map { "- \($0)" }.joined(separator: "\n")
     }
+
+    /// For a whole book: the lines not highlighted yet, each in the chapter that holds it. Same as kindleMarks in kindle.js.
+    static func marks(_ content: String, _ lines: [String], have: [ListenState.Mark]) -> [ListenState.Mark] {
+        let chapters = parseChapters(content), had = Set(have.map(\.text))
+        return lines.filter { !had.contains($0) }.map { l in .init(ch: chapters.firstIndex { $0.text.contains(l) } ?? 0, text: l) }
+    }
 }
 
 extension DataStore {
+    /// Highlights from outside the player. The loaded book is let go first, or its next save would not know them.
+    private func addMarks(_ new: [ListenState.Mark], for slug: String) async {
+        if Speaker.shared.slug == slug { Speaker.shared.unload() }
+        guard let e = summary(for: slug) else { return }
+        var st = e.listen ?? ListenState(for: e.updatedAt ?? "", chapters: [:], pos: .init(ch: 0, line: 0, at: 0), marks: [])
+        st.marks = (st.marks ?? []) + new
+        _ = await saveListen(st, for: slug)
+    }
+
     /// Adds each book's new Kindle highlights; returns what happened in one sentence.
     func importKindle(_ books: [Kindle.Book], heading: String = "Kindle highlights") async -> String {
         let norm = { (s: String) in s.lowercased().replacingOccurrences(of: "[^a-z0-9]+", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces) }
@@ -67,6 +82,12 @@ extension DataStore {
         var lines = 0, updated = 0, made = 0
         for b in books {
             if let e = summaryIndex.first(where: { !norm($0.title).isEmpty && same(norm($0.title), norm(b.title)) }) {
+                if e.full {   // the text is all there already, so the lines become highlights in it
+                    let new = Kindle.marks(e.content, b.lines, have: e.listen?.marks ?? [])
+                    guard !new.isEmpty else { continue }
+                    await addMarks(new, for: e.slug); updated += 1; lines += new.count
+                    continue
+                }
                 let body = Kindle.chapter(e.content, b.lines)
                 guard !body.isEmpty, (try? await addChapter(to: e.slug, title: e.title, chapter: heading, text: body)) != nil else { continue }
                 updated += 1; lines += body.components(separatedBy: "\n").count

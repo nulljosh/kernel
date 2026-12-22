@@ -33,6 +33,12 @@ final class Goodreads: NSObject, WKNavigationDelegate {
         return c
     }
 
+    /// True for a page the Goodreads app would take: their apple-app-site-association leaves out the sign-in steps.
+    nonisolated static func claimedByTheirApp(_ url: URL, method: String?) -> Bool {
+        guard let host = url.host()?.lowercased(), host == "goodreads.com" || host.hasSuffix(".goodreads.com"), (method ?? "GET") == "GET" else { return false }
+        return !["/ap/", "/user/sign_in", "/user/new", "/apple_users/", "/amazon_login/"].contains { url.path().hasPrefix($0) }
+    }
+
     override private init() {
         super.init()
         web.navigationDelegate = self
@@ -173,6 +179,15 @@ private struct WebPage {
         var finished: (URL) -> Void
         init(_ f: @escaping (URL) -> Void) { finished = f }
         func webView(_ w: WKWebView, didFinish n: WKNavigation!) { if let u = w.url { finished(u) } }
+        /// The Goodreads app claims every goodreads.com page but the sign-in steps, so with it installed iOS answered a
+        /// finished sign-in by opening that app and Kernel never heard. A page the app loads itself is never handed over.
+        private var ours: URL?
+        func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
+            guard a.targetFrame?.isMainFrame == true, let url = a.request.url, url != ours, Goodreads.claimedByTheirApp(url, method: a.request.httpMethod) else { return decisionHandler(.allow) }
+            ours = url
+            decisionHandler(.cancel)
+            w.load(a.request)
+        }
         /// Sign in with Apple and Amazon open a popup; run it in the same view instead of dropping it.
         func webView(_ w: WKWebView, createWebViewWith c: WKWebViewConfiguration, for a: WKNavigationAction, windowFeatures f: WKWindowFeatures) -> WKWebView? {
             if a.targetFrame == nil { w.load(a.request) }

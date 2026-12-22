@@ -25,6 +25,64 @@ final class KernelTests: XCTestCase {
         XCTAssertEqual(lines.first?.line, "First line same paragraph.")
     }
 
+    /// The same pages and answer as the reflow test in epub.test.js.
+    func testReflow() {
+        let page = { (n: Int, body: String) in "\(n) THE BOOK\n\(body)" }
+        XCTAssertEqual(Ebook.reflow([
+            page(1, "The first line of the page runs the full width here\nand the second one ends with a bro-\nken word. Short end."),
+            page(2, "# not a heading, only a note that runs the full width\nand this sentence carries on over the page to the next"),
+            page(3, "one, where it stops.\n3"),
+        ]), "The first line of the page runs the full width here and the second one ends with a broken word. Short end.\n\nnot a heading, only a note that runs the full width and this sentence carries on over the page to the next one, where it stops.")
+    }
+
+    /// The same cases as unspoken() in epub.test.js.
+    func testContentsAndCopyrightAreNotRead() {
+        let long = String(repeating: "This paragraph is long enough to count as a real section of the book, with plenty of words in it. ", count: 3)
+        let says = { (x: String) in Ebook.unspoken(x, Ebook.section(x)) }
+        XCTAssertTrue(says("<body><h1>My Book</h1><ol>\(String(repeating: "<li><a href=\"a.xhtml#b\">A chapter with a long name</a></li>", count: 20))</ol></body>"))
+        XCTAssertTrue(says("<body><p>\(long)</p><p>Copyright © 2025. All rights reserved.</p></body>"))
+        XCTAssertFalse(says("<body><h1>One</h1><p>\(long)<a href=\"n.xhtml\">See note 1</a></p></body>"))
+    }
+
+    /// The same cases as clean() in epub.test.js.
+    func testCleanKeepsRealText() {
+        let body = "This line of body text runs the full width of a page\nand so does the second line of body text on this page"
+        let heads = Ebook.reflow(["Chapter 1", "Chapter 2", "Chapter 3"].map { "\($0)\n\(body)" })
+        for h in ["Chapter 1", "Chapter 2", "Chapter 3"] { XCTAssertTrue(heads.contains(h), h) }
+        XCTAssertTrue(Ebook.reflow(["\(body)\nin the spring of the year", "1945.\n\(body)", body + " x"]).contains("1945."))
+        let out = Ebook.reflow([12, 13, 14, 15].map { "\($0 % 2 == 1 ? "THE CHAPTER \($0)" : "\($0) THE BOOK")\n\(body)" })
+        let mixed = Ebook.reflow([14, 15, 16, 17].map { "\($0 % 2 == 1 ? "Objects \($0)" : "\($0) Chapter 2")\n\(body)" })
+        XCTAssertFalse(mixed.contains("Chapter 2"), mixed)
+        let front = Ebook.reflow(["xiv Foreword", "Foreword xv", "xvi Foreword", "Foreword xvii"].enumerated().map { "\($1)\n\(body) \($0)a" })
+        XCTAssertFalse(front.contains("Foreword"), front)
+        XCTAssertTrue(Ebook.reflow(["i am the first line\n\(body)", "\(body) b", "\(body) c"]).contains("i am the first line"))
+        XCTAssertFalse(out.contains("THE CHAPTER") || out.contains("THE BOOK") || out.contains("14"), out)
+    }
+    func testWholeBookSearchAndMarks() {
+        let long = (0..<30).map { "Sentence number \($0) fills the paragraph with a fair few words." }.joined(separator: " ")
+        let md = "# Book\n\n## One\n\n\(long)\n\nThe needle is here.\n\n## Two\n\nMore text."
+        let f = findLine(md, "needle", full: true)
+        XCTAssertEqual(f.map { Speaker.passages(parseChapters(md)[$0.ch].text)[$0.line].line }, "The needle is here.")
+        XCTAssertEqual(Kindle.marks(md, ["More text.", "old"], have: [.init(ch: 0, text: "old")]), [.init(ch: 1, text: "More text.")])
+    }
+
+    /// The same rule as passages() in listen.js.
+    func testPassages() {
+        let s = String(repeating: "A sentence of a fair length, to add up to a passage worth cutting somewhere. ", count: 12).trimmingCharacters(in: .whitespaces)
+        let out = Speaker.passages("## One\n\nShort.\n\n\(s)").map(\.line)
+        XCTAssertEqual(Array(out.prefix(2)), ["One", "Short."])
+        XCTAssertTrue(out.count > 4 && out.dropFirst(2).allSatisfy { $0.count <= 400 && $0.hasSuffix(".") })
+        XCTAssertEqual(out.dropFirst(2).joined(separator: " "), s)
+    }
+
+    func testJumpBySeconds() {
+        let sizes = [100, 300, 300]
+        XCTAssertEqual(Speaker.move(sizes, line: 1, at: 50, by: 275).map { [$0.line, $0.at] }, [2, 25])
+        XCTAssertEqual(Speaker.move(sizes, line: 0, at: 10, by: -275).map { [$0.line, $0.at] }, [0, 0])
+        XCTAssertNil(Speaker.move(sizes, line: 2, at: 200, by: 550))
+        XCTAssertEqual(Speaker.wordStart("one two three", 6), 4)
+    }
+
     func testMarksMergeKeepsBothSidesAndHonoursRemovals() {
         typealias M = ListenState.Mark
         let base = [M(ch: 0, text: "a")], local = [M(ch: 0, text: "a"), M(ch: 1, text: "b")], server = [M(ch: 2, text: "c")]
@@ -104,5 +162,14 @@ final class KernelTests: XCTestCase {
         let content = "# Title\n\nShort.\n\n" + String(repeating: "A long readable paragraph with words. ", count: 10)
         let line = Nudge.line(from: content)
         XCTAssertNotNil(line); XCTAssertLessThanOrEqual(line?.count ?? 999, 171); XCTAssertFalse(line?.hasPrefix("#") ?? true)
+    }
+
+    /// Pages the Goodreads app would grab after a sign-in are loaded by Kernel; the sign-in steps are left alone.
+    func testGoodreadsStaysInKernel() {
+        let ours = { (u: String, m: String?) in Goodreads.claimedByTheirApp(URL(string: u)!, method: m) }
+        XCTAssertTrue(ours("https://www.goodreads.com/", "GET"))
+        XCTAssertTrue(ours("https://goodreads.com/book/show/1", nil))
+        for u in ["https://www.goodreads.com/user/sign_in", "https://www.goodreads.com/ap/signin?x=1", "https://www.goodreads.com/ap/3p_callback", "https://www.amazon.com/", "https://notgoodreads.com/"] { XCTAssertFalse(ours(u, "GET"), u) }
+        XCTAssertFalse(ours("https://www.goodreads.com/", "POST"))
     }
 }

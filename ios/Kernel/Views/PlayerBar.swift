@@ -38,11 +38,11 @@ struct MiniPlayer: View {
             ProgressView(value: min(max(speaker.progress, 0), 1)).progressViewStyle(.linear).tint(amber).accessibilityHidden(true)
                 .padding(.horizontal, 20).padding(.top, 8)
             HStack(spacing: 12) {
-                // A line back or forward; whole chapters are in the book's list and on the lock screen.
-                Button("Back a line", systemImage: "gobackward") { speaker.nudge(-1) }.labelStyle(.iconOnly).foregroundStyle(.secondary)
+                // A few seconds back or forward; whole chapters are in the book's list and on the lock screen.
+                Button("Back 15 seconds", systemImage: "gobackward.15") { speaker.jump(-15) }.labelStyle(.iconOnly).foregroundStyle(.secondary)
                 Button(speaker.playing && !speaker.paused ? "Pause" : "Play", systemImage: speaker.loading ? "stop.fill" : (speaker.playing && !speaker.paused ? "pause.fill" : "play.fill")) { speaker.toggle() }
                     .labelStyle(.iconOnly).font(.kernel(.title2)).contentTransition(.symbolEffect(.replace))   // ⌘⇧P lives in the Listen menu
-                Button("Forward a line", systemImage: "goforward") { speaker.nudge(1) }.labelStyle(.iconOnly).foregroundStyle(.secondary)
+                Button("Forward 30 seconds", systemImage: "goforward.30") { speaker.jump(30) }.labelStyle(.iconOnly).foregroundStyle(.secondary)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(speaker.chapters.indices.contains(speaker.ch) ? speaker.chapters[speaker.ch].title : "Listening").font(.kernel(.subheadline)).lineLimit(1)
                     // The book and which voice is speaking; on the Mac, hovering explains a fallback.
@@ -68,7 +68,7 @@ struct MiniPlayer: View {
                     }
                     .pickerStyle(.menu)
                     if let note = speaker.sleepNote { Text(note) }
-                    Toggle("Natural voice", isOn: Binding(get: { speaker.natural }, set: { speaker.natural = $0 }))
+                    VoiceMenu()
                 } label: {
                     HStack(spacing: 4) {
                         if speaker.sleep != 0 { Image(systemName: "moon.fill").foregroundStyle(amber).accessibilityLabel("Sleep timer on") }
@@ -99,19 +99,19 @@ struct MiniPlayer: View {
 /// One Goodreads book: cover, title, author, your stars and the month on the right. Tapping opens it on Goodreads.
 struct GoodreadsRow: View {
     let book: DataStore.GoodreadsBook
-    var store: DataStore? = nil   // set: the row offers Summarize this book (Add pages with the title filled in)
+    var store: DataStore? = nil   // set: the row offers Add this book (Add pages with the title filled in)
     @State private var summarizing = false
     var body: some View {
         link
             .contextMenu {
                 if store != nil {
-                    Button("Summarize this book", systemImage: "doc.badge.plus") { summarizing = true }
-                    Button(next ? "Not next" : "Summarize next", systemImage: next ? "bookmark.slash" : "bookmark") { PhotoNext.shared.toggle(book.id) }
+                    Button("Add this book", systemImage: "doc.badge.plus") { summarizing = true }
+                    Button(next ? "Not next" : "Read next", systemImage: next ? "bookmark.slash" : "bookmark") { PhotoNext.shared.toggle(book.id) }
                 }
             }
             .swipeActions {
                 if store != nil {
-                    Button("Summarize", systemImage: "doc.badge.plus") { summarizing = true }.tint(amber)
+                    Button("Add", systemImage: "doc.badge.plus") { summarizing = true }.tint(amber)
                     Button(next ? "Not next" : "Next", systemImage: "bookmark") { PhotoNext.shared.toggle(book.id) }
                 }
             }
@@ -124,7 +124,7 @@ struct GoodreadsRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(book.title).font(.kernel(.body)).lineLimit(2)
                 Text(book.author).font(.kernel(.footnote)).foregroundStyle(.secondary).lineLimit(1)
-                if next { Label("Summarize next", systemImage: "bookmark").font(.kernel(.caption, weight: .semibold)).foregroundStyle(amber) }
+                if next { Label("Read next", systemImage: "bookmark").font(.kernel(.caption, weight: .semibold)).foregroundStyle(amber) }
                 // Currently reading: the latest Goodreads progress. Read: the start of your review.
                 if let p = book.progress {
                     ProgressView(value: Double(p), total: 100).tint(amber).padding(.top, 2)
@@ -189,22 +189,23 @@ private extension Image { init(platform i: NSImage) { self.init(nsImage: i) } }
 struct Thumb: View {
     let url: String?
     var width: CGFloat = 36
-    /// With no cover, the big sizes set the title on the page instead of a grey box.
+    /// With no cover art (most books you add yourself), the title is set on a gold cover.
     var title: String? = nil
     @State private var image: PlatformImage?
+    private static let gold = LinearGradient(colors: [Color(red: 0.72, green: 0.44, blue: 0.09), Color(red: 0.29, green: 0.15, blue: 0.06)], startPoint: .top, endPoint: .bottom)   // the site's dusk
     var body: some View {
         Group {
             if let image { Image(platform: image).resizable().scaledToFill() }
-            else if let title, width >= 100 {
-                Color.secondary.opacity(0.16).overlay(alignment: .topLeading) {
+            else if let title, width >= 50 {
+                Self.gold.overlay(alignment: .topLeading) {
                     VStack(alignment: .leading, spacing: width * 0.06) {
-                        Rectangle().fill(amber).frame(width: width * 0.2, height: 3)
-                        Text(title).font(.system(size: width * 0.11, weight: .bold)).foregroundStyle(.primary)
+                        Rectangle().fill(.white.opacity(0.8)).frame(width: width * 0.2, height: max(1, width * 0.02))
+                        Text(title).font(.system(size: width * 0.11, weight: .bold)).foregroundStyle(.white)
                             .lineLimit(5).minimumScaleFactor(0.6)
                     }.padding(width * 0.1)
                 }
             }
-            else { Color.secondary.opacity(0.12).overlay(Image(systemName: "book.closed").font(.kernel(.footnote)).foregroundStyle(.tertiary)) }
+            else { Self.gold.overlay(Image(systemName: "book.closed").font(.kernel(.footnote)).foregroundStyle(.white.opacity(0.8))) }
         }
             .task(id: url) { image = url.flatMap { CoverCache.images.object(forKey: $0 as NSString) }; if image == nil, let url { image = await CoverCache.load(url) } }
             .frame(width: width, height: width * 52 / 36)

@@ -81,13 +81,14 @@ extension View {
     func highlights(_ store: DataStore) -> some View { modifier(HighlightsButton(store: store)) }
 }
 
-private struct HighlightsButton: ViewModifier {
+struct HighlightsButton: ViewModifier {
     let store: DataStore
+    var on = true
     @State private var open = false
     func body(content: Content) -> some View {
         content
             .toolbar {
-                if store.summaryIndex.contains(where: { !($0.listen?.marks ?? []).isEmpty }) {
+                if on && store.summaryIndex.contains(where: { !($0.listen?.marks ?? []).isEmpty }) {
                     ToolbarItem(placement: .automatic) { Button("Highlights", systemImage: "highlighter") { open = true } }
                 }
             }
@@ -130,25 +131,27 @@ func dailyFive<T>(_ items: [T], text: (T) -> String, day: String, n: Int = 5) ->
 }
 
 /// Highlights come back a few at a time at the top of the library. Done hides them until tomorrow.
+/// The Mac's sidebar; Home has FiveCards.
 struct TodaysFive: View {
     let store: DataStore
     @AppStorage("kernel.reviewed") private var reviewed = ""
 
     var body: some View {
-        let day = Date.now.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())   // local day, like the web
-        let five = dailyFive(store.summaryIndex.flatMap { e in (e.listen?.marks ?? []).map { (e, $0) } }, text: { $0.1.text }, day: day)
+        let (day, five) = Self.pick(store)
         if !five.isEmpty && reviewed != day {
             Section {
                 ForEach(five, id: \.1.text) { e, m in
-                    #if os(macOS)
                     line(e, m).tag(e.slug)
-                    #else
-                    NavigationLink { SummaryDetailView(slug: e.slug, store: store, find: m.text) } label: { line(e, m) }
-                    #endif
                 }
                 Button("Done for today") { withAnimation { reviewed = day } }.font(.kernel(.footnote)).foregroundStyle(.tint)
             } header: { Text("Today's five") }
         }
+    }
+
+    /// Today, and its five lines. Home on iPhone and iPad shows the same five as cards.
+    static func pick(_ store: DataStore) -> (day: String, five: [(SummaryEntry, ListenState.Mark)]) {
+        let day = Date.now.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())   // local day, like the web
+        return (day, dailyFive(store.summaryIndex.flatMap { e in (e.listen?.marks ?? []).map { (e, $0) } }, text: { $0.1.text }, day: day))
     }
 
     private func line(_ e: SummaryEntry, _ m: ListenState.Mark) -> some View {

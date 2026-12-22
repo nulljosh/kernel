@@ -1,18 +1,36 @@
-// Hero: the read-aloud highlight moving over one line. Silent, decoration only.
+// The menu bar's clock, and the read-aloud highlight moving through the hero's page. Silent, decoration only.
 (function () {
-  var line = document.querySelector('#line span');
-  if (!line) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var LINES = ['War is serious, so you plan before you move.', 'Cities that fall without a siege cost nothing.', 'Water avoids high ground and runs to the low places.'];
-  var n = 0, j = -1, words = [];
-  function next() {
-    line.textContent = '';
-    words = LINES[n++ % LINES.length].split(' ').map(function (w) { var i = document.createElement('i'); i.textContent = w; line.append(i, ' '); return i; });
-    j = -1;
+  var clock = document.getElementById('bar-clock');
+  function tick() { clock.textContent = new Date().toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).replace(/,/g, ''); }
+  if (clock) { tick(); setInterval(tick, 10000); }
+
+  var box = document.getElementById('player-text'), fill = document.getElementById('player-fill'), pause = document.getElementById('hero-pause');
+  if (!box) return;
+  var paras = [].slice.call(box.children), words = [];
+  paras.forEach(function (p) {
+    var ws = p.textContent.split(' '); p.textContent = '';
+    ws.forEach(function (w) { var i = document.createElement('i'); i.textContent = w; p.append(i, ' '); words.push(i); });
+  });
+  var n = 4, timer = null;
+  function show() {
+    words.forEach(function (w, i) { w.classList.toggle('on', i === n); });
+    paras.forEach(function (p) { p.classList.toggle('now', p.contains(words[n])); });
+    fill.style.width = (6 + 24 * n / words.length) + '%';
   }
-  next();
-  setInterval(function () {
-    if (j >= 0 && words[j]) words[j].classList.remove('on');
-    if (++j > words.length + 2) next(); else if (words[j]) words[j].classList.add('on');
-  }, 300);
+  function step() {
+    if (!words[n].offsetParent) n = 0;   // a phone hides the last paragraph
+    show();
+    var w = words[n].textContent;
+    n = (n + 1) % words.length;
+    timer = setTimeout(step, 130 + w.length * 34 + (/[.,;]$/.test(w) ? 220 : 0));   // a longer word takes longer to say
+  }
+  show();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  pause.hidden = false;
+  pause.onclick = function () {
+    var off = pause.classList.toggle('off');
+    pause.setAttribute('aria-label', off ? 'Play the highlight' : 'Pause the highlight');
+    if (off) clearTimeout(timer); else step();
+  };
+  step();
 })();

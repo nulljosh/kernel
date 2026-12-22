@@ -74,7 +74,7 @@ dl.profile dt { color:var(--text3); }
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <main class="wrap" id="main">
-  <a class="back" href="library.html">&larr; My summaries</a>
+  <a class="back" href="library.html">&larr; Library</a>
   <section id="profileView" class="hide">
     <div class="head">
       <div class="avatar" id="avatar" role="button" tabindex="0" title="Click to generate a new avatar" aria-label="Generate a new avatar"></div>
@@ -283,7 +283,7 @@ else {
     if (error) { $('profileMsg').textContent = error.message; return; }
     // One zip: each book with its chapter notes, highlights and notes together, every row, and the Goodreads
     // shelves this browser has. Same contents as the apps' export.
-    const note = r => Object.entries(r.notes || {}).sort((a, b) => a[0] - b[0]).map(([ch, t]) => `## Note, chapter ${+ch + 1}\n\n${t}`).join('\n\n');
+    const note = r => Object.entries(r.notes || {}).filter(([k]) => /^\d+$/.test(k)).sort((a, b) => a[0] - b[0]).map(([ch, t]) => `## Note, chapter ${+ch + 1}\n\n${t}`).join('\n\n');
     const files = data.map(r => [`${r.slug}.md`, `# ${r.title}\n\n${r.content}\n${note(r) ? `\n${note(r)}\n` : ''}`]);
     files.push(['Highlights.md', marksMarkdown(data.map(r => ({ title: r.title, content: r.content, marks: r.listen?.marks, notes: r.notes })))]);
     files.push(['kernel.json', JSON.stringify(data, null, 2)]);

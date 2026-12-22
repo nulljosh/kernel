@@ -7,7 +7,7 @@ final class SpeedWalk: XCTestCase {
     func testBigShelf() {
         func run(_ n: Int) -> (shown: Double, scrolled: Double, app: XCUIApplication) {
             let app = XCUIApplication()
-            app.launchArguments = ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES"]
+            app.launchArguments = ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library"]
             app.launchEnvironment["UITEST_SHELF"] = "\(n)"
             let start = Date(); app.launch()
             XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 20))
@@ -29,7 +29,7 @@ final class SpeedWalk: XCTestCase {
     /// Scroll hitches on the 500-book shelf, from the system's own signposts: time spent on dropped frames per second of scrolling.
     func testBigShelfHitches() {
         let app = XCUIApplication()
-        app.launchArguments = ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES"]
+        app.launchArguments = ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library"]
         app.launchEnvironment["UITEST_SHELF"] = "500"
         app.launch()
         XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 20))
@@ -42,14 +42,8 @@ final class SpeedWalk: XCTestCase {
         let options = XCTMeasureOptions(); options.iterationCount = 5
         measure(metrics: [XCTApplicationLaunchMetric()], options: options) {
             let app = XCUIApplication()
-            app.launchArguments = ["-kernel.onboarded", "YES"]
+            app.launchArguments = ["-kernel.onboarded", "YES", "-kernel.tab", "library"]
             app.launch()
         }
-    }
-
-    private func saveTo(_ name: String, _ shot: XCUIScreenshot) {
-        let dir = ProcessInfo.processInfo.environment["SHOTS_DIR"] ?? NSTemporaryDirectory()
-        try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
-        try? shot.pngRepresentation.write(to: URL(fileURLWithPath: "\(dir)/\(name).png"))
     }
 }

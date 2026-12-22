@@ -1,14 +1,18 @@
 {
   "en-US": {
-    "shared": "- Import a PDF or EPUB you own and get each chapter summarized\n- A row of filters at the top: in progress, not started, finished and your topics\n- Finished books leave Continue and Currently reading",
-    "ios": "- Kernel Pro: natural voices for every chapter, with a 3-day free trial. Reading, summaries and the device voice stay free"
+    "shared": "- Kernel now reads you the book itself. Add a PDF or EPUB you own and it becomes an audiobook, word for word\n- Each word lights up as you hear it, and your place is kept\n- Want the short version? Summarize it instead\n- A new icon",
+    "ios": "- Play, pause and skip from the lock screen and your headphones\n- A new Home: your book, one button to keep listening, and shelves of covers\n- A shorter Settings, and signing in to Goodreads stays in Kernel"
   },
   "es-ES": {
-    "shared": "- Importa un PDF o EPUB tuyo y obtén un resumen de cada capítulo\n- Una fila de filtros arriba: en curso, sin empezar, terminados y tus temas\n- Los libros terminados salen de Continuar y de Leyendo ahora",
-    "ios": "- Kernel Pro: voces naturales para cada capítulo, con 3 días de prueba gratis. La lectura, los resúmenes y la voz del dispositivo siguen siendo gratis"
+    "shared": "- Kernel ahora te lee el libro entero. Añade un PDF o EPUB tuyo y se convierte en audiolibro, palabra por palabra\n- Cada palabra se ilumina al oírla y se guarda por dónde vas\n- ¿Prefieres la versión corta? Pide un resumen\n- Icono nuevo",
+    "ios": "- Reproduce, pausa y salta desde la pantalla bloqueada y los auriculares\n- Un Inicio nuevo: tu libro, un botón para seguir escuchando y estanterías de portadas\n- Ajustes más cortos, y el inicio de sesión en Goodreads se queda en Kernel"
   },
   "de-DE": {
-    "shared": "- Importiere ein eigenes PDF oder EPUB und erhalte jedes Kapitel zusammengefasst\n- Eine Filterzeile oben: angefangen, nicht begonnen, beendet und deine Themen\n- Beendete Bücher verschwinden aus Fortsetzen und Aktuelle Lektüre",
-    "ios": "- Kernel Pro: natürliche Stimmen für jedes Kapitel, mit 3 Tagen kostenlos zum Testen. Lesen, Zusammenfassungen und die Gerätestimme bleiben kostenlos"
+    "shared": "- Kernel liest dir jetzt das Buch selbst vor. Füge ein eigenes PDF oder EPUB hinzu und es wird zum Hörbuch, Wort für Wort\n- Jedes Wort leuchtet auf, wenn du es hörst, und deine Stelle bleibt gespeichert\n- Lieber kurz? Lass es zusammenfassen\n- Ein neues Symbol",
+    "ios": "- Abspielen, Pause und Springen vom Sperrbildschirm und Kopfhörer\n- Neuer Start: dein Buch, ein Knopf zum Weiterhören und Regale voller Cover\n- Kürzere Einstellungen, und die Goodreads-Anmeldung bleibt in Kernel"
+  },
+  "fr-FR": {
+    "shared": "- Kernel vous lit maintenant le livre lui-même. Ajoutez un PDF ou EPUB à vous et il devient un livre audio, mot pour mot\n- Chaque mot s'allume quand vous l'entendez, et votre place est gardée\n- Vous préférez la version courte ? Demandez un résumé\n- Une nouvelle icône",
+    "ios": "- Lecture, pause et saut depuis l'écran verrouillé et vos écouteurs\n- Un nouvel Accueil : votre livre, un bouton pour continuer et des étagères de couvertures\n- Des réglages plus courts, et la connexion à Goodreads reste dans Kernel"
   }
 }

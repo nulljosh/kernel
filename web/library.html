@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>My summaries, Kernel</title>
+<title>My library, Kernel</title>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="listen.css">
 <link rel="stylesheet" href="/library.css">
@@ -15,14 +15,22 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <a class="mark" href="/"><img src="/icon.svg" width="28" height="28" alt=""><span>Kernel</span></a>
+  <nav class="hide" id="navLinks" aria-label="Main">
+    <button type="button" id="close">Library</button>
+    <button type="button" id="marksBtn" class="hide">Highlights</button>
+    <a id="profileBtn" href="profile.html">Profile</a>
+    <button type="button" class="primary" id="add" aria-label="Add a book"><b aria-hidden="true">+</b><span>Add a book</span></button>
+  </nav>
+</header>
 <main class="wrap" id="main">
-  <a class="back" href="/">&larr; Kernel</a>
 
   <!-- signed out -->
   <section id="gate" class="hide gate">
     <img class="gate-icon" src="icon.svg" width="72" height="72" alt="">
     <h1 id="gateTitle">Sign in to Kernel</h1>
-    <p class="sub" id="gateSub">Your chapter summaries. Private to your account.</p>
+    <p class="sub" id="gateSub">Your books. Private to your account.</p>
     <form class="auth" id="authForm">
       <input type="email" id="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
       <input type="password" id="password" placeholder="Password" aria-label="Password" autocomplete="current-password" minlength="8" required>
@@ -39,7 +47,7 @@
   <section id="marksView" class="hide">
     <div class="bar">
       <div><h1>Highlights</h1><p class="sub" id="marksSub"></p></div>
-      <div class="row"><button id="marksExport">Export</button><button id="marksBack">Library</button></div>
+      <div class="row"><button id="marksExport">Export</button></div>
     </div>
     <ul class="list marks" id="marksList"></ul>
   </section>
@@ -47,28 +55,23 @@
   <!-- list -->
   <section id="listView" class="hide">
     <div class="bar">
-      <div><h1>My summaries</h1><p class="sub" id="who"></p></div>
-      <div class="row">
-        <button class="primary" id="new">New summary</button>
-        <a class="btn" id="profileBtn" href="profile.html">Profile</a>
-        <button id="signout">Sign out</button>
-      </div>
+      <div><h1>My library</h1><p class="sub"><span id="who"></span> <button type="button" class="link" id="signout">Sign out</button></p></div>
+      <div class="row"><button id="new">New summary</button></div>
     </div>
+    <p class="msg" id="listMsg" role="status"></p>
     <div class="goal" id="goal"></div>
     <div class="today hide" id="today"><h4>Today's five</h4><ol></ol><button type="button" id="todayDone">Done for today</button></div>
-    <input type="search" id="find" class="hide" placeholder="Search your summaries" aria-label="Search your summaries" autocomplete="off">
+    <input type="search" id="find" class="hide" placeholder="Search your books" aria-label="Search your books" autocomplete="off">
     <div class="filters hide" id="show" role="group" aria-label="Show"></div>
     <div class="sortbar hide" id="sortbar">
       <select id="sort" aria-label="Sort"><option value="recent">Recently edited</option><option value="title">Title</option><option value="progress">Progress</option><option value="short">Shortest first</option></select>
-      <button type="button" id="marksBtn" class="hide">Highlights</button>
     </div>
     <ul class="list" id="list"></ul>
     <div id="meaning" class="hide"><h4 class="group">Close in meaning</h4><ul class="list"></ul></div>
-    <p class="msg" id="listMsg"></p>
     <div class="stats hide" id="stats"></div>
     <p class="grimport msg" id="grImport">Bring your Goodreads shelves: export them at <a href="https://www.goodreads.com/review/import" target="_blank" rel="noopener">goodreads.com/review/import</a>, then <button type="button" class="link" id="grPick">choose the file</button>. It stays in this browser.<input type="file" id="grFile" accept=".csv,text/csv" hidden></p>
     <p class="grimport msg" id="kindleImport">Kindle or Readwise highlights: <button type="button" class="link" id="kindlePick">choose My Clippings.txt</button> from your Kindle's documents folder, or a Readwise CSV export. Each book gets a highlights chapter.<input type="file" id="kindleFile" accept=".txt,.csv,text/plain,text/csv" hidden></p>
-    <p class="grimport msg" id="epubImport">Your own books: <button type="button" class="link" id="epubPick">choose a PDF or EPUB</button> without DRM and it becomes a book, a chapter per section. <label><input type="checkbox" id="epubSum" checked> Summarize each chapter</label><input type="file" id="epubFile" accept=".pdf,application/pdf,.epub,application/epub+zip" hidden></p>
+    <p class="grimport msg" id="epubImport">Your own books: <button type="button" class="link" id="epubPick">choose a PDF or EPUB</button> without DRM and it becomes an audiobook, read to you word for word. <label><input type="checkbox" id="epubSum"> Summarize it instead</label><input type="file" id="epubFile" accept=".pdf,application/pdf,.epub,application/epub+zip" hidden></p>
   </section>
 
   <!-- editor / listen -->
@@ -76,20 +79,25 @@
     <div class="bar">
       <input id="title" placeholder="Book title" aria-label="Book title">
       <div class="row">
-        <button id="toggle">Edit</button>
-        <button id="share">Share</button>
-        <button id="download">Download</button>
-        <button id="finish">Mark finished</button>
         <button class="primary" id="save">Save</button>
-        <button id="del" class="danger">Delete</button>
-        <button id="close">Close</button>
+        <button id="finish">Mark finished</button>
+        <button id="share">Share</button>
+        <button id="toggle">Edit</button>
+        <details class="more" id="more">
+          <summary>More</summary>
+          <div>
+        <div class="textsize hide" id="textsize"><select id="theme" aria-label="Reading theme"><option value="">Auto</option><option value="light">Light</option><option value="dark">Dark</option><option value="sepia">Sepia</option></select><button type="button" id="txtDown" aria-label="Smaller text">A&minus;</button><button type="button" id="txtUp" aria-label="Larger text">A+</button></div>
+            <label class="coll hide" id="coll">Collection <input id="collection" list="collections" placeholder="None" maxlength="60"></label>
+            <button id="download">Download</button>
+            <button id="whole"></button>
+            <button id="del" class="danger">Delete</button>
+          </div>
+        </details>
       </div>
     </div>
     <div class="ideas hide" id="ideas"><h4>Key ideas</h4><ol></ol><button type="button" class="link" id="onePageBtn">One-page summary</button></div>
     <dialog id="onePage" class="onepage"><h3>One-page summary</h3><div></div><button type="button" id="onePageClose" autofocus>Done</button></dialog>
-    <label class="coll hide" id="coll">Collection <input id="collection" list="collections" placeholder="None" maxlength="60"></label>
     <datalist id="collections"></datalist>
-    <div class="textsize hide" id="textsize"><select id="theme" aria-label="Reading theme"><option value="">Auto</option><option value="light">Light</option><option value="dark">Dark</option><option value="sepia">Sepia</option></select><button type="button" id="txtDown" aria-label="Smaller text">A&minus;</button><button type="button" id="txtUp" aria-label="Larger text">A+</button></div>
     <div id="listen"></div>
     <div class="chend hide" id="chend"><h4>In short</h4><div id="recap"></div><button type="button" id="quizBtn">Quiz me</button><div id="quizBox"></div></div>
     <label class="note hide" id="noteWrap"><span id="noteLabel">Your note</span><textarea id="note" rows="3" maxlength="4000" placeholder="What you want to remember from this chapter"></textarea></label>
@@ -116,7 +124,7 @@ import { shelfFilters, inProgress, keeps } from './topics.js';
 import { lines as meaningLines, closest, related } from './meaning.js';
 import { card, yearCard } from './card.js';
 import { parseExport } from './goodreads-export.js';
-import { parseClippings, parseReadwise, kindleChapter } from './kindle.js';
+import { parseClippings, parseReadwise, kindleChapter, kindleMarks } from './kindle.js';
 import { epubToMarkdown, pdfToMarkdown, summarizeMarkdown } from './epub.js';
 import * as goal from './goal.js';
 import { mergeMarks, marksMarkdown, dailyFive, catchUp } from './marks.js';
@@ -128,7 +136,11 @@ const $ = id => document.getElementById(id);
 const applyTheme = t => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; };
 try { applyTheme(localStorage.getItem('kernel.theme') || ''); $('theme').value = localStorage.getItem('kernel.theme') || ''; } catch {}
 $('theme').onchange = () => { applyTheme($('theme').value); try { localStorage.setItem('kernel.theme', $('theme').value); } catch {} };
-const show = (...ids) => ['gate','listView','editView','marksView'].forEach(s => $(s).classList.toggle('hide', !ids.includes(s)));
+const show = (...ids) => {
+  ['gate','listView','editView','marksView'].forEach(s => $(s).classList.toggle('hide', !ids.includes(s)));
+  $('navLinks').classList.toggle('hide', ids.includes('gate')); $('more').open = false;
+  for (const [b, v] of [['close', 'listView'], ['marksBtn', 'marksView']]) ids.includes(v) ? $(b).setAttribute('aria-current', 'page') : $(b).removeAttribute('aria-current');
+};
 const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'untitled';
 
 let current = null; // row being edited
@@ -138,7 +150,7 @@ let signingUp = false;
 function setMode(up) {
   signingUp = up;
   $('gateTitle').textContent = up ? 'Create your account' : 'Sign in to Kernel';
-  $('gateSub').textContent = up ? 'Chapter summaries of the books you read, in one private place.' : 'Your chapter summaries. Private to your account.';
+  $('gateSub').textContent = up ? 'The books you own, read to you. Private to your account.' : 'Your books. Private to your account.';
   $('submitBtn').textContent = up ? 'Create account' : 'Sign in';
   $("authToggle").textContent = up ? 'Have an account? Sign in' : 'New here? Create an account';
   $('password').autocomplete = up ? 'new-password' : 'current-password';
@@ -262,7 +274,7 @@ let noteCh = 0, noteTimer = 0;
 // Study aids from the summary's own text (study.js): the book's key ideas, and under each chapter a two-line
 // recap and a quiz on its bold terms. Nothing leaves the browser.
 function showIdeas(reading) {
-  const ideas = reading && current ? keyIdeas(current.content || '') : [];
+  const ideas = reading && current && !current.notes?.full ? keyIdeas(current.content || '') : [];
   $('ideas').querySelector('ol').replaceChildren(...ideas.map(t => Object.assign(document.createElement('li'), { textContent: t })));
   $('ideas').classList.toggle('hide', !ideas.length);
 }
@@ -276,7 +288,7 @@ $('onePageBtn').onclick = () => {
 };
 $('onePageClose').onclick = () => $('onePage').close();
 function showChapterEnd(ch) {
-  const c = chapters(current?.content || '')[ch], lines = c ? recap(c.text) : [];
+  const c = current?.notes?.full ? null : chapters(current?.content || '')[ch], lines = c ? recap(c.text) : [];
   $('recap').replaceChildren(...lines.map(t => Object.assign(document.createElement('p'), { textContent: t })));
   $('quizBox').replaceChildren();
   const qs = c ? quiz(c.text, current.content) : [];
@@ -372,7 +384,7 @@ function mountListen() {
   if (!current) { $('listen').innerHTML = ''; return; }
   const st = current.listen?.for === current.updated_at ? current.listen : null;
   listen = mount($('listen'), {
-    title: current.title, content: current.content, scripts: st?.chapters, pos: st?.pos, narrate, speak,
+    title: current.title, content: current.content, full: !!current.notes?.full, scripts: st?.chapters, pos: st?.pos, narrate, speak,
     marks: current.listen?.marks || [],   // kept even when listen.for is stale: a saved line is its text
     voices: () => speechSynthesis.getVoices(),
     onChapter: showNote,
@@ -443,6 +455,14 @@ const rows = {
   update: (id, row)     => db.from(TABLE).update(row).eq('id', id).select().single(),
   remove: (id)          => db.from(TABLE).delete().eq('id', id),
 };
+// The book itself or a summary of it. New imports are marked; a book added word for word before 20.3 is not, so you can say so.
+$('whole').onclick = async () => {
+  const row = current; if (!row) return;
+  const notes = { ...row.notes }; if (notes.full) delete notes.full; else notes.full = '1';
+  const { error } = await rows.update(row.id, { notes, updated_at: row.updated_at, ...(notes.full && { share_token: null }) });   // a whole book is never shared
+  if (error) { $('editMsg').textContent = 'Could not save.'; return; }
+  await load(); open(row.id);
+};
 
 const stamp = (title, body, slug) => ({
   slug: slug || slugify(title),
@@ -450,6 +470,9 @@ const stamp = (title, body, slug) => ({
   content: body,
   updated_at: new Date().toISOString(),
 });
+
+// The apps know a book by its slug, so a summary and the book itself need two. Same as addBook in Ebook.swift.
+const freeSlug = title => { const s = slugify(title), had = new Set(listData.map(r => r.slug)); let n = 1, out = s; while (had.has(out)) out = `${s}-${++n}`; return out; };
 
 // ---- list ----
 // Every book's full text (the list rows skip it): search, progress and length read it. Offline, the kept copies.
@@ -481,6 +504,7 @@ async function meaningOf(row, content) {
 }
 async function byMeaning(q, data) {
   const box = $('meaning'), ul = box.querySelector('ul');
+  data = data.filter(r => !r.notes?.full);   // a whole book is thousands of lines; the word search covers it. As in Meaning.swift
   await allTexts(data);
   const books = [];
   for (const [i, r] of data.entries()) {
@@ -511,7 +535,7 @@ function drawToday() {
   $('today').querySelector('ol').replaceChildren(...five.map(m => {
     const li = document.createElement('li');
     li.append(m.text, Object.assign(document.createElement('small'), { textContent: `${m.book} · Ch ${m.ch + 1}` }));
-    li.onclick = async () => { const row = await open(m.id); const f = row && findLine(row.content, m.text); if (f) listen?.find(f); };
+    li.onclick = async () => { const row = await open(m.id); const f = row && findLine(row.content, m.text, !!row.notes?.full); if (f) listen?.find(f); };
     return li;
   }));
 }
@@ -526,7 +550,7 @@ $('marksBtn').onclick = () => {
   $('marksSub').textContent = `${marks.length} from ${new Set(marks.map(m => m.id)).size} books`;
   $('marksList').replaceChildren(...marks.map(m => {
     const li = document.createElement('li'), q = Object.assign(document.createElement('blockquote'), { textContent: m.text });
-    q.onclick = async () => { const row = await open(m.id); const f = row && findLine(row.content, m.text); if (f) listen?.find(f); };
+    q.onclick = async () => { const row = await open(m.id); const f = row && findLine(row.content, m.text, !!row.notes?.full); if (f) listen?.find(f); };
     const by = Object.assign(document.createElement('div'), { className: 'by' });
     const share = Object.assign(document.createElement('button'), { textContent: 'Share' });
     share.onclick = async () => {
@@ -539,7 +563,7 @@ $('marksBtn').onclick = () => {
     conn.onclick = async () => {
       conn.disabled = true; out.replaceChildren(Object.assign(document.createElement('li'), { className: 'msg', textContent: 'Looking across your books…' }));
       await allTexts(listData);
-      const books = []; for (const r of listData) { const k = await meaningOf(r, texts[r.id] || ''); if (k) books.push(k); }
+      const books = []; for (const r of listData.filter(r => !r.notes?.full)) { const k = await meaningOf(r, texts[r.id] || ''); if (k) books.push(k); }
       const own = books.find(b => b.id === m.id), i = own?.lines.findIndex(l => l.text === m.text) ?? -1;
       const v = i >= 0 ? own.vecs[i] : (await embed([m.text]) || [])[0];
       const hits = v ? related(v, books, m.id) : [];
@@ -555,7 +579,6 @@ $('marksBtn').onclick = () => {
   }));
   show('marksView');
 };
-$('marksBack').onclick = () => show('listView');
 const pref = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
 $('sort').onchange = () => { try { localStorage.setItem('kernel.sort', $('sort').value); } catch {} load(); };
 async function load() {
@@ -565,7 +588,7 @@ async function load() {
   if (error) { $('listMsg').replaceChildren('Could not reach your library. Check your connection, then', ' ', Object.assign(document.createElement('button'), { type: 'button', className: 'link', textContent: 'try again', onclick: load }), '.'); return []; }
   texts = null;   // ponytail: refetched once per list view when search or a sort needs it; keep() could feed it instead
   $('list').innerHTML = '';
-  $('listMsg').textContent = off ? 'Offline. Showing your last copy.' : data.length ? '' : 'No summaries yet. Start one with New summary.';
+  $('listMsg').textContent = off ? 'Offline. Showing your last copy.' : data.length ? '' : 'No books yet. Add a PDF or EPUB you own.';
   // Rows with a live resume point come first under "Currently playing"; the untouched
   // shelf follows. Progress lives on the row (`listen.pos`), so this survives devices.
   const started = inProgress;   // not the ones you marked finished
@@ -609,7 +632,7 @@ async function load() {
     li.dataset.id = row.id;
     const a = document.createElement('a');
     a.href = '#';
-    a.onclick = async e => { e.preventDefault(); const q = $('find').value; const f = await open(row.id) && findLine(row.content ?? current?.content, q); if (f) listen?.find(f); };   // a search opens at the line
+    a.onclick = async e => { e.preventDefault(); const q = $('find').value; const f = await open(row.id) && findLine(row.content ?? current?.content, q, !!current?.notes?.full); if (f) listen?.find(f); };   // a search opens at the line
     const name = Object.assign(document.createElement('span'), { textContent: row.title, translate: false });
     const pos = started(row) && row.listen.pos;
     if (pos) name.append(Object.assign(document.createElement('span'), { className: 'resume', textContent: `Ch ${pos.ch + 1}` }));
@@ -640,7 +663,7 @@ async function load() {
       const on = !q || hit.has(li.dataset.id); li.classList.toggle('hide', !on); shown += on;
       // Where in the book it matched: chapter and the line, cut around the words.
       li.querySelector('.snip')?.remove();
-      const f = on && q && findLine(texts?.[li.dataset.id], q);
+      const f = on && q && findLine(texts?.[li.dataset.id], q, !!listData.find(r => r.id === li.dataset.id)?.notes?.full);
       if (f) {
         const at = f.text.toLowerCase().indexOf(q), from = Math.max(0, at - 40);
         li.querySelector('a > span').append(Object.assign(document.createElement('span'), { className: 'snip', textContent: `Ch ${f.ch + 1} · ${from ? '…' : ''}${f.text.slice(from, at + q.length + 60)}${at + q.length + 60 < f.text.length ? '…' : ''}` }));
@@ -652,7 +675,7 @@ async function load() {
       for (const li of d.querySelectorAll('li')) { const on = !q || li.dataset.text.includes(q); li.classList.toggle('hide', !on); n += on; }
       d.classList.toggle('hide', !n); if (q && n) d.open = true; shown += n;
     }
-    $('listMsg').textContent = q && !shown ? `Nothing matches "${$('find').value.trim()}".` : (data.length ? '' : 'No summaries yet. Start one with New summary.');
+    $('listMsg').textContent = q && !shown ? `Nothing matches "${$('find').value.trim()}".` : (data.length ? '' : 'No books yet. Add a PDF or EPUB you own.');
     clearTimeout(meaningTimer);
     $('meaning').classList.add('hide');
     if (q.length >= 4) meaningTimer = setTimeout(() => byMeaning(q, data), 500);   // once typing stops
@@ -676,7 +699,7 @@ async function drawStats(list) {
   const share = Object.assign(document.createElement('button'), { type: 'button', textContent: `Share your ${year}` });
   share.onclick = async () => {
     const top = dailyFive(marks, String(year), 1)[0];
-    const blob = await yearCard(year, [[fresh.length, fresh.length === 1 ? 'book summarized' : 'books summarized'], [s.chapters, 'chapters in all'], [s.highlights, 'highlights'], [s.minutes >= 60 ? `${Math.round(s.minutes / 60)} hr` : `${s.minutes} min`, 'to listen']], top?.text, top?.book || '');
+    const blob = await yearCard(year, [[fresh.length, fresh.length === 1 ? 'book added' : 'books added'], [s.chapters, 'chapters in all'], [s.highlights, 'highlights'], [s.minutes >= 60 ? `${Math.round(s.minutes / 60)} hr` : `${s.minutes} min`, 'to listen']], top?.text, top?.book || '');
     const file = new File([blob], `Kernel ${year}.png`, { type: 'image/png' });
     if (navigator.canShare?.({ files: [file] })) navigator.share({ files: [file] }).catch(() => {});
     else Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name }).click();
@@ -702,6 +725,7 @@ async function open(id) {
   $('collection').value = data.collection || '';
   $('share').textContent = data.share_token ? 'Stop sharing' : 'Share';
   $('finish').textContent = data.notes?.finished ? 'Finished' : 'Mark finished';
+  $('whole').textContent = data.notes?.full ? 'This is a summary' : 'This is the whole book';
   showEditor(true);
   if (location.hash !== '#' + id) history.pushState(null, '', '#' + id);
   return data;
@@ -738,15 +762,17 @@ $('epubFile').onchange = async () => {
   if (!f) return;
   const isPdf = /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
   $('listMsg').textContent = `Reading ${f.name}…`;
+  const short = $('epubSum').checked;   // read once: the box can change while a long book is summarized
   try {
     let { title, markdown } = isPdf ? await pdfToMarkdown(await f.arrayBuffer(), f.name) : await epubToMarkdown(await f.arrayBuffer());
     const chapters = (markdown.match(/^## /gm) || []).length;
     if (!chapters) throw new Error(isPdf ? 'No text in that PDF (it may be scanned pages; import it in the apps).' : 'No readable text in that EPUB (it may have DRM).');
-    if ($('epubSum').checked) {
+    if (short) {
       const { data: { session } } = await db.auth.getSession();
       markdown = await summarizeMarkdown(markdown, session.access_token, (i, n, name) => { $('listMsg').textContent = `Summarizing ${i} of ${n}: ${name}…`; });
     }
-    const { data, error } = await rows.insert(stamp(title, markdown));
+    if (new Blob([markdown]).size > 1.9e6) throw new Error('That book is too long for one import. Split the file in two.');
+    const { data, error } = await rows.insert({ ...stamp(title, markdown, freeSlug(title)), ...(!short && { notes: { full: '1' } }) });   // the book itself: marked in notes, like finished
     if (error) throw error;
     await load();
     $('listMsg').textContent = `Added ${title}, ${chapters} chapters.`;
@@ -762,7 +788,13 @@ $('kindleFile').onchange = async () => {
   for (const b of books) {
     const row = listData.find(r => norm(r.title) && sameTitle(norm(r.title), norm(b.title)));
     if (row) {
-      const { data } = await rows.get(row.id), body = kindleChapter(data?.content, b.lines);
+      const { data } = await rows.get(row.id);
+      if (data?.notes?.full) {   // highlights in the text, not a chapter after it
+        const had = data.listen?.marks || [], fresh = kindleMarks(data.content, b.lines, had);
+        if (fresh.length && !(await rows.update(row.id, { listen: { for: data.updated_at, chapters: {}, pos: { ch: 0, line: 0, at: 0 }, ...data.listen, marks: [...had, ...fresh] }, updated_at: data.updated_at })).error) { updated++; lines += fresh.length; }
+        continue;
+      }
+      const body = kindleChapter(data?.content, b.lines);
       if (!body) continue;
       const mark = (data.content.match(/^# /gm) || []).length >= 2 ? '#' : '##';   // the level the book's chapters use, like Add pages
       if (!(await rows.update(row.id, { content: data.content.trimEnd() + `\n\n${mark} ${heading}\n\n${body}\n` })).error) { updated++; lines += body.split('\n').length; }
@@ -798,7 +830,7 @@ async function goodreadsQueue(data) {
   const nowReading = reading.filter(b => !done.some(h => same(h, norm(b.title))));
   const month = d => d ? new Date(d + 'T00:00').toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : '';
   let anchor = $('list');
-  for (const [label, books, open] of [['Currently reading', nowReading, true], ['Read on Goodreads, no summary yet', todo, false], ['Want to read', toRead, false]]) {
+  for (const [label, books, open] of [['Currently reading', nowReading, true], ['Read on Goodreads, not here yet', todo, false], ['Want to read', toRead, false]]) {
     if (!books.length) continue;
     const d = Object.assign(document.createElement('details'), { className: 'gr', open });
     d.append(Object.assign(document.createElement('summary'), { textContent: `${label} (${books.length})` }));
@@ -844,13 +876,18 @@ function render(reading) {
   $('textsize').classList.toggle('hide', !reading);
   $('coll').classList.toggle('hide', !reading || !current);
   $('body').classList.toggle('hide', reading);
+  $('save').classList.toggle('hide', reading);   // back as soon as the title changes
+  $('more').classList.toggle('hide', !current);
   $('toggle').textContent = reading ? 'Edit' : 'Listen';
-  $('share').classList.toggle('hide', !reading);
-  $('download').classList.toggle('hide', !reading || !current);
+  $('share').classList.toggle('hide', !reading || !!current?.notes?.full);   // the book itself never gets a public link
+  $('download').classList.toggle('hide', !reading || !current || !!current.notes?.full);
   if (reading) mountListen(); else listen?.stop();
 }
 $('new').onclick = () => { current = null; $('title').value = ''; $('body').value = ''; showEditor(false); };
-$('close').onclick = () => { if (location.hash) history.pushState(null, '', location.pathname); show('listView'); load(); };
+$('title').oninput = () => $('save').classList.remove('hide');
+document.addEventListener('click', e => { if (!$('more').contains(e.target)) $('more').open = false; });
+$('add').onclick = () => { $('close').click(); scrollTo({ top: 0 }); $('epubPick').click(); };   // the list shows how the import is going
+$('close').onclick = () => { if (!$('listView').classList.contains('hide')) return scrollTo({ top: 0 }); if (location.hash) history.pushState(null, '', location.pathname); show('listView'); load(); };
 $('toggle').onclick = () => { if (!current && !$('body').classList.contains('hide')) { $('editMsg').textContent = 'Save first.'; return; } render(!$('body').classList.contains('hide')); };
 // Saves whatever is in the editor. Editor-only -- tools never call this.
 async function saveCurrent() {
@@ -894,7 +931,7 @@ window.__kernel = {
 };
 </script>
 <script type="module" src="webmcp.js"></script>
-  <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js'));</script>
+  <script src="/update.js"></script>
 <script type="module" src="/i18n.js"></script>
 </body>
 </html>

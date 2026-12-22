@@ -15,7 +15,7 @@ import Foundation
             return
         }
         let state = ListenAttributes.ContentState(chapter: s.chapters[s.ch].title, index: s.ch, total: s.chapters.count,
-                                                  playing: s.playing && !s.paused, left: minutes(s.chapters[s.ch...].map(\.text).joined()))
+                                                  playing: s.playing && !s.paused, left: s.minutesLeft)
         let content = ActivityContent(state: state, staleDate: nil)
         if let a = activity, a.attributes.slug == slug { Task { await a.update(content) }; return }
         if let a = activity { Task { await a.end(nil, dismissalPolicy: .immediate) } }

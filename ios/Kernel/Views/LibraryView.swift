@@ -12,19 +12,24 @@ struct LibraryView: View {
     @State private var meaning: [Meaning.Hit] = []
     @AppStorage("kernel.sort") private var sort = "recent"   // recent, title, progress, short; same keys as the web
     @AppStorage("kernel.show") private var show = "all"      // see Topics.keep
+    @AppStorage("kernel.covers") private var covers = true   // iPhone and iPad: a grid of covers, or a list
     @State private var openShelves: Set<String> = ["Currently reading"]
-    private static let shelfIcon = ["Currently reading": "book", "Read on Goodreads, no summary yet": "checkmark.circle", "Want to read": "bookmark"]
     @State private var showSample = false
     @State private var selected: String?   // Mac: the book in the chapters column
     @State private var chapter: Int?        // Mac: the chapter in the text column
     @AppStorage("kernel.onboarded") private var onboarded = false
     @State private var showOnboarding = false
-    @State private var afterOnboarding: OnboardingChoice = .skip
+    @State private var addNext = false   // picked Add your own book on the first run: open it once signed in
     /// False while the launch splash is on screen, so the first-run pages wait for it.
     var splashDone = true
     var speaker = Speaker.shared
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var tab = UserDefaults.standard.string(forKey: "kernel.tab") ?? "home"   // `-kernel.tab library` for the UI tests
+    /// iPhone: Home, Library and Settings as tabs. iPad and Mac show the books down the side.
+    private var tabbed: Bool { sizeClass == .compact }
+    #else
+    private let tabbed = false
     #endif
 
     var body: some View {
@@ -34,7 +39,7 @@ struct LibraryView: View {
             NavigationSplitView {
                 list
                     .navigationSplitViewColumnWidth(min: 280, ideal: 340, max: 520)
-                    .navigationTitle("Summaries")
+                    .navigationTitle("Library")
                     .toolbar { accountButton }.highlights(store)
             } content: {
                 if let slug = selected {
@@ -42,7 +47,7 @@ struct LibraryView: View {
                         .navigationSplitViewColumnWidth(min: 280, ideal: 360, max: 560)
                 } else {
                     ContentUnavailableView("Pick a book", systemImage: "books.vertical", description: Text("Its chapters open here."))
-                        .navigationTitle("Summaries")
+                        .navigationTitle("Library")
                 }
             } detail: {
                 if let slug = selected, let ch = chapter {
@@ -59,25 +64,43 @@ struct LibraryView: View {
                 NavigationSplitView {
                     iosList.navigationSplitViewColumnWidth(min: 300, ideal: 360, max: 460)
                 } detail: {
-                    NavigationStack {
-                        ContentUnavailableView("Pick a book", systemImage: "books.vertical", description: Text("Its chapters open here."))
-                    }
+                    NavigationStack { home }
                 }
             } else {
-                NavigationStack { iosList }
+                TabView(selection: $tab) {
+                    page("home") {
+                        NavigationStack {
+                            home.navigationTitle("Home").toolbar { addButton }.highlights(store)
+                        }
+                    }
+                    .tabItem { Label("Home", systemImage: "house") }
+                    page("library") { NavigationStack { iosList } }
+                        .tabItem { Label("Library", systemImage: "books.vertical") }
+                    // Built fresh on each visit, and for each account: a typed password or DELETE never waits there.
+                    // The clear ground stays: a tab whose content is empty is left out of the bar altogether.
+                    page("settings") { ZStack { Color.clear; if tab == "settings" { AccountView(auth: auth, store: store, inTab: true).id(auth.user?.id) } } }
+                        .tabItem { Label("Settings", systemImage: "gearshape") }
+                }
             }
             #endif
         }
         .sheet(isPresented: $showAccount) { AccountView(auth: auth, store: store) }
         // Signing in from the first-run pages or the Sign in button lands on your summaries, not on Settings.
-        .onChange(of: auth.isSignedIn) { was, now in if !was && now && !CommandLine.flag("UITEST_ACCOUNT") { showAccount = false } }
+        .onChange(of: auth.isSignedIn) { was, now in
+            guard !was && now && !CommandLine.flag("UITEST_ACCOUNT") else { return }
+            showAccount = false
+            if showOnboarding { leaveOnboarding(.skip) }   // a session read back late: this is not a first run
+            #if os(iOS)
+            if tab == "settings" { tab = "home" }
+            #endif
+        }
         .task(id: NoteTap.shared.slug) {   // a tapped reminder: open its book
             guard let s = NoteTap.shared.slug else { return }
             NoteTap.shared.slug = nil
             #if os(macOS)
             selected = s
             #else
-            openSlug = s
+            tab = "library"; openSlug = s
             #endif
         }
         .sheet(isPresented: $showAddPages) { AddPagesView(store: store) }
@@ -96,32 +119,36 @@ struct LibraryView: View {
             }
             #endif
         }
-        // First launch, signed out, after the splash; never in screenshot modes.
-        .onChange(of: splashDone, initial: true) { _, done in
-            if done && !onboarded && !auth.isSignedIn && !CommandLine.flag("UITEST_SNAPSHOT") && !CommandLine.flag("UITEST_ACCOUNT") { showOnboarding = true }
-        }
+        // First launch, signed out; never in screenshot modes. iPhone and iPad lay the pages under the splash, which
+        // lifts off them; the Mac's sheet waits for it.
         #if os(iOS)
-        .fullScreenCover(isPresented: $showOnboarding, onDismiss: runOnboardingChoice) {
-            OnboardingView { choice in afterOnboarding = choice; showOnboarding = false }
+        .accessibilityHidden(showOnboarding)
+        .overlay {
+            if showOnboarding {
+                OnboardingView(ready: splashDone, finish: leaveOnboarding).background(Color(uiColor: .systemBackground).ignoresSafeArea())
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
         }
+        .onAppear { if firstRun { showOnboarding = true } }
         #else
-        .sheet(isPresented: $showOnboarding, onDismiss: runOnboardingChoice) {
-            OnboardingView { choice in afterOnboarding = choice; showOnboarding = false }
-        }
+        .onChange(of: splashDone, initial: true) { _, done in if done && firstRun { showOnboarding = true } }
+        .sheet(isPresented: $showOnboarding) { OnboardingView(finish: leaveOnboarding) }
         #endif
         // Playback follows you off the chapter: a bar along the bottom with pause and stop,
         // on every screen, for as long as something is playing or paused.
-        .safeAreaInset(edge: .bottom) { if speaker.active { MiniPlayer(store: store).onGeometryChange(for: CGFloat.self) { $0.size.height } action: { speaker.barHeight = $0 } } }
+        .safeAreaInset(edge: .bottom) { if !tabbed { player } }   // iPhone: inside each tab, above the tab bar
         .animation(.snappy, value: speaker.active)
         #if os(macOS)
         .frame(minWidth: 1040, minHeight: 600)
         #endif
-        .preferredColorScheme(theme == "dark" ? .dark : theme == "light" ? .light : nil)
+        .preferredColorScheme(scheme(for: theme))
+        .task(id: "\(auth.user?.id.description ?? "") \(store.summaryIndex.count)") { await loadShelves() }
         // Fires once the stored session has been read back, and again on sign-in or
         // sign-out, so the shelf follows the account without a manual refresh.
         .task(id: auth.user?.id) {
             if auth.isSignedIn {
                 await store.loadSummaries()
+                if addNext { addNext = false; if store.summaryIndex.isEmpty { showAddPages = true } }
                 await Nudge.schedule(store.summaryIndex)
                 #if os(iOS)
                 WatchSync.shared.activate()
@@ -131,13 +158,23 @@ struct LibraryView: View {
         }
     }
 
-    /// Runs once the first-run pages are gone, so the sample or sign-in opens on a clear screen.
-    private func runOnboardingChoice() {
+    private func loadShelves() async {
+        guard auth.isSignedIn, !store.summaryIndex.isEmpty else { return }
+        let id = auth.user?.userMetadata["goodreads"]?.stringValue
+        await store.loadGoodreads(id)
+        // Signed in to Goodreads: refresh the shelves on open when the last sync is over an hour old.
+        if let at = Goodreads.shared.data?.at, at.timeIntervalSinceNow < -3600 || CommandLine.flag("GOODREADS_SYNC"), await Goodreads.shared.sync() { await store.loadGoodreads(id) }
+    }
+
+    private var firstRun: Bool { !onboarded && !auth.isSignedIn && !CommandLine.flag("UITEST_SNAPSHOT") && !CommandLine.flag("UITEST_ACCOUNT") }
+
+    /// The pages leave, then what was picked on the last one opens.
+    private func leaveOnboarding(_ choice: OnboardingChoice) {
         onboarded = true
-        let choice = afterOnboarding
-        afterOnboarding = .skip
+        withAnimation(.snappy) { showOnboarding = false }
         switch choice {
         case .skip: break
+        case .add: addNext = true; showAccount = true
         case .signIn: showAccount = true
         case .goodreads: Task { await store.loadGoodreads(nil) }
         case .sample:
@@ -146,30 +183,63 @@ struct LibraryView: View {
             #if os(macOS)
             selected = "sample"
             #else
-            showSample = true
+            tab = "library"; showSample = true
             #endif
         }
     }
 
+    @ViewBuilder
+    private var player: some View {
+        if speaker.active { MiniPlayer(store: store).onGeometryChange(for: CGFloat.self) { $0.size.height } action: { speaker.barHeight = $0 } }
+    }
+
+    #if os(iOS)
+    /// One tab. Only the tab on screen holds the player, so its sheets open once.
+    private func page(_ name: String, @ViewBuilder _ content: () -> some View) -> some View {
+        content().safeAreaInset(edge: .bottom) { if tab == name { player } }.tag(name)
+    }
+
+    private var homeShelves: some View {
+        HomeView(store: store) { filter in show = filter; tab = "library" }.navigationTitle("Home").roomForPlayer()
+    }
+
+    /// Home once there are books. Until then the iPhone shows what Library does, the iPad a hint.
+    @ViewBuilder
+    private var home: some View {
+        if auth.isSignedIn && store.summaryError == nil && !store.summaryIndex.isEmpty {
+            homeShelves
+        } else if tabbed { list }
+        else { ContentUnavailableView("Pick a book", systemImage: "books.vertical", description: Text("Its chapters open here.")) }
+    }
+    #endif
+
     @ToolbarContentBuilder
-    private var accountButton: some ToolbarContent {
+    private var addButton: some ToolbarContent {
         if auth.isSignedIn {
             ToolbarItem(placement: .automatic) {
                 Button("Add a book", systemImage: "plus") { showAddPages = true }
             }
         }
+    }
+
+    @ToolbarContentBuilder
+    private var accountButton: some ToolbarContent {
+        addButton
         if store.summaryIndex.count > 1 {
             ToolbarItem(placement: .automatic) {
                 Menu {
                     Picker("Sort", selection: $sort) {
                         Text("Recently edited").tag("recent"); Text("Title").tag("title"); Text("Progress").tag("progress"); Text("Shortest first").tag("short")
                     }
+                    #if os(iOS)
+                    Picker("View", selection: $covers) { Label("Covers", systemImage: "square.grid.3x2").tag(true); Label("List", systemImage: "list.bullet").tag(false) }
+                    #endif
                 } label: { Image(systemName: "arrow.up.arrow.down") }
                 .accessibilityLabel("Sort")
             }
         }
         #if os(iOS)
-        if sizeClass != .compact { accountItem }   // iPhone: Settings is at the bottom, see iosList
+        if !tabbed { accountItem }   // iPhone: the Settings tab
         #else
         accountItem
         #endif
@@ -187,17 +257,9 @@ struct LibraryView: View {
         list
             .navigationDestination(isPresented: $showSample) { SummaryDetailView(slug: "sample", store: store) }
             .navigationDestination(item: $openSlug) { SummaryDetailView(slug: $0, store: store) }
-            .navigationTitle("Summaries")
+            .navigationTitle("Library")
             .navigationBarTitleDisplayMode(sizeClass == .regular ? .inline : .automatic)
-            .toolbar { accountButton }.highlights(store)
-            // iPhone: Settings (your account) sits at the bottom, search at the top (#86). An inset, so roomForPlayer
-            // can lift it above the player; a system bottom bar stays put and gets covered.
-            .safeAreaInset(edge: .bottom) {
-                if sizeClass == .compact {
-                    Button { showAccount = true } label: { Label("Settings", systemImage: "gearshape").frame(minHeight: 44).padding(.horizontal, 18).contentShape(Capsule()) }
-                        .font(.kernel(.body)).buttonStyle(.plain).foregroundStyle(amber).pillGlass()
-                }
-            }
+            .toolbar { accountButton }.modifier(HighlightsButton(store: store, on: !tabbed))   // iPhone: on Home, beside today's five
             .roomForPlayer()
     }
     #endif
@@ -206,9 +268,9 @@ struct LibraryView: View {
     private var list: some View {
         if !auth.isSignedIn {
             ContentUnavailableView {
-                Label("Your summaries", systemImage: "books.vertical")
+                Label("Your books, read to you", systemImage: "headphones")
             } description: {
-                Text("Sign in to read them chapter by chapter.")
+                Text("Sign in, add a PDF or EPUB you own, and press play.")
             } actions: {
                 Button("Sign in") { showAccount = true }
                     .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large).tint(amber).modifier(OnAmber())
@@ -217,16 +279,22 @@ struct LibraryView: View {
                     #if os(macOS)
                     selected = "sample"
                     #else
-                    showSample = true
+                    tab = "library"; showSample = true
                     #endif
                 }
             }
         } else if store.summaryError != nil {
             LoadFailed { await store.loadSummaries() }
         } else if store.summaryIndex.isEmpty {
-            ContentUnavailableView("No summaries yet", systemImage: "books.vertical", description: Text("Summaries on this account show up here."))
+            ContentUnavailableView {
+                Label("No books yet", systemImage: "books.vertical")
+            } description: {
+                Text("Add a PDF or EPUB you own and Kernel reads it to you.")
+            } actions: {
+                Button("Add a book") { showAddPages = true }
+                    .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large).tint(amber).modifier(OnAmber())
+            }
         } else {
-            // Books you are partway through come first; no group headers.
             let filters = Topics.filters(store.summaryIndex)
             let now = filters.contains { $0.tag == show } ? show : "all"   // the last book left this filter, or its topic is gone
             let rows = store.summaryIndex.filter { Topics.keep(now, $0) }.sorted(by: sort)
@@ -234,32 +302,29 @@ struct LibraryView: View {
             let shown = q.isEmpty ? rows : rows.filter { $0.title.lowercased().contains(q) || $0.content.lowercased().contains(q) }
             // The Goodreads shelves, folded so a few hundred read books do not bury the
             // summaries. Currently reading starts open; a search opens whatever it hits.
-            let shelves = [("Currently reading", DataStore.without(store.summaryIndex.filter { $0.finished != nil }.map(\.title), store.goodreadsReading)), ("Read on Goodreads, no summary yet", PhotoNext.shared.ordered(store.goodreadsQueue)), ("Want to read", store.goodreadsToRead)]
+            let shelves = [("Currently reading", DataStore.without(store.summaryIndex.filter { $0.finished != nil }.map(\.title), store.goodreadsReading)), ("Read on Goodreads, not here yet", PhotoNext.shared.ordered(store.goodreadsQueue)), ("Want to read", store.goodreadsToRead)]
                 .map { ($0.0, q.isEmpty ? $0.1 : $0.1.filter { $0.title.lowercased().contains(q) || $0.author.lowercased().contains(q) }) }
                 .filter { !$0.1.isEmpty }
             Group {
                 #if os(macOS)
                 List(selection: $selected) { filterRow(filters, now); listRows(shown, shelves, q) }.listStyle(.sidebar)
                 #else
-                List { filterRow(filters, now); listRows(shown, shelves, q) }.frame(maxWidth: 680).frame(maxWidth: .infinity).listStyle(.plain)
+                List {
+                    if !tabbed && q.isEmpty { NavigationLink { homeShelves } label: { Label("Home", systemImage: "house") } }   // iPad: back to where it opened
+                    filterRow(filters, now); listRows(shown, shelves, q)
+                }.frame(maxWidth: 680).frame(maxWidth: .infinity).listStyle(.plain)
                 #endif
             }
             #if os(iOS)
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your summaries")   // at the top (#86)
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search your books")   // at the top (#86)
             #else
-            .searchable(text: $query, prompt: "Search your summaries")
+            .searchable(text: $query, prompt: "Search your books")
             #endif
             .overlay { if shown.isEmpty && shelves.isEmpty && meaning.isEmpty && !q.isEmpty { ContentUnavailableView.search(text: query) } }
             .task(id: q) {   // search by meaning once typing stops, on the device
                 meaning = []
                 guard q.count >= 4, (try? await Task.sleep(for: .milliseconds(500))) != nil else { return }
                 meaning = await Meaning.shared.search(q, in: store.summaryIndex)
-            }
-            .task(id: store.summaryIndex.count) {
-                let id = auth.user?.userMetadata["goodreads"]?.stringValue
-                await store.loadGoodreads(id)
-                // Signed in to Goodreads: refresh the shelves on open when the last sync is over an hour old.
-                if let at = Goodreads.shared.data?.at, at.timeIntervalSinceNow < -3600 || CommandLine.flag("GOODREADS_SYNC"), await Goodreads.shared.sync() { await store.loadGoodreads(id) }
             }
         }
     }
@@ -271,78 +336,49 @@ struct LibraryView: View {
 
     @ViewBuilder
     private func listRows(_ shown: [SummaryEntry], _ shelves: [(String, [DataStore.GoodreadsBook])], _ q: String) -> some View {
-        // The book you are partway through gets a card on top; it leaves the plain rows so it shows once.
+        // The Mac has no Home: its top rows sit here, and the book you are partway through leaves the plain rows.
+        #if os(macOS)
         let cont = q.isEmpty ? shown.first(where: \.started) : nil
         if Goal.shared.target > 0 && q.isEmpty { GoalRow().listRowSeparator(.hidden) }
-        if let cont {
-            #if os(macOS)
-            ContinueCard(entry: cont, store: store).tag(cont.slug)
-            #else
-            NavigationLink { SummaryDetailView(slug: cont.slug, store: store) } label: { ContinueCard(entry: cont, store: store) }
-                .listRowSeparator(.hidden)
-            #endif
-        }
+        if let cont { ContinueCard(entry: cont, store: store).tag(cont.slug) }
         if q.isEmpty { TodaysFive(store: store) }
+        #else
+        let cont: SummaryEntry? = nil
+        #endif
         // Your collections, A to Z, then the books in none. A search shows one plain list.
         let plain = shown.filter { $0.slug != cont?.slug }
         let names = q.isEmpty ? store.collections.filter { n in plain.contains { $0.collection == n } } : []
         ForEach(names, id: \.self) { name in
-            Section(name) { ForEach(plain.filter { $0.collection == name }) { bookLink($0) } }
+            Section(name) { books(plain.filter { $0.collection == name }, q) }
         }
         let rest = plain.filter { names.isEmpty || $0.collection == nil }
-        if names.isEmpty { ForEach(rest) { bookLink($0) } }
-        else if !rest.isEmpty { Section("Library") { ForEach(rest) { bookLink($0) } } }
+        if names.isEmpty { books(rest, q) }
+        else if !rest.isEmpty { Section("Library") { books(rest, q) } }
         if !q.isEmpty { MeaningResults(hits: meaning, store: store) }
-        ForEach(shelves, id: \.0) { shelf in
-            let (label, books) = shelf
-            let open = openShelves.contains(label) || !q.isEmpty
-            Section {
-                if open { ForEach(books) { GoodreadsRow(book: $0, store: store) } }
-            } header: {
-                Button { withAnimation(.snappy) { openShelves.formSymmetricDifference([label]) } } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: Self.shelfIcon[label] ?? "books.vertical").foregroundStyle(.secondary)
-                        Text(label)
-                        Text("\(books.count)").monospacedDigit().foregroundStyle(.secondary)
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.kernel(.caption, weight: .semibold)).foregroundStyle(.tertiary)
-                            .rotationEffect(.degrees(open ? 90 : 0))
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(label), \(books.count) books")
-                .accessibilityHint(open ? "Hides the shelf" : "Shows the shelf")
-            }
+        ForEach(shelves, id: \.0) { label, books in
+            ShelfSection(label: label, books: books, open: openShelves.contains(label) || !q.isEmpty, store: store) { openShelves.formSymmetricDifference([label]) }
         }
-        if q.isEmpty { ReadingStats(store: store) }
+        #if os(macOS)
+        if q.isEmpty { ReadingStats(store: store).padding(.vertical, 8).listRowSeparator(.hidden) }
+        #endif
+    }
+
+    /// Covers or rows. A search is always rows: they show the line that matched.
+    @ViewBuilder
+    private func books(_ all: [SummaryEntry], _ q: String) -> some View {
+        #if os(iOS)
+        if covers && q.isEmpty { CoverGrid(books: all, store: store) { openSlug = $0 } } else { ForEach(all) { bookLink($0) } }
+        #else
+        ForEach(all) { bookLink($0) }
+        #endif
     }
 
     @ViewBuilder
     private func bookLink(_ entry: SummaryEntry) -> some View {
         #if os(macOS)
-        summaryRow(entry).tag(entry.slug).contextMenu { Button("Open in New Window") { openWindow(id: "book", value: entry.slug) } }
+        SummaryRow(entry: entry, store: store, query: query).tag(entry.slug).contextMenu { Button("Open in New Window") { openWindow(id: "book", value: entry.slug) } }
         #else
-        NavigationLink { SummaryDetailView(slug: entry.slug, store: store, find: query) } label: { summaryRow(entry) }
+        NavigationLink { SummaryDetailView(slug: entry.slug, store: store, find: query) } label: { SummaryRow(entry: entry, store: store, query: query) }
         #endif
-    }
-
-    private func summaryRow(_ entry: SummaryEntry) -> some View {
-        HStack(spacing: 14) {
-            Thumb(url: store.cover(for: entry))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(entry.title).font(.kernel(.body))
-                Group {
-                    if let pos = entry.listen?.pos, entry.started { Text("Resume · Ch \(pos.ch + 1) · \(duration(minutes(entry.content)))") }
-                    else { Text("\(duration(minutes(entry.content)))") }
-                }
-                .font(.kernel(.footnote)).foregroundStyle(.secondary)
-                // Where a search matched inside the book: chapter and the line, cut around the words.
-                if let f = findLine(entry.content, query) {
-                    Text("Ch \(f.ch + 1) · \(snippet(f.text, query))").font(.kernel(.footnote)).foregroundStyle(.secondary).lineLimit(2)
-                }
-            }
-        }
-        .padding(.vertical, 2)
     }
 }

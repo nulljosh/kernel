@@ -120,6 +120,17 @@ struct ListenControls: View {
                 ForEach(Speaker.speeds, id: \.self) { Text("\(($0 * 100).rounded() / 100, specifier: "%g")×").tag($0) }
             }
             .pickerStyle(.menu)
+            VoiceMenu()
+            if !speaker.full { Toggle("Explain it", isOn: Binding(get: { speaker.explain }, set: { speaker.explain = $0; speaker.invalidateScripts() })) }
+        }
+    }
+}
+
+/// Who reads. A book: the voices on this device. A summary: the natural voices too, by name.
+struct VoiceMenu: View {
+    var speaker = Speaker.shared
+    var body: some View {
+        if !speaker.full {
             Toggle("Natural voices", isOn: Binding(get: { speaker.natural }, set: { speaker.natural = $0 }))
             if speaker.natural {
                 Picker("Narrator", systemImage: "person.wave.2", selection: Binding(get: { speaker.narrator }, set: { speaker.narrator = $0 })) {
@@ -127,7 +138,16 @@ struct ListenControls: View {
                 }
                 .pickerStyle(.menu)
             }
-            Toggle("Explain it", isOn: Binding(get: { speaker.explain }, set: { speaker.explain = $0; speaker.invalidateScripts() }))
+        }
+        if !speaker.hosted {
+            let voices = Speaker.deviceVoices()
+            Menu("Voice", systemImage: "person.wave.2") {
+                Picker("Voice", selection: Binding(get: { Speaker.deviceVoice(speaker.voiceID)?.identifier ?? "" }, set: { speaker.voiceID = $0 })) {
+                    ForEach(voices, id: \.identifier) { Text(verbatim: $0.name).tag($0.identifier) }   // "Ava (Premium)": the system adds the quality
+                }
+                .pickerStyle(.inline).labelsHidden()
+                if voices.first?.quality == .default { Text("Better voices are free to download: Settings, Accessibility.") }
+            }
         }
     }
 }

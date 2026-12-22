@@ -2,41 +2,49 @@ import SwiftUI
 import Charts
 import UniformTypeIdentifiers
 
-/// Your reading in numbers, under the library: the same counts as readingStats in goal.js, plus, with Goodreads
-/// signed in, the books you finished each year and your average rating.
+/// Your reading in numbers, on Home and at the foot of the Mac's sidebar: the same counts as readingStats in goal.js,
+/// plus, with Goodreads signed in, the books you finished each year and your average rating.
 struct ReadingStats: View {
     let store: DataStore
-    @State private var storage = false
 
     var body: some View {
         let books = store.summaryIndex.filter { $0.slug != "sample" }
         if !books.isEmpty {
             let mins = books.map { minutes($0.content) }.reduce(0, +)
-            let tiles: [(String, String)] = [
-                ("\(books.count)", books.count == 1 ? "book" : "books"),
-                ("\(books.map { parseChapters($0.content).count }.reduce(0, +))", "chapters"),
-                (mins >= 60 ? "\(Int((Double(mins) / 60).rounded())) hr" : "\(mins) min", "to listen"),
-                ("\(books.map { $0.listen?.marks?.count ?? 0 }.reduce(0, +))", "highlights"),
-                ("\(books.map { $0.notes?.keys.filter { Int($0) != nil }.count ?? 0 }.reduce(0, +))", "notes")]
-            Section("Your reading") {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], spacing: 8) {
-                    ForEach(tiles, id: \.1) { v, l in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(v).font(.kernel(.title3, weight: .semibold)).monospacedDigit()
-                            Text(l).font(.kernel(.footnote)).foregroundStyle(.secondary)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading).padding(12)
-                        .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 16))
-                    }
+            let all: [(Int, String, LocalizedStringKey)] = [
+                (books.count, "\(books.count)", books.count == 1 ? "book" : "books"),
+                (mins, mins >= 60 ? "\(Int((Double(mins) / 60).rounded())) hr" : "\(mins) min", "to listen"),
+                count(books.map { $0.listen?.marks?.count ?? 0 }.reduce(0, +), "highlights"),
+                count(books.map { $0.notes?.keys.filter { Int($0) != nil }.count ?? 0 }.reduce(0, +), "notes"),
+                count(books.map { parseChapters($0.content).count }.reduce(0, +), "chapters")]
+            let tiles = Array(all.filter { $0.0 > 0 }.prefix(3))   // three that say something; an empty count says nothing
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text("Your reading").font(.kernel(.title3, weight: .semibold))
+                    Spacer()
+                    yearShare(books, mins)
                 }
-                .listRowSeparator(.hidden)
-                goodreads
-                yearShare(books, mins)
-                Button("Storage on this device", systemImage: "internaldrive") { storage = true }.font(.kernel(.footnote))
-                    .sheet(isPresented: $storage) { StorageView(store: store) }
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(alignment: .top, spacing: 12) {
+                        ForEach(tiles.indices, id: \.self) { i in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(tiles[i].1).font(.kernel(.title2, weight: .semibold)).monospacedDigit()
+                                Text(tiles[i].2).font(.kernel(.footnote)).foregroundStyle(.secondary)
+                            }
+                            .lineLimit(1).minimumScaleFactor(0.6)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                    goodreads
+                }
+                .padding(16)
+                .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             }
         }
     }
+
+    private func count(_ n: Int, _ label: LocalizedStringKey) -> (Int, String, LocalizedStringKey) { (n, "\(n)", label) }
 
     /// Your year as a card to share: books finished on Goodreads and added here this year, highlights, hours, one highlight.
     private func yearShare(_ books: [SummaryEntry], _ mins: Int) -> some View {
@@ -46,10 +54,10 @@ struct ReadingStats: View {
         let marks = books.flatMap { e in (e.listen?.marks ?? []).map { (e, $0) } }
         let top = dailyFive(marks, text: { $0.1.text }, day: y, n: 1).first
         var rows: [(String, String)] = finished > 0 ? [("\(finished)", finished == 1 ? "book finished" : "books finished")] : []
-        rows += [("\(added)", added == 1 ? "book summarized" : "books summarized"), ("\(marks.count)", "highlights"), (mins >= 60 ? "\(Int((Double(mins) / 60).rounded())) hr" : "\(mins) min", "to listen")]
+        rows += [("\(added)", added == 1 ? "book added" : "books added"), ("\(marks.count)", "highlights"), (mins >= 60 ? "\(Int((Double(mins) / 60).rounded())) hr" : "\(mins) min", "to listen")]
         let card = YearCard(year: year, rows: Array(rows.prefix(4)), quote: top?.1.text, book: top?.0.title ?? "")
         return ShareLink(item: card, preview: SharePreview("Kernel \(y)")) { Label("Share your \(y)", systemImage: "square.and.arrow.up") }
-            .font(.kernel(.footnote))
+            .buttonStyle(.borderless).font(.kernel(.subheadline)).foregroundStyle(amber).frame(minHeight: 32)
     }
 
     /// Books finished per year (the last five) and the average of your ratings, from the Goodreads read shelf.
@@ -71,7 +79,6 @@ struct ReadingStats: View {
                         .font(.kernel(.footnote)).foregroundStyle(.secondary)
                 }
             }
-            .padding(.vertical, 4)
         }
     }
 }

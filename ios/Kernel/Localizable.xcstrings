@@ -309,24 +309,90 @@
         }
       }
     },
-    "A chapter is about 2,500 characters. The month resets on the 1st. Chapters you already played are free to replay.": {
+    "A PDF or EPUB without DRM becomes a book, a chapter per section, word for word. For highlights, choose My Clippings.txt or a Readwise CSV export.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un chapitre fait environ 2 500 caractères. Le compteur se remet à zéro le 1er du mois. Les chapitres déjà écoutés sont gratuits à réécouter."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un capítulo tiene unos 2.500 caracteres. El mes se reinicia el día 1. Los capítulos que ya escuchaste son gratis para volver a escucharlos."
+            "value": "Un PDF ou un EPUB sans DRM devient un livre, un chapitre par section, mot pour mot. Pour les surlignages, choisissez My Clippings.txt ou un export CSV de Readwise."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Kapitel hat etwa 2.500 Zeichen. Der Monat wird am 1. zurückgesetzt. Kapitel, die du schon gehört hast, kannst du kostenlos noch einmal abspielen."
+            "value": "Ein PDF oder EPUB ohne DRM wird zu einem Buch, ein Kapitel pro Abschnitt, Wort für Wort. Für Markierungen wähle My Clippings.txt oder einen Readwise-CSV-Export."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un PDF o EPUB sin DRM se convierte en un libro, un capítulo por sección, palabra por palabra. Para los subrayados, elige My Clippings.txt o una exportación CSV de Readwise."
+          }
+        }
+      }
+    },
+    "A PDF or EPUB without DRM becomes a short summary of each chapter. Only the summaries are kept. For highlights, choose My Clippings.txt or a Readwise CSV export.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un PDF ou EPUB sans DRM devient un court résumé de chaque chapitre. Seuls les résumés sont gardés. Pour les surlignages, choisissez My Clippings.txt ou un export CSV de Readwise."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un PDF o EPUB sin DRM se convierte en un resumen corto de cada capítulo. Solo se guardan los resúmenes. Para los subrayados, elige My Clippings.txt o un CSV de Readwise."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein PDF oder EPUB ohne DRM wird zu einer kurzen Zusammenfassung je Kapitel. Nur die Zusammenfassungen bleiben. Für Markierungen wähle My Clippings.txt oder einen Readwise-CSV-Export."
+          }
+        }
+      }
+    },
+    "A PDF or EPUB without DRM becomes an audiobook, read to you word for word. Only you can see it. For highlights, choose My Clippings.txt or a Readwise CSV export.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un PDF ou EPUB sans DRM devient un livre audio, lu mot à mot. Vous seul pouvez le voir. Pour les surlignages, choisissez My Clippings.txt ou un export CSV de Readwise."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un PDF o EPUB sin DRM se convierte en un audiolibro, leído palabra por palabra. Solo tú puedes verlo. Para los subrayados, elige My Clippings.txt o un CSV de Readwise."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein PDF oder EPUB ohne DRM wird zum Hörbuch, Wort für Wort vorgelesen. Nur du kannst es sehen. Für Markierungen wähle My Clippings.txt oder einen Readwise-CSV-Export."
+          }
+        }
+      }
+    },
+    "AI and tech": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IA et tech"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IA y tecnología"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KI und Technik"
           }
         }
       }
@@ -419,6 +485,72 @@
         }
       }
     },
+    "Add a PDF or EPUB you own and Kernel reads it to you.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez un PDF ou EPUB à vous et Kernel vous le lit."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade un PDF o EPUB tuyo y Kernel te lo lee."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge ein eigenes PDF oder EPUB hinzu und Kernel liest es dir vor."
+          }
+        }
+      }
+    },
+    "Add a PDF or EPUB you own and it becomes an audiobook.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez un PDF ou EPUB à vous : il devient un livre audio."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade un PDF o EPUB tuyo y se convierte en un audiolibro."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge ein eigenes PDF oder EPUB hinzu und es wird zum Hörbuch."
+          }
+        }
+      }
+    },
+    "Add a book": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un livre"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buch hinzufügen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir un libro"
+          }
+        }
+      }
+    },
     "Add a summary": {
       "localizations": {
         "fr": {
@@ -437,6 +569,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zusammenfassung hinzufügen"
+          }
+        }
+      }
+    },
+    "Add this book": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter ce livre"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir este libro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Buch hinzufügen"
           }
         }
       }
@@ -617,24 +771,24 @@
         }
       }
     },
-    "At 9:00 each morning, one of your highlights or a line from a book you summarized; tap it to open the book. With a weekly goal, one reminder at the end of the week if you are behind. Nothing leaves this device.": {
+    "Audiobook · %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chaque matin à 9 h, un de vos passages surlignés ou une phrase d'un livre que vous avez résumé ; touchez-le pour ouvrir le livre. Avec un objectif hebdomadaire, un rappel en fin de semaine si vous êtes en retard. Rien ne quitte cet appareil."
+            "value": "Livre audio · %@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada día a las 9:00, uno de tus subrayados o una frase de un libro que resumiste; tócalo para abrir el libro. Con un objetivo semanal, un recordatorio al final de la semana si vas atrasado. Nada sale de este dispositivo."
+            "value": "Audiolibro · %@"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeden Morgen um 9:00 Uhr eine deiner Markierungen oder eine Zeile aus einem zusammengefassten Buch; tippe darauf, um das Buch zu öffnen. Mit einem Wochenziel gibt es am Ende der Woche eine Erinnerung, falls du zurückliegst. Nichts verlässt dieses Gerät."
+            "value": "Hörbuch · %@"
           }
         }
       }
@@ -661,46 +815,68 @@
         }
       }
     },
-    "Back a Line": {
+    "Back 15 Seconds": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reculer d'une ligne"
+            "value": "Reculer de 15 secondes"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retroceder una línea"
+            "value": "Retroceder 15 segundos"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine Zeile zurück"
+            "value": "15 Sekunden zurück"
           }
         }
       }
     },
-    "Back a line": {
+    "Back 15 seconds": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reculer d'une ligne"
+            "value": "Reculer de 15 secondes"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retroceder una línea"
+            "value": "Retroceder 15 segundos"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine Zeile zurück"
+            "value": "15 Sekunden zurück"
+          }
+        }
+      }
+    },
+    "Better voices are free to download: Settings, Accessibility.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De meilleures voix sont gratuites : Réglages, Accessibilité."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay mejores voces gratis: Ajustes, Accesibilidad."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bessere Stimmen gibt es kostenlos: Einstellungen, Bedienungshilfen."
           }
         }
       }
@@ -921,50 +1097,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kapitel %lld von %lld · noch %@"
-          }
-        }
-      }
-    },
-    "Chapter summaries of the books you own, read or listened to.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Des résumés de chapitres des livres que vous possédez, lisez ou écoutez."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resúmenes de capítulos de los libros que tienes, lees o escuchas."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kapitel-Zusammenfassungen der Bücher, die du besitzt, liest oder hörst."
-          }
-        }
-      }
-    },
-    "Chapter summaries of the books you read, in one private place.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les résumés de chapitres des livres que vous lisez, dans un espace privé."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resúmenes por capítulos de los libros que lees, en un solo lugar privado."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kapitelzusammenfassungen der Bücher, die du liest, an einem privaten Ort."
           }
         }
       }
@@ -1519,24 +1651,46 @@
         }
       }
     },
-    "Deletes your account and every summary in it, immediately and permanently. There is no undo. Export first if you want a copy.": {
+    "Deletes your account and every book in it, immediately and permanently. There is no undo. Export first if you want a copy.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprime votre compte et tous les résumés qu'il contient, immédiatement et définitivement. Impossible d'annuler. Exportez d'abord si vous voulez une copie."
+            "value": "Supprime votre compte et tous les livres qu'il contient, immédiatement et définitivement. Impossible d'annuler. Exportez d'abord si vous voulez une copie."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elimina tu cuenta y todos los resúmenes que contiene, de inmediato y de forma permanente. No hay forma de deshacerlo. Exporta antes si quieres una copia."
+            "value": "Elimina tu cuenta y todos los libros que contiene, de inmediato y de forma permanente. No hay forma de deshacerlo. Exporta antes si quieres una copia."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Löscht dein Konto und alle Zusammenfassungen darin sofort und endgültig. Das lässt sich nicht rückgängig machen. Exportiere vorher, wenn du eine Kopie willst."
+            "value": "Löscht dein Konto und alle Bücher darin sofort und endgültig. Das lässt sich nicht rückgängig machen. Exportiere vorher, wenn du eine Kopie willst."
+          }
+        }
+      }
+    },
+    "Device voice": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voix de l’appareil"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz del dispositivo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerätestimme"
           }
         }
       }
@@ -1629,24 +1783,46 @@
         }
       }
     },
-    "Each morning at the hour you pick, one of your highlights or a line from a book you summarized; tap it to open the book. Nothing arrives before that hour. The weekly recap comes on the week's last evening with your minutes and days. Nothing leaves this device.": {
+    "Each morning at the hour you pick, one of your highlights or a line from one of your books; tap it to open the book. Nothing arrives before that hour. The weekly recap comes on the week's last evening with your minutes and days. Nothing leaves this device.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chaque matin à l'heure choisie, un de vos passages surlignés ou une phrase d'un livre résumé ; touchez-la pour ouvrir le livre. Rien n'arrive avant cette heure. Le bilan de la semaine arrive le dernier soir de la semaine avec vos minutes et vos jours. Rien ne quitte cet appareil."
+            "value": "Chaque matin à l'heure choisie, un de vos passages surlignés ou une phrase d'un de vos livres ; touchez-la pour ouvrir le livre. Rien n'arrive avant cette heure. Le bilan de la semaine arrive le dernier soir de la semaine avec vos minutes et vos jours. Rien ne quitte cet appareil."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada mañana a la hora que elijas, uno de tus subrayados o una frase de un libro resumido; tócala para abrir el libro. No llega nada antes de esa hora. El resumen semanal llega la última tarde de la semana con tus minutos y días. Nada sale de este dispositivo."
+            "value": "Cada mañana a la hora que elijas, uno de tus subrayados o una frase de uno de tus libros; tócala para abrir el libro. No llega nada antes de esa hora. El resumen semanal llega la última tarde de la semana con tus minutos y días. Nada sale de este dispositivo."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeden Morgen zur gewählten Stunde eine deiner Markierungen oder eine Zeile aus einem zusammengefassten Buch; tippe darauf, um das Buch zu öffnen. Vorher kommt nichts. Der Wochenrückblick kommt am letzten Abend der Woche mit deinen Minuten und Tagen. Nichts verlässt dieses Gerät."
+            "value": "Jeden Morgen zur gewählten Stunde eine deiner Markierungen oder eine Zeile aus einem deiner Bücher; tippe darauf, um das Buch zu öffnen. Vorher kommt nichts. Der Wochenrückblick kommt am letzten Abend der Woche mit deinen Minuten und Tagen. Nichts verlässt dieses Gerät."
+          }
+        }
+      }
+    },
+    "Each word lights up as it is read, and your place is kept.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque mot s’éclaire à la lecture, et votre place est gardée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada palabra se ilumina al leerse, y se guarda por dónde vas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedes Wort leuchtet beim Vorlesen auf, und deine Stelle bleibt gemerkt."
           }
         }
       }
@@ -1893,6 +2069,28 @@
         }
       }
     },
+    "Finished": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
+        }
+      }
+    },
     "Finished on Goodreads, by year": {
       "localizations": {
         "fr": {
@@ -1911,6 +2109,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auf Goodreads beendet, nach Jahr"
+          }
+        }
+      }
+    },
+    "Finished. Tap to mark not finished.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminé. Touchez pour le marquer comme non terminé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminado. Toca para marcarlo como no terminado."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig. Tippen, um es als nicht fertig zu markieren."
+          }
+        }
+      }
+    },
+    "Follow every word.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivez chaque mot."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue cada palabra."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folge jedem Wort."
           }
         }
       }
@@ -1937,46 +2179,46 @@
         }
       }
     },
-    "Forward a Line": {
+    "Forward 30 Seconds": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avancer d'une ligne"
+            "value": "Avancer de 30 secondes"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avanzar una línea"
+            "value": "Avanzar 30 segundos"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine Zeile vor"
+            "value": "30 Sekunden vor"
           }
         }
       }
     },
-    "Forward a line": {
+    "Forward 30 seconds": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avancer d'une ligne"
+            "value": "Avancer de 30 secondes"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avanzar una línea"
+            "value": "Avanzar 30 segundos"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine Zeile vor"
+            "value": "30 Sekunden vor"
           }
         }
       }
@@ -2135,6 +2377,28 @@
         }
       }
     },
+    "Health": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Santé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salud"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesundheit"
+          }
+        }
+      }
+    },
     "Hides the shelf": {
       "localizations": {
         "fr": {
@@ -2219,6 +2483,72 @@
           "stringUnit": {
             "state": "translated",
             "value": "Halte eine Zeile in einem Kapitel gedrückt und wähle Markieren. Sie erscheint hier."
+          }
+        }
+      }
+    },
+    "Import a Goodreads export": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer un export Goodreads"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar una exportación de Goodreads"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goodreads-Export importieren"
+          }
+        }
+      }
+    },
+    "Import a PDF or EPUB you own": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer un PDF ou un EPUB à vous"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigenes PDF oder EPUB importieren"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar un PDF o EPUB tuyo"
+          }
+        }
+      }
+    },
+    "Imported": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importiert"
           }
         }
       }
@@ -2597,6 +2927,28 @@
         }
       }
     },
+    "Lives and history": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vies et histoire"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vidas e historia"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leben und Geschichte"
+          }
+        }
+      }
+    },
     "Look at one chapter first. No account needed.": {
       "localizations": {
         "fr": {
@@ -2663,24 +3015,46 @@
         }
       }
     },
-    "Match device": {
+    "Mark finished": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comme l'appareil"
+            "value": "Marquer comme terminé"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Igual que el dispositivo"
+            "value": "Marcar como terminado"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wie das Gerät"
+            "value": "Als fertig markieren"
+          }
+        }
+      }
+    },
+    "Money": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Argent"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dinero"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geld"
           }
         }
       }
@@ -2857,6 +3231,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die natürlichen Stimmen sind für jetzt aufgebraucht. Die Gerätestimme übernimmt."
+          }
+        }
+      }
+    },
+    "Natural voices for every chapter. Reading and the device voice stay free.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des voix naturelles pour chaque chapitre. La lecture et la voix de l'appareil restent gratuites."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voces naturales para cada capítulo. La lectura y la voz del dispositivo siguen siendo gratis."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natürliche Stimmen für jedes Kapitel. Lesen und die Gerätestimme bleiben kostenlos."
           }
         }
       }
@@ -3147,28 +3543,6 @@
         }
       }
     },
-    "No summaries yet": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun résumé pour l'instant"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aún no hay resúmenes"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch keine Zusammenfassungen"
-          }
-        }
-      }
-    },
     "None": {
       "localizations": {
         "fr": {
@@ -3187,6 +3561,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nichts"
+          }
+        }
+      }
+    },
+    "Not next": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas ensuite"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No a continuación"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht als Nächstes"
           }
         }
       }
@@ -3363,6 +3759,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eine ZIP-Datei: jedes Buch mit seinen Notizen, deine Markierungen, alle deine Daten und deine Goodreads-Regale. Für dich. Das Fehlerprotokoll zeigt, was zuletzt schiefging, nur auf diesem Gerät; schick es mit einem Fehlerbericht."
+          }
+        }
+      }
+    },
+    "One-page summary": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résumé en une page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen en una página"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zusammenfassung auf einer Seite"
           }
         }
       }
@@ -3939,6 +4357,50 @@
         }
       }
     },
+    "Read next": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire ensuite"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer después"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Nächstes lesen"
+          }
+        }
+      }
+    },
+    "Read on Goodreads, not here yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lus sur Goodreads, pas encore ici"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leídos en Goodreads, aún no aquí"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Goodreads gelesen, noch nicht hier"
+          }
+        }
+      }
+    },
     "Reading your Goodreads shelves…": {
       "localizations": {
         "fr": {
@@ -4089,6 +4551,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Markierung entfernen"
+          }
+        }
+      }
+    },
+    "Remove the import": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer l'import"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar la importación"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import entfernen"
           }
         }
       }
@@ -4269,6 +4753,28 @@
         }
       }
     },
+    "Science and math": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sciences et maths"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciencia y matemáticas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wissenschaft und Mathe"
+          }
+        }
+      }
+    },
     "Search by meaning": {
       "localizations": {
         "fr": {
@@ -4291,24 +4797,24 @@
         }
       }
     },
-    "Search your summaries": {
+    "Search your books": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rechercher dans vos résumés"
+            "value": "Rechercher dans vos livres"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar en tus resúmenes"
+            "value": "Buscar en tus libros"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Zusammenfassungen durchsuchen"
+            "value": "Deine Bücher durchsuchen"
           }
         }
       }
@@ -4331,6 +4837,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sepia"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen"
           }
         }
       }
@@ -4577,6 +5105,28 @@
         }
       }
     },
+    "Sign in with Apple is not available on this device right now. Check that Settings shows your Apple Account, or use your email below.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter avec Apple n'est pas disponible sur cet appareil pour le moment. Vérifiez que votre compte Apple apparaît dans Réglages, ou utilisez votre adresse e-mail ci-dessous."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar sesión con Apple no está disponible en este dispositivo ahora mismo. Comprueba que tu cuenta de Apple aparece en Ajustes, o usa tu correo electrónico abajo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Apple anmelden ist auf diesem Gerät gerade nicht verfügbar. Prüfe, ob dein Apple Account in den Einstellungen angezeigt wird, oder nutze unten deine E-Mail-Adresse."
+          }
+        }
+      }
+    },
     "Sign in with Face ID": {
       "localizations": {
         "fr": {
@@ -4595,6 +5145,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mit Face ID anmelden"
+          }
+        }
+      }
+    },
+    "Sign in, add a PDF or EPUB you own, and press play.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous, ajoutez un PDF ou EPUB à vous et appuyez sur lecture."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicia sesión, añade un PDF o EPUB tuyo y pulsa reproducir."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich an, füge ein eigenes PDF oder EPUB hinzu und drücke auf Wiedergabe."
           }
         }
       }
@@ -4951,50 +5523,6 @@
         }
       }
     },
-    "Summaries": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Résumés"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resúmenes"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zusammenfassungen"
-          }
-        }
-      }
-    },
-    "Summaries on this account show up here.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les résumés de ce compte apparaissent ici."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los resúmenes de esta cuenta aparecen aquí."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zusammenfassungen dieses Kontos erscheinen hier."
-          }
-        }
-      }
-    },
     "Summarize": {
       "localizations": {
         "fr": {
@@ -5017,6 +5545,50 @@
         }
       }
     },
+    "Summarize it instead": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le résumer plutôt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejor resumirlo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stattdessen zusammenfassen"
+          }
+        }
+      }
+    },
+    "Summarize next": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À résumer ensuite"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Nächstes zusammenfassen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumir después"
+          }
+        }
+      }
+    },
     "Summarize this book": {
       "localizations": {
         "fr": {
@@ -5035,6 +5607,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dieses Buch zusammenfassen"
+          }
+        }
+      }
+    },
+    "Summary · %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résumé · %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen · %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zusammenfassung · %@"
           }
         }
       }
@@ -5193,6 +5787,28 @@
         }
       }
     },
+    "That is not a Goodreads export file.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce n'est pas un fichier d'export Goodreads."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No es un archivo de exportación de Goodreads."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist keine Goodreads-Exportdatei."
+          }
+        }
+      }
+    },
     "That was the last chapter.": {
       "localizations": {
         "fr": {
@@ -5211,6 +5827,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Das war das letzte Kapitel."
+          }
+        }
+      }
+    },
+    "The books you own, read to you. Private to your account.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos livres, lus pour vous. Privés, dans votre compte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus libros, leídos para ti. Privados, en tu cuenta."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine eigenen Bücher, dir vorgelesen. Privat in deinem Konto."
           }
         }
       }
@@ -5369,6 +6007,28 @@
         }
       }
     },
+    "Type or paste a chapter here.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapez ou collez un chapitre ici."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapitel hier eingeben oder einfügen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe o pega un capítulo aquí."
+          }
+        }
+      }
+    },
     "Update": {
       "localizations": {
         "fr": {
@@ -5409,6 +6069,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Benutzername"
+          }
+        }
+      }
+    },
+    "Voice": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voix"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voz"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimme"
           }
         }
       }
@@ -5545,24 +6227,68 @@
         }
       }
     },
-    "Your chapter summaries. Private to your account.": {
+    "Your books, read to you": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vos résumés de chapitres. Privés, liés à votre compte."
+            "value": "Vos livres, lus pour vous"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tus resúmenes por capítulo. Privados para tu cuenta."
+            "value": "Tus libros, leídos para ti"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Kapitelzusammenfassungen. Nur für dein Konto sichtbar."
+            "value": "Deine Bücher, dir vorgelesen"
+          }
+        }
+      }
+    },
+    "Your books, read to you.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos livres, lus pour vous."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus libros, leídos para ti."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Bücher, dir vorgelesen."
+          }
+        }
+      }
+    },
+    "Your books. Private to your account.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos livres. Privés, dans votre compte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus libros. Privados, en tu cuenta."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Bücher. Privat in deinem Konto."
           }
         }
       }
@@ -5655,28 +6381,6 @@
         }
       }
     },
-    "Your summaries": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vos résumés"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tus resúmenes"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deine Zusammenfassungen"
-          }
-        }
-      }
-    },
     "Your week in Kernel": {
       "localizations": {
         "fr": {
@@ -5695,28 +6399,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deine Woche in Kernel"
-          }
-        }
-      }
-    },
-    "kernel.jaybulb.com/profile?u=%@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "kernel.jaybulb.com/profile?u=%@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "kernel.jaybulb.com/profile?u=%@"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "kernel.jaybulb.com/profile?u=%@"
           }
         }
       }
@@ -5743,6 +6425,28 @@
         }
       }
     },
+    "kernel.jaybulb.com/profile?u=%@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kernel.jaybulb.com/profile?u=%@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kernel.jaybulb.com/profile?u=%@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kernel.jaybulb.com/profile?u=%@"
+          }
+        }
+      }
+    },
     "or": {
       "localizations": {
         "fr": {
@@ -5765,530 +6469,574 @@
         }
       }
     },
-    "One-page summary": {
+    "This is a summary": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Résumé en une page"
+            "value": "C'est un résumé"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Resumen en una página"
+            "value": "Esto es un resumen"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zusammenfassung auf einer Seite"
+            "value": "Das ist eine Zusammenfassung"
           }
         }
       }
     },
-    "AI and tech": {
+    "This is the whole book": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "IA et tech"
+            "value": "C'est le livre entier"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "IA y tecnología"
+            "value": "Este es el libro entero"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "KI und Technik"
+            "value": "Das ist das ganze Buch"
           }
         }
       }
     },
-    "Money": {
+    "Home": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Argent"
+            "value": "Accueil"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dinero"
+            "value": "Inicio"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geld"
+            "value": "Start"
           }
         }
       }
     },
-    "Health": {
+    "Back": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Santé"
+            "value": "Retour"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salud"
+            "value": "Atrás"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gesundheit"
+            "value": "Zurück"
           }
         }
       }
     },
-    "Science and math": {
+    "Auto": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sciences et maths"
+            "value": "Auto"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ciencia y matemáticas"
+            "value": "Auto"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wissenschaft und Mathe"
+            "value": "Auto"
           }
         }
       }
     },
-    "Lives and history": {
+    "Keep listening": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vies et histoire"
+            "value": "Continuer l'écoute"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vidas e historia"
+            "value": "Seguir escuchando"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leben und Geschichte"
+            "value": "Weiterhören"
           }
         }
       }
     },
-    "Finished": {
+    "Start here": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terminé"
+            "value": "Commencez ici"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terminado"
+            "value": "Empieza aquí"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fertig"
+            "value": "Hier anfangen"
           }
         }
       }
     },
-    "Mark finished": {
+    "Jump back in": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Marquer comme terminé"
+            "value": "Reprendre"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Marcar como terminado"
+            "value": "Retomar"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Als fertig markieren"
+            "value": "Weitermachen"
           }
         }
       }
     },
-    "Finished. Tap to mark not finished.": {
+    "New on your shelf": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terminé. Touchez pour le marquer comme non terminé."
+            "value": "Nouveau sur votre étagère"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terminado. Toca para marcarlo como no terminado."
+            "value": "Nuevo en tu estantería"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fertig. Tippen, um es als nicht fertig zu markieren."
+            "value": "Neu im Regal"
           }
         }
       }
     },
-    "Settings": {
+    "Shows them all in Library": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réglages"
+            "value": "Les affiche tous dans Bibliothèque"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajustes"
+            "value": "Los muestra todos en Biblioteca"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einstellungen"
+            "value": "Zeigt alle in der Bibliothek"
           }
         }
       }
     },
-    "Import a Goodreads export": {
+    "View": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importer un export Goodreads"
+            "value": "Présentation"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importar una exportación de Goodreads"
+            "value": "Vista"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Goodreads-Export importieren"
+            "value": "Ansicht"
           }
         }
       }
     },
-    "Imported": {
+    "Covers": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importé"
+            "value": "Couvertures"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importado"
+            "value": "Portadas"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importiert"
+            "value": "Cover"
           }
         }
       }
     },
-    "Remove the import": {
+    "List": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprimer l'import"
+            "value": "Liste"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quitar la importación"
+            "value": "Lista"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Import entfernen"
+            "value": "Liste"
           }
         }
       }
     },
-    "That is not a Goodreads export file.": {
+    "Where would you like to start?": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce n'est pas un fichier d'export Goodreads."
+            "value": "Par où commencer ?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No es un archivo de exportación de Goodreads."
+            "value": "¿Por dónde quieres empezar?"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das ist keine Goodreads-Exportdatei."
+            "value": "Womit möchtest du anfangen?"
           }
         }
       }
     },
-    "Not next": {
+    "You can do the others any time.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas ensuite"
+            "value": "Le reste peut attendre."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No a continuación"
+            "value": "Lo demás puede esperar."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nicht als Nächstes"
+            "value": "Der Rest geht jederzeit."
           }
         }
       }
     },
-    "Add a book": {
+    "Already have an account?": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajouter un livre"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buch hinzufügen"
+            "value": "Vous avez déjà un compte ?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añadir un libro"
+            "value": "¿Ya tienes cuenta?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schon ein Konto?"
           }
         }
       }
     },
-    "Summarize each chapter": {
+    "The Art of War. No account needed.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Résumer chaque chapitre"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jedes Kapitel zusammenfassen"
+            "value": "L'Art de la guerre. Sans compte."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Resumir cada capítulo"
+            "value": "El arte de la guerra. Sin cuenta."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Kunst des Krieges. Ohne Konto."
           }
         }
       }
     },
-    "Import a PDF or EPUB you own": {
+    "Add your own book": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importer un PDF ou un EPUB à vous"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eigenes PDF oder EPUB importieren"
+            "value": "Ajouter votre livre"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importar un PDF o EPUB tuyo"
+            "value": "Añadir tu propio libro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigenes Buch hinzufügen"
           }
         }
       }
     },
-    "Summarize next": {
+    "Create a free account, then pick a PDF or EPUB.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "À résumer ensuite"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Als Nächstes zusammenfassen"
+            "value": "Créez un compte gratuit, puis choisissez un PDF ou un EPUB."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Resumir después"
+            "value": "Crea una cuenta gratis y elige un PDF o EPUB."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kostenloses Konto erstellen, dann PDF oder EPUB wählen."
           }
         }
       }
     },
-    "Type or paste a chapter here.": {
+    "Your login stays on this device.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tapez ou collez un chapitre ici."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kapitel hier eingeben oder einfügen."
+            "value": "Votre connexion reste sur cet appareil."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escribe o pega un capítulo aquí."
+            "value": "Tu acceso se queda en este dispositivo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Anmeldung bleibt auf diesem Gerät."
           }
         }
       }
     },
-    "A PDF or EPUB without DRM becomes a book, each chapter summarized. Only the summaries are kept. For highlights, choose My Clippings.txt or a Readwise CSV export.": {
+    "book": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un PDF ou un EPUB sans DRM devient un livre, chaque chapitre résumé. Seuls les résumés sont gardés. Pour les surlignages, choisissez My Clippings.txt ou un export CSV de Readwise."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein PDF oder EPUB ohne DRM wird zu einem Buch, jedes Kapitel zusammengefasst. Nur die Zusammenfassungen bleiben. Für Markierungen wähle My Clippings.txt oder einen Readwise-CSV-Export."
+            "value": "livre"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un PDF o EPUB sin DRM se convierte en un libro, con cada capítulo resumido. Solo se guardan los resúmenes. Para los subrayados, elige My Clippings.txt o una exportación CSV de Readwise."
+            "value": "libro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buch"
           }
         }
       }
     },
-    "A PDF or EPUB without DRM becomes a book, a chapter per section, word for word. For highlights, choose My Clippings.txt or a Readwise CSV export.": {
+    "books": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un PDF ou un EPUB sans DRM devient un livre, un chapitre par section, mot pour mot. Pour les surlignages, choisissez My Clippings.txt ou un export CSV de Readwise."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein PDF oder EPUB ohne DRM wird zu einem Buch, ein Kapitel pro Abschnitt, Wort für Wort. Für Markierungen wähle My Clippings.txt oder einen Readwise-CSV-Export."
+            "value": "livres"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un PDF o EPUB sin DRM se convierte en un libro, un capítulo por sección, palabra por palabra. Para los subrayados, elige My Clippings.txt o una exportación CSV de Readwise."
+            "value": "libros"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bücher"
           }
         }
       }
     },
-    "Natural voices for every chapter. Reading and the device voice stay free.": {
+    "to listen": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Des voix naturelles pour chaque chapitre. La lecture et la voix de l'appareil restent gratuites."
+            "value": "d'écoute"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voces naturales para cada capítulo. La lectura y la voz del dispositivo siguen siendo gratis."
+            "value": "de escucha"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Natürliche Stimmen für jedes Kapitel. Lesen und die Gerätestimme bleiben kostenlos."
+            "value": "Hörzeit"
           }
         }
       }
     },
-    "Sign in with Apple is not available on this device right now. Check that Settings shows your Apple Account, or use your email below.": {
+    "highlights": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se connecter avec Apple n'est pas disponible sur cet appareil pour le moment. Vérifiez que votre compte Apple apparaît dans Réglages, ou utilisez votre adresse e-mail ci-dessous."
+            "value": "passages surlignés"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Iniciar sesión con Apple no está disponible en este dispositivo ahora mismo. Comprueba que tu cuenta de Apple aparece en Ajustes, o usa tu correo electrónico abajo."
+            "value": "subrayados"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit Apple anmelden ist auf diesem Gerät gerade nicht verfügbar. Prüfe, ob dein Apple Account in den Einstellungen angezeigt wird, oder nutze unten deine E-Mail-Adresse."
+            "value": "Markierungen"
+          }
+        }
+      }
+    },
+    "notes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "notes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "notas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notizen"
+          }
+        }
+      }
+    },
+    "chapters": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "chapitres"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "capítulos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapitel"
           }
         }
       }

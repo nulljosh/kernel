@@ -14,6 +14,7 @@ struct KernelApp: App {
     // Covers load through URLSession, so a bigger disk cache keeps them on screen offline.
     init() {
         URLCache.shared = URLCache(memoryCapacity: 20 << 20, diskCapacity: 200 << 20)
+        LockScreen.watch()
         UNUserNotificationCenter.current().delegate = NoteTap.shared   // a tapped reminder opens its book
         // Screenshot runs: act as if Siri ran Continue my book (the player stays silent under UITEST_SNAPSHOT).
         // Screenshot runs: one line in the error log so Account shows Export error log.
@@ -64,7 +65,7 @@ struct KernelApp: App {
                         .transition(.identity)   // SplashView fades itself out before it calls back
                 }
             }
-            .preferredColorScheme(theme == "dark" || theme == "black" ? .dark : theme == "light" || theme == "sepia" ? .light : nil)
+            .preferredColorScheme(scheme(for: theme))
             .tint(amber)
             .font(.kernel(.body))
             .modifier(CalmMotion())
@@ -75,7 +76,7 @@ struct KernelApp: App {
         // A book in its own window (right-click a book > Open in New Window), sharing the library's data.
         WindowGroup("Book", id: "book", for: String.self) { $slug in
             NavigationStack { SummaryDetailView(slug: slug ?? "", store: DataStore.shared) }
-                .preferredColorScheme(theme == "dark" || theme == "black" ? .dark : theme == "light" || theme == "sepia" ? .light : nil)
+                .preferredColorScheme(scheme(for: theme))
                 .tint(amber).font(.kernel(.body)).modifier(CalmMotion())
                 .frame(minWidth: 640, minHeight: 560)
         }
@@ -89,7 +90,7 @@ struct KernelApp: App {
 
 /// Kernel Sans (fonts/, built by scripts/gen_font.py), registered from the bundle once so
 /// neither Info.plist needs a font list.
-private let kernelFontsRegistered: Void = {
+let kernelFontsRegistered: Void = {
     for name in ["Regular", "Medium", "Semibold", "Bold", "Italic", "BoldItalic"] {
         if let url = Bundle.main.url(forResource: "KernelSans-\(name)", withExtension: "otf") ?? Bundle.main.url(forResource: "KernelSans-\(name)", withExtension: "ttf") {
             CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)

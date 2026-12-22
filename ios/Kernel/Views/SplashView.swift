@@ -1,96 +1,97 @@
 import SwiftUI
 
-/// The Kernel mark, drawn from brand/mark.svg in its 1024 box and scaled to `side`.
-/// Three rounded lines (the last one shorter) and the seed that sits under the end of them.
-enum KernelMarkGeometry {
-    static let unit: CGFloat = 1024
-    static let strokeWidth: CGFloat = 84
-    /// (from, to) for each line, in SVG units.
-    static let lines: [(CGPoint, CGPoint)] = [
-        (CGPoint(x: 262, y: 352), CGPoint(x: 762, y: 352)),
-        (CGPoint(x: 262, y: 512), CGPoint(x: 762, y: 512)),
-        (CGPoint(x: 262, y: 672), CGPoint(x: 520, y: 672)),
-    ]
-}
+/// The Kernel mark, the same numbers as brand/mark.svg in its 1024 box: an open book with the voice cut out of it.
+/// `voice` runs 0 to 1: at 0 the page is blank, then the five bars rise left to right, each a little past its height and back.
+struct MarkShape: Shape {
+    var voice: CGFloat = 1
+    var animatableData: CGFloat { get { voice } set { voice = newValue } }
 
-/// One of the three lines. A Shape, so `.trim` can draw it on.
-struct MarkLine: Shape {
-    let index: Int
-    func path(in rect: CGRect) -> Path {
-        let s = rect.width / KernelMarkGeometry.unit
-        let (a, b) = KernelMarkGeometry.lines[index]
-        var p = Path()
-        p.move(to: CGPoint(x: rect.minX + a.x * s, y: rect.minY + a.y * s))
-        p.addLine(to: CGPoint(x: rect.minX + b.x * s, y: rect.minY + b.y * s))
-        return p
+    private static let bars: [(x: CGFloat, y: CGFloat, height: CGFloat)] =
+        [(304.7, 484.7, 100), (408.4, 499.3, 209.1), (512, 532, 309.1), (615.6, 499.3, 227.3), (719.3, 484.7, 127.3)]
+    private static let barWidth: CGFloat = 54.5
+
+    /// One bar's height at t: 0 at 0, exactly 1 at 1, a seventh over on the way.
+    private static func rise(_ t: CGFloat) -> CGFloat {
+        let t = min(1, max(0, t))
+        return 1 - cos(t * .pi * 1.5) * exp(-3 * t)
     }
-}
 
-/// The seed: the closed teardrop from brand/mark.svg.
-struct MarkSeed: Shape {
     func path(in rect: CGRect) -> Path {
-        let s = rect.width / KernelMarkGeometry.unit
-        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * s, y: rect.minY + y * s) }
         var p = Path()
-        p.move(to: pt(650, 716))
-        p.addCurve(to: pt(600, 652), control1: pt(629, 712), control2: pt(600, 684))
-        p.addCurve(to: pt(650, 602), control1: pt(600, 625), control2: pt(622, 602))
-        p.addCurve(to: pt(700, 652), control1: pt(678, 602), control2: pt(700, 625))
-        p.addCurve(to: pt(650, 716), control1: pt(700, 684), control2: pt(671, 712))
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
+        p.move(to: pt(512, 361.1))
+        p.addCurve(to: pt(233.8, 284.7), control1: pt(448.4, 293.8), control2: pt(319.3, 257.5))
+        p.addQuadCurve(to: pt(192, 333.8), control: pt(192, 292))
+        p.addLine(to: pt(192, 644.7))
+        p.addQuadCurve(to: pt(237.5, 686.5), control: pt(192, 695.6))
+        p.addCurve(to: pt(512, 762.9), control1: pt(319.3, 661.1), control2: pt(448.4, 695.6))
+        p.addCurve(to: pt(786.5, 686.5), control1: pt(575.6, 695.6), control2: pt(704.7, 661.1))
+        p.addQuadCurve(to: pt(832, 644.7), control: pt(832, 695.6))
+        p.addLine(to: pt(832, 333.8))
+        p.addQuadCurve(to: pt(790.2, 284.7), control: pt(832, 292))
+        p.addCurve(to: pt(512, 361.1), control1: pt(704.7, 257.5), control2: pt(575.6, 293.8))
         p.closeSubpath()
-        return p
+        for (i, bar) in Self.bars.enumerated() {
+            let h = bar.height * Self.rise((voice - CGFloat(i) * 0.1) / 0.6)
+            guard h > 1 else { continue }
+            let round = min(h, Self.barWidth) / 2
+            p.addRoundedRect(in: CGRect(x: bar.x - Self.barWidth / 2, y: bar.y - h / 2, width: Self.barWidth, height: h),
+                             cornerSize: CGSize(width: round, height: round))
+        }
+        return p.applying(CGAffineTransform(translationX: rect.minX, y: rect.minY).scaledBy(x: rect.width / 1024, y: rect.width / 1024))
     }
 }
 
-/// The mark at a fixed size. Each line and the seed are driven by the caller, so the splash can
-/// animate them and the onboarding can show the finished mark.
+/// The mark at a fixed size. The splash drives `voice`; everywhere else shows it finished.
 struct KernelMark: View {
     let side: CGFloat
-    var lines: [Bool] = [true, true, true]
-    var seed: Bool = true
+    var voice: CGFloat = 1
     var color: Color = amber
 
     var body: some View {
-        ZStack {
-            ForEach(0..<3, id: \.self) { i in
-                MarkLine(index: i)
-                    .trim(from: 0, to: lines[i] ? 1 : 0)
-                    .stroke(color, style: StrokeStyle(lineWidth: KernelMarkGeometry.strokeWidth * side / KernelMarkGeometry.unit, lineCap: .round))
-            }
-            MarkSeed()
-                .fill(color)
-                .opacity(seed ? 1 : 0)
-                .offset(y: seed ? 0 : -side * 0.08)
-                .scaleEffect(seed ? 1 : 1.25)
-        }
-        .frame(width: side, height: side)
-        .accessibilityHidden(true)
+        MarkShape(voice: voice)
+            .fill(color, style: FillStyle(eoFill: true))
+            .frame(width: side, height: side)
+            .accessibilityHidden(true)
     }
 }
 
-/// Cold-launch splash: the three lines draw left to right, the seed drops onto them with a small
-/// spring, the mark holds for about a second, then the whole thing fades out and `onFinished` runs.
-/// Reduce Motion: the finished mark appears at once, holds, and fades.
+/// Cold-launch splash: the book opens from its spine over a warm glow, its five bars rise left to right like a voice
+/// starting, the name comes up under it, then it all lifts away and `onFinished` runs. A second and a half.
+/// Reduce Motion: the finished mark and name appear at once, hold, and fade.
 struct SplashView: View {
     var onFinished: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var lines = [false, false, false]
-    @State private var seed = false
-    @State private var fading = false
+    @State private var open: CGFloat = 0
+    @State private var voice: CGFloat = 0
+    @State private var named = false
+    @State private var leaving = false
     @AppStorage("spine-theme") private var theme: String = "system"
-    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorScheme) private var device
 
     var body: some View {
         GeometryReader { geo in
-            KernelMark(side: min(min(geo.size.width, geo.size.height) * 0.8, 320), lines: lines, seed: seed)
-                .frame(width: geo.size.width, height: geo.size.height)
+            let side = min(min(geo.size.width, geo.size.height) * 0.62, 280)
+            ZStack {
+                RadialGradient(colors: [amber.opacity(0.22), amber.opacity(0)], center: .center, startRadius: 0, endRadius: side)
+                    .frame(width: side * 2, height: side * 2).opacity(open)
+                KernelMark(side: side, voice: voice)
+                    .scaleEffect(x: 0.04 + 0.96 * open, y: 0.9 + 0.1 * open)
+                    .opacity(open == 0 ? 0 : 1)
+                Text(verbatim: "Kernel").font(.custom("KernelSans-Bold", fixedSize: side * 0.15))
+                    .opacity(named ? 1 : 0).offset(y: side * 0.42 + (named ? 0 : 10))
+            }
+            .scaleEffect(leaving && !reduceMotion ? 1.12 : 1)
+            .frame(width: geo.size.width, height: geo.size.height)
         }
         .background(Self.background.ignoresSafeArea())
         // preferredColorScheme reaches the window a beat late, so a dark theme on a light phone showed the
         // splash white; set here, it applies from the first frame.
-        .environment(\.colorScheme, theme == "dark" ? .dark : theme == "light" ? .light : scheme)
-        .opacity(fading ? 0 : 1)
+        .environment(\.colorScheme, scheme(for: theme) ?? device)
+        .opacity(leaving ? 0 : 1)
         .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
         .task { await run() }
     }
 
@@ -103,22 +104,21 @@ struct SplashView: View {
     }
 
     private func run() async {
+        _ = kernelFontsRegistered
+        func wait(_ ms: Int) async { try? await Task.sleep(for: .milliseconds(ms)) }
         if reduceMotion {
-            lines = [true, true, true]
-            seed = true
-            try? await Task.sleep(for: .milliseconds(1000))
+            open = 1; voice = 1; named = true
+            await wait(1000)
         } else {
-            // Lines: 0.0s, 0.15s, 0.3s, each 0.3s long, so the last one is done by 0.6s.
-            for i in 0..<3 {
-                withAnimation(.easeOut(duration: 0.3)) { lines[i] = true }
-                try? await Task.sleep(for: .milliseconds(150))
-            }
-            // Seed drops onto the end of the lines at 0.6s, with a small spring.
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) { seed = true }
-            try? await Task.sleep(for: .milliseconds(400))   // hold until 1.0s
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.78)) { open = 1 }
+            await wait(260)
+            withAnimation(.linear(duration: 0.75)) { voice = 1 }   // the bars carry their own easing
+            await wait(280)
+            withAnimation(.easeOut(duration: 0.4)) { named = true }
+            await wait(660)
         }
-        withAnimation(.easeOut(duration: 0.35)) { fading = true }
-        try? await Task.sleep(for: .milliseconds(350))
+        withAnimation(.easeIn(duration: 0.3)) { leaving = true }
+        await wait(300)
         onFinished()
     }
 }
