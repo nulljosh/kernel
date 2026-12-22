@@ -34,9 +34,10 @@ const save = (req, res) => {
 
 self.addEventListener("fetch", e => {
   // Same-origin GETs and the two CDN scripts only; APIs are cross-origin and stay network-only.
+  // The trailer is asked for in ranges, which a cache cannot answer.
   // /api/ answers change per query (each Goodreads shelf), so they never come from here.
   const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.pathname.startsWith("/api/") || (url.origin !== location.origin && !CDN.includes(url.origin))) return;
+  if (e.request.method !== "GET" || url.pathname.startsWith("/api/") || url.pathname.endsWith(".mp4") || (url.origin !== location.origin && !CDN.includes(url.origin))) return;
 
   // HTML must never come from cache first: it names the hashed bundles, so one
   // stale page pins a whole stale build and the site stops shipping updates to

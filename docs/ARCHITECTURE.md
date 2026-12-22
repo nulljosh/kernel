@@ -2,7 +2,7 @@
 
 ![How Kernel fits together](architecture.svg)
 
-Your summaries live in one table on jaybulb-api (api.jaybulb.com, a Cloudflare Worker on D1). The web, iPhone, iPad and Mac all sign in there and read the same rows. Everything that costs money or needs a key (the narrator, the voices, book summaries, Ask, payments) runs as Pages Functions beside the website at kernel.jaybulb.com. Goodreads is read on your own device and never touches either server. The rules every platform shares are in [CLAUDE.md](../CLAUDE.md).
+Your books and summaries live in one table on jaybulb-api (api.jaybulb.com, a Cloudflare Worker on D1). The web, iPhone, iPad and Mac all sign in there and read the same rows. Everything that costs money or needs a key (the narrator, the voices, book summaries, Ask, payments) runs as Pages Functions beside the website at kernel.jaybulb.com. Goodreads is read on your own device and never touches either server. The rules every platform shares are in [CLAUDE.md](../CLAUDE.md).
 
 ## Web
 
@@ -15,6 +15,8 @@ All of it is in `web/`, except the brand kit in `brand/`. `scripts/build-site.sh
 | `share.html` | A shared summary for anyone with the link, no account |
 | `profile.html`, `privacy.html` | Profile and account deletion; the privacy policy |
 | `listen.js`, `listen.css` | The player: chapters, one line at a time, word highlight, speed, sleep, highlights |
+| `lines.js` | A book's text cut into chapters, spoken lines and passages; `SpeakerExtras.swift` cuts it the same way |
+| `epub.js` | Opens a PDF or EPUB and cleans the pages; `Ebook.swift` does the same |
 | `marks.js` | Highlights merge across devices, Today's five, the Markdown export, `catchUp` for late listening saves |
 | `goal.js` | The weekly listening goal |
 | `covers.js` | Cover thumbnails and share links |
@@ -109,3 +111,7 @@ The web numbers come from a headless walk with mocked data; the iPhone ones from
 ## Tests and scripts
 
 `node --test` runs the web and server tests (`test/*.test.js`, `src/lib/tools.test.mjs`); `scripts/test-build.py` and `scripts/test-speech-chunks.mjs` cover the build and speech chunking. `scripts/build-site.sh` builds `dist/`. `scripts/make-appicon.sh` renders every icon, `scripts/gen_font.py` builds Kernel Sans, `scripts/fetch-covers.py` finds covers, `scripts/import-summaries.py` and `scripts/sync-summaries.sh` bring summaries in from iCloud. `scripts/build.py` still expects the retired rankings page (open in roadmap.md). The ad is built by `ad/make.py` from `ad/ad.txt`.
+
+## Whole books
+
+A PDF or EPUB is opened on the device or in the browser, cleaned, and saved as one row with `{"full":"1"}` in its `notes`. That mark is what keeps it private and free to run: no share link, no recap, no search by meaning, and only the device's own voice, since one book is about ten months of the shared natural voice budget. A row holds 2 MB, so an import stops at 1.9.

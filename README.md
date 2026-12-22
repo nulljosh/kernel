@@ -2,7 +2,7 @@
 
 ![version](https://img.shields.io/github/v/release/nulljosh/kernel?label=version) ![license](https://img.shields.io/badge/license-Apache%202.0-blue) [![App Store](https://img.shields.io/badge/App%20Store-iPhone%2C%20iPad%2C%20Mac-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/us/app/kernel/id6792376485)
 
-**Kernel.** You finish a book. A month later you remember one idea. Kernel keeps the rest: every chapter in plain words, read it or listen to it.
+**Kernel.** You own books you never get to. Kernel reads them to you. Add a PDF or EPUB and it becomes an audiobook, word for word, with your place kept.
 
 [![Kernel, 32 seconds. Click to play.](ad/ad-poster.jpg)](https://github.com/nulljosh/kernel/releases/download/v1.0.2/kernel-ad.mp4)
 
@@ -12,16 +12,18 @@
 
 Free on the [web](https://kernel.jaybulb.com), $0.99 on iPhone, iPad and Mac. Formerly Bookrank.
 
-- **Chapters.** Open a book, pick a chapter, read it.
-- **Listen.** One narrator explains the chapter while the words light up.
+- **The book itself.** Every word, chapter by chapter. Page numbers and running heads are left out, and scanned pages are read on your device.
+- **Follow along.** Each word lights up as you hear it. Skip 15 seconds back or 30 on, set the speed, set a sleep timer.
+- **Lock screen and headphones.** Play, pause and skip without opening the app.
+- **The short version, too.** Ask for a summary instead and each chapter becomes a few key ideas.
 - **Highlights and questions.** Save a line, or ask the chapter something.
-- **Goodreads.** Your shelves show up next to your summaries.
+- **Goodreads.** Your shelves show up next to your books.
 - **Search.** Find words inside your chapters, or ideas close in meaning.
-- **Bring your books.** A PDF or EPUB you own becomes chapter summaries. Kindle and Readwise highlights too.
+- **Bring your highlights.** From Kindle or Readwise.
 - **Four languages.** English, French, Spanish and German, narration included.
 - **Read your way.** Light, dark, sepia or true black; your place is saved whether you listen or read.
-- **Offline.** Your books stay on the device, the apps download the audio, and saves made offline go up later.
-- **Yours.** Export everything as one zip. Deleting your account deletes all of it.
+- **Offline.** Your books and the voice are on the device, and saves made offline go up later.
+- **Yours.** Only you can see your books, and the text of one can never be shared by link. Export everything as one zip. Deleting your account deletes all of it.
 
 ## Run it
 
