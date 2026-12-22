@@ -177,13 +177,9 @@
   "Your books,": "Vos livres,",
   "read to you.": "lus à voix haute.",
   "Add a PDF or EPUB you own. Kernel reads it aloud, word for word, and keeps your place.": "Ajoutez un PDF ou un EPUB qui vous appartient. Kernel le lit à voix haute, mot à mot, et garde votre page.",
-  "Hear a chapter": "Écouter un chapitre",
   "Free on the web": "Gratuit sur le web",
   "iPhone, iPad and Mac too": "Aussi sur iPhone, iPad et Mac",
   "Chapter 1 of 3": "Chapitre 1 sur 3",
-  "Hear a chapter right here.": "Écoutez un chapitre ici même.",
-  "The real reader, running on this page, in a voice from your own device.": "Le vrai lecteur, sur cette page, avec une voix de votre appareil.",
-  "Sun Tzu, translated by Lionel Giles. Passages from three chapters.": "Sun Tzu, traduit en anglais par Lionel Giles. Extraits de trois chapitres.",
   "The book itself. Every word.": "Le livre lui-même. Chaque mot.",
   "Not a summary, unless you ask for one.": "Pas un résumé, sauf si vous en voulez un.",
   "It reads clean.": "Une lecture propre.",
@@ -230,5 +226,6 @@
   "← Library": "← Bibliothèque",
   "Kernel reads it to you, on the bus, in the kitchen, before bed. Free on the web, open source, and named for the part of the seed worth keeping.": "Kernel vous la lit, dans le bus, en cuisine, avant de dormir. Gratuit sur le web, open source, et nommé d'après la partie de la graine qui compte.",
   "Use it": "Utiliser",
-  "Roadmap": "Feuille de route"
+  "Roadmap": "Feuille de route",
+  "Watch the trailer": "Voir la bande-annonce"
 }

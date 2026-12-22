@@ -94,6 +94,9 @@ final class DataStore {
     }
 
     /// Screenshot automation only: a believable shelf from the bundled sample summaries.
+    /// The Standard Ebooks cover of the same translation, public domain (CC0), served from our own site.
+    private static let warCover = "https://kernel.jaybulb.com/covers/the-art-of-war.jpg"
+
     private static func sampleShelf() -> [SummaryEntry] {
         let picks = ["hackers-and-painters", "effective-c", "ai-in-business", "data-science", "statistics-for-dummies", "good-feng-shui"]
         let titles = ["hackers-and-painters": "Hackers and Painters", "effective-c": "Effective C", "ai-in-business": "AI in Business For Dummies",
@@ -113,7 +116,7 @@ final class DataStore {
         let book = Bundle.main.url(forResource: "sample", withExtension: "md") ?? Bundle.main.url(forResource: "sample", withExtension: "md", subdirectory: "summaries")
         let war = (book.flatMap { try? String(contentsOf: $0, encoding: .utf8) }).map {
             SummaryEntry(rowID: nil, slug: "the-art-of-war", title: "The Art of War", content: $0, updatedAt: "snapshot", listen: ListenState(for: "snapshot", chapters: [:], pos: .init(ch: 1, line: 0)),
-                         cover: nil, shareToken: nil, notes: ["full": "1"]) }
+                         cover: warCover, shareToken: nil, notes: ["full": "1"]) }
         let shelf: [SummaryEntry] = (war.map { [$0] } ?? []) + picks.compactMap { slug in
             // The real summaries are private and not in the repo; a CI checkout reads the public sample under each title.
             let file = { (n: String) in Bundle.main.url(forResource: n, withExtension: "md") ?? Bundle.main.url(forResource: n, withExtension: "md", subdirectory: "summaries") }
@@ -133,7 +136,7 @@ final class DataStore {
     func loadSample() {
         guard let url = Bundle.main.url(forResource: "sample", withExtension: "md") ?? Bundle.main.url(forResource: "sample", withExtension: "md", subdirectory: "summaries"),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return }
-        summaryIndex = [SummaryEntry(rowID: nil, slug: "sample", title: "The Art of War, a sample", content: text, updatedAt: nil, listen: nil, cover: nil, shareToken: nil, notes: ["full": "1"])]
+        summaryIndex = [SummaryEntry(rowID: nil, slug: "sample", title: "The Art of War, a sample", content: text, updatedAt: nil, listen: nil, cover: Self.warCover, shareToken: nil, notes: ["full": "1"])]
     }
 
     func clearSummaries() {

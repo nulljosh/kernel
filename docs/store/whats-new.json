@@ -1,18 +1,18 @@
 {
   "en-US": {
     "shared": "- Kernel now reads you the book itself. Add a PDF or EPUB you own and it becomes an audiobook, word for word\n- Each word lights up as you hear it, and your place is kept\n- Want the short version? Summarize it instead\n- A new icon",
-    "ios": "- Play, pause and skip from the lock screen and your headphones\n- New tabs: Home, Library and Settings"
+    "ios": "- Play, pause and skip from the lock screen and your headphones\n- New tabs: Home, Library and Settings\n- A shorter Settings, and signing in to Goodreads stays in Kernel"
   },
   "es-ES": {
     "shared": "- Kernel ahora te lee el libro entero. Añade un PDF o EPUB tuyo y se convierte en audiolibro, palabra por palabra\n- Cada palabra se ilumina al oírla y se guarda por dónde vas\n- ¿Prefieres la versión corta? Pide un resumen\n- Icono nuevo",
-    "ios": "- Reproduce, pausa y salta desde la pantalla bloqueada y los auriculares\n- Pestañas nuevas: Inicio, Biblioteca y Ajustes"
+    "ios": "- Reproduce, pausa y salta desde la pantalla bloqueada y los auriculares\n- Pestañas nuevas: Inicio, Biblioteca y Ajustes\n- Ajustes más cortos, y el inicio de sesión en Goodreads se queda en Kernel"
   },
   "de-DE": {
     "shared": "- Kernel liest dir jetzt das Buch selbst vor. Füge ein eigenes PDF oder EPUB hinzu und es wird zum Hörbuch, Wort für Wort\n- Jedes Wort leuchtet auf, wenn du es hörst, und deine Stelle bleibt gespeichert\n- Lieber kurz? Lass es zusammenfassen\n- Ein neues Symbol",
-    "ios": "- Abspielen, Pause und Springen vom Sperrbildschirm und Kopfhörer\n- Neue Tabs: Start, Bibliothek und Einstellungen"
+    "ios": "- Abspielen, Pause und Springen vom Sperrbildschirm und Kopfhörer\n- Neue Tabs: Start, Bibliothek und Einstellungen\n- Kürzere Einstellungen, und die Goodreads-Anmeldung bleibt in Kernel"
   },
   "fr-FR": {
     "shared": "- Kernel vous lit maintenant le livre lui-même. Ajoutez un PDF ou EPUB à vous et il devient un livre audio, mot pour mot\n- Chaque mot s'allume quand vous l'entendez, et votre place est gardée\n- Vous préférez la version courte ? Demandez un résumé\n- Une nouvelle icône",
-    "ios": "- Lecture, pause et saut depuis l'écran verrouillé et vos écouteurs\n- Nouveaux onglets : Accueil, Bibliothèque et Réglages"
+    "ios": "- Lecture, pause et saut depuis l'écran verrouillé et vos écouteurs\n- Nouveaux onglets : Accueil, Bibliothèque et Réglages\n- Des réglages plus courts, et la connexion à Goodreads reste dans Kernel"
   }
 }
