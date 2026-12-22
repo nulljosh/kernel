@@ -1,7 +1,7 @@
 ## Next: 20.2.0 in the stores
 The major stays at 20. One version per App Store submission, no tags in between (see CLAUDE.md).
 
-- [ ] iPhone and iPad 20.2.0: in review since 2026-12-15, with the two Pro products and the Terms of Use link Apple asked for.
+- [x] iPhone and iPad 20.2.0: approved by Apple (per docs/LOOP-HANDOFF.md, 2026-12-21; was in review since 2026-12-15), with the two Pro products and the Terms of Use link Apple asked for.
 - [ ] Mac 20.2.0: in review since 2026-12-15. Fixed after that build, so they ship in 20.3.0: Key ideas listed chapters instead of ideas, the Continue label vanished when the window was not in front, and the command palette icons were blue.
 - [ ] 20.3.0, the audiobook release: built and committed on the branch `audiobook` (PR 161, open, not merged). Not shipped. iOS 20.3.0 is PREPARE_FOR_SUBMISSION in App Store Connect, not submitted; its English, Spanish and German description and keywords are saved, with a new animated header and search video. Subtitle "PDF & EPUB to Audiobook" waits until Mac 20.2.0 leaves review. TestFlight 202612212302 has the Settings tab fix but not the new Home, Library, splash or first run. The full UI test run 50987558552 on branch `shots` has not passed. Goodreads sign-in no longer jumps to the Goodreads app in that build; Joshua has not confirmed a real sign-in yet.
 - [ ] A better voice for whole books. The device voice is free and offline but plain until you download a better one. Try an open voice model that runs on the phone before paying for a hosted one.
