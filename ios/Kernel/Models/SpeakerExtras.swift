@@ -151,14 +151,10 @@ private struct Paper: ViewModifier {
 
     /// At most once a day, so Listen never nags. The device voice keeps playing meanwhile.
     func ask() {
-        #if os(macOS)
-        return   // no Pro on the Mac yet, see AccountView
-        #else
         let key = "kernel.proAsked", now = Date.now.timeIntervalSince1970
         guard now - UserDefaults.standard.double(forKey: key) > 86_400 else { return }
         UserDefaults.standard.set(now, forKey: key)
         show = true
-        #endif
     }
 
     /// A subscription just went through: close the offer and move this chapter to the natural voice.
