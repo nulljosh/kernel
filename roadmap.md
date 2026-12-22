@@ -26,7 +26,8 @@ Built rows are in `docs/roadmap-19.md`, `docs/roadmap-20.md` and `docs/roadmap-r
 ## Finish 20.3.0 (left 2026-12-21, late)
 - [ ] Read the simulator run on `shots`, fix what fails, then TestFlight with the new Home, Library, splash and first run.
 - [ ] New phone shots into the README, the landing (`#screens` is hidden until then), the trailer and the store.
-- [ ] Product Hunt gallery still shows the old screens; the text, price and logo are new. The launch post (`/posts/bookrank/edit`) is untouched.
+- [ ] Product Hunt: the pinned first comment still says Bookrank. New words are in `launch/producthunt.md`. The page itself is current.
+- [ ] The local Mac build shows the wrong version number (1.0). Check it before the Mac archive.
 - [ ] Add a Kernel Pro line to the store description, re-apply `docs/store/whats-new.json`, submit iOS 20.3.0. Subtitle and Mac 20.3.0 wait for Mac 20.2.0 to clear review.
 - [ ] After PR 161 is squashed, move the commits after 47f6392 onto main in a new PR.
 
