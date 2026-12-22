@@ -35,6 +35,7 @@ Built rows are in `docs/roadmap-19.md`, `docs/roadmap-20.md` and `docs/roadmap-r
 - [ ] After PR 161 is squashed, move the commits after 47f6392 onto main in a new PR.
 
 ## 20.4.0: free and Pro (Joshua, 2026-12-21)
+- [ ] Supabase out of `functions/api/speak.js` and `narrate.js` (Joshua, 2026-12-21; the folder is gone). It is the only way builds up to 1.2.1, which people paid for, get natural voices, so confirm nobody still runs one first. Then clear the last comments and docs, and retire the old project.
 - [ ] Free is 3 books in the device voice, with highlights, notes, search, Goodreads, sync and export. Pro is unlimited everything: books, natural voices, summaries, Ask a chapter. Whoever already has more than 3 books keeps them.
 - [ ] Apple's payment in the apps (the Mac needs Pro too), a matching Stripe subscription on the web instead of the $1 unlock.
 - [ ] RevenueCat, so one account has Pro everywhere. The account, Apple key, both plans and the `pro` entitlement are set up (project 292c1cce); the app does not use it yet. The privacy label and policy have to name it.
