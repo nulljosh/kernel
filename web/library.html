@@ -70,6 +70,7 @@
     <div id="meaning" class="hide"><h4 class="group">Close in meaning</h4><ul class="list"></ul></div>
     <div class="stats hide" id="stats"></div>
     <p class="grimport msg" id="grImport">Bring your Goodreads shelves: export them at <a href="https://www.goodreads.com/review/import" target="_blank" rel="noopener">goodreads.com/review/import</a>, then <button type="button" class="link" id="grPick">choose the file</button>. It stays in this browser.<input type="file" id="grFile" accept=".csv,text/csv" hidden></p>
+    <p class="grimport msg" id="loansImport">Books on loan from a library: <button type="button" class="link" id="loansPick">choose the file</button> of due dates (.ics), if your library's site offers one. It stays in this browser.<input type="file" id="loansFile" accept=".ics,text/calendar" hidden></p>
     <p class="grimport msg" id="kindleImport">Kindle or Readwise highlights: <button type="button" class="link" id="kindlePick">choose My Clippings.txt</button> from your Kindle's documents folder, or a Readwise CSV export. Each book gets a highlights chapter.<input type="file" id="kindleFile" accept=".txt,.csv,text/plain,text/csv" hidden></p>
     <p class="grimport msg" id="epubImport">Your own books: <button type="button" class="link" id="epubPick">choose a PDF or EPUB</button> without DRM and it becomes an audiobook, read to you word for word. <label><input type="checkbox" id="epubSum"> Summarize it instead</label><input type="file" id="epubFile" accept=".pdf,application/pdf,.epub,application/epub+zip" hidden></p>
   </section>
@@ -124,7 +125,8 @@ import { shelfFilters, inProgress, keeps } from './topics.js';
 import { lines as meaningLines, closest, related } from './meaning.js';
 import { card, yearCard } from './card.js';
 import { parseExport } from './goodreads-export.js';
-import { parseClippings, parseReadwise, kindleChapter, kindleMarks } from './kindle.js';
+import { parseLoans } from './loans.js';
+import { parseClippings,parseReadwise, kindleChapter, kindleMarks } from './kindle.js';
 import { epubToMarkdown, pdfToMarkdown, summarizeMarkdown } from './epub.js';
 import * as goal from './goal.js';
 import { mergeMarks, marksMarkdown, dailyFive, catchUp } from './marks.js';
@@ -177,7 +179,7 @@ $('forgot').onclick = async () => {
   const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
   $('authMsg').textContent = error ? error.message : 'Reset link sent. Check your email.';
 };
-$('signout').onclick = async () => { try { await caches.delete('bookrank-data'); } catch {} await grExport.set(null); db.auth.signOut(); };
+$('signout').onclick = async () => { try { await caches.delete('bookrank-data'); } catch {} await grExport.set(null); await loans.set(null); db.auth.signOut(); };
 
 // The client re-fires SIGNED_IN / TOKEN_REFRESHED on every tab focus and hourly token
 // refresh. Rebuilding the list on those is what stopped playback and "clicked back" to the
@@ -682,6 +684,7 @@ async function load() {
   };
   if ($('find').value) $('find').oninput();
   goodreadsQueue(data);
+  drawLoans();
   if (!off) keep(data).then(() => drawStats(data)); else drawStats(data);
   return data;
 }
@@ -735,12 +738,15 @@ async function open(id) {
 // folded. Read books come newest first with the rating and the month they were finished.
 // ponytail: title match only (prefix either way, or one inside the other); a missed match
 // shows a book here that already has a summary, which is harmless.
-// Your Goodreads export, parsed here and kept per account in this browser only (cleared on sign-out).
-const grExport = {
-  key: async () => `kernel.goodreads.${(await db.auth.getSession()).data.session?.user.id}`,
-  get: async () => { try { return JSON.parse(localStorage.getItem(await grExport.key())); } catch { return null; } },
-  set: async v => { try { v ? localStorage.setItem(await grExport.key(), JSON.stringify(v)) : localStorage.removeItem(await grExport.key()); } catch {} },
+// Your Goodreads export and library loans, parsed here and kept per account in this browser only (cleared on sign-out).
+const imported = name => {
+  const key = async () => `kernel.${name}.${(await db.auth.getSession()).data.session?.user.id}`;
+  return {
+    get: async () => { try { return JSON.parse(localStorage.getItem(await key())); } catch { return null; } },
+    set: async v => { try { v ? localStorage.setItem(await key(), JSON.stringify(v)) : localStorage.removeItem(await key()); } catch {} },
+  };
 };
+const grExport = imported('goodreads'), loans = imported('loans');
 async function drawGrImport() {
   const ex = await grExport.get(), p = $('grImport');
   if (!ex) return;
@@ -749,6 +755,36 @@ async function drawGrImport() {
     Object.assign(document.createElement('button'), { type: 'button', className: 'link', textContent: 'Remove', onclick: async () => { await grExport.set(null); location.reload(); } }), $('grFile'));
 }
 $('grPick').onclick = () => $('grFile').click();
+// Library loans (loans.js): what is checked out and until when, soonest due first, in a shelf under your books.
+// A newer file replaces the list, so returned books drop off and renewals move.
+async function drawLoans() {
+  const kept = await loans.get();
+  $('loans')?.remove();
+  if (!kept) return;
+  $('loansImport').replaceChildren(`Library loans from ${kept.at}: ${kept.books.length} checked out. `,
+    Object.assign(document.createElement('button'), { type: 'button', className: 'link', textContent: 'Replace', onclick: () => $('loansFile').click() }), ' · ',
+    Object.assign(document.createElement('button'), { type: 'button', className: 'link', textContent: 'Remove', onclick: async () => { await loans.set(null); location.reload(); } }), $('loansFile'));
+  if (!kept.books.length) return;
+  const d = Object.assign(document.createElement('details'), { className: 'gr', id: 'loans', open: true }), ul = Object.assign(document.createElement('ul'), { className: 'list' });
+  d.append(Object.assign(document.createElement('summary'), { textContent: `Checked out (${kept.books.length})` }), ul);
+  for (const b of kept.books) {
+    const li = document.createElement('li'), row = document.createElement('a');   // no link: the file names the book, not a page
+    li.dataset.text = b.title.toLowerCase();
+    const day = new Date(b.due + 'T00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    row.append(Object.assign(document.createElement('span'), { textContent: b.title, translate: false }),
+      Object.assign(document.createElement('time'), { dateTime: b.due, textContent: b.due < today() ? `Overdue since ${day}` : `Due ${day}` }));
+    li.append(row); ul.append(li);
+  }
+  $('meaning').before(d);
+  if ($('find').value) $('find').oninput();
+}
+$('loansPick').onclick = () => $('loansFile').click();
+$('loansFile').onchange = async () => {
+  const f = $('loansFile').files[0]; $('loansFile').value = '';
+  if (!f) return;
+  try { await loans.set({ books: parseLoans(await f.text()), at: new Date().toLocaleDateString() }); load(); }
+  catch (e) { $('listMsg').textContent = e.message; }
+};
 // Kindle: each book's new highlights become a "Kindle highlights" chapter on its summary, or a new book.
 // A content edit, so updated_at moves and the narration rebuilds. Same title match as the Goodreads shelves.
 const norm = s => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();

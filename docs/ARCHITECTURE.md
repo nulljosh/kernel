@@ -25,7 +25,7 @@ All of it is in `web/`, except the brand kit in `brand/`. `scripts/build-site.sh
 | `outbox.js` | Saves made offline, sent when the connection returns |
 | `search.js`, `meaning.js` | Search inside chapters; search by meaning over an on-device index |
 | `voices.js`, `card.js` | Narrator choice; highlight and year share cards |
-| `kindle.js`, `epub.js`, `goodreads-export.js` | Imports: Kindle clippings and Readwise, EPUB, a Goodreads export CSV |
+| `kindle.js`, `epub.js`, `goodreads-export.js`, `loans.js` | Imports: Kindle clippings and Readwise, EPUB, a Goodreads export CSV, a library's due dates (.ics) |
 | `i18n.js`, `i18n/` | French, Spanish and German for the fixed text, by the browser's language |
 | `public-profile.js` | Someone's public profile, and your switches for yours |
 | `sw.js` | Service worker: the shelf and every book work offline |

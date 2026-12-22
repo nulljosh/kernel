@@ -38,7 +38,7 @@ No paid Workers AI or ElevenLabs plan until Kernel Pro brings in money. The icon
 History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in [docs/SHIPPING.md](docs/SHIPPING.md).
 
 ## Ingested 2026-12-17
-- [ ] (Note "Kernel") Needs library integration: refresh what is checked out and until when. iCal integration etc.?
+- [ ] (Note "Kernel") Needs library integration: refresh what is checked out and until when. iCal integration etc.? Built on the web: import a library's .ics of due dates (`web/loans.js`). Open: refreshing by itself, and the apps.
 
 ## Ingested 2026-12-19
 - [ ] (Note "Kernel") Should be a feature showing partially uploaded or summarized books. We may already have this, check first.
