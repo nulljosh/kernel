@@ -61,7 +61,27 @@ export async function epubToMarkdown(buf) {
 // pdf.js loads only when someone picks a PDF. ponytail: text PDFs only; scanned pages need the apps' on-device OCR.
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/';
 
-/** { title, markdown } for a PDF: a "## " per top-level outline entry, or ten pages at a time with no outline. Same as Ebook.swift. */
+/** [name, page] for each chapter heading near the top of a page, for a PDF with no outline. A page naming two is a contents
+ *  list, and the same one again is a running head. Same as Ebook.headings. */
+const HEADING = /^(chapter (?:\d{1,3}|[ivxl]{1,7}|(?:twenty|thirty|forty|fifty)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)|prologue|introduction|preface|foreword|epilogue|afterword)(?![\p{L}\d])(.*)$/iu;
+export function headings(pages) {
+  const out = [];
+  let last = '';
+  pages.forEach((page, p) => {
+    const found = page.split(/\r?\n/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean).flatMap((s, i) => {
+      const m = s.length < 80 && /^\p{Lu}/u.test(s) && s.match(HEADING);
+      // "Chapter 3: Home" and "Chapter 3 Home" are headings; "Chapter 3 shows that" and "Introduction to Law" are not.
+      return m && (!m[2] || /^ ?[.:\u2013\u2014-]/.test(m[2]) || (/^chapter/i.test(s) && /^ \p{Lu}/u.test(m[2]) && !s.endsWith('.'))) ? [{ key: m[1].toLowerCase(), name: s, i }] : [];
+    });
+    if (new Set(found.map(f => f.key)).size !== 1 || found[0].i > 2 || found[0].key === last) return;
+    last = found[0].key;
+    out.push([found[0].name, p]);
+  });
+  return out;
+}
+
+/** { title, markdown } for a PDF: a "## " per top-level outline entry. With no outline, per chapter heading found on the
+ *  pages, or ten pages at a time when there are none. Same as Ebook.swift. */
 export async function pdfToMarkdown(buf, name = 'Untitled') {
   const lib = await import(PDFJS + 'pdf.min.mjs');
   lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs';
@@ -73,11 +93,15 @@ export async function pdfToMarkdown(buf, name = 'Untitled') {
     try { const d = typeof o.dest === 'string' ? await doc.getDestination(o.dest) : o.dest; marks.push([o.title, await doc.getPageIndex(d[0])]); } catch {}
   }
   marks.sort((a, b) => a[1] - b[1]);
+  const all = [];
+  for (let p = 0; p < pages; p++) all.push((await (await doc.getPage(p + 1)).getTextContent()).items.map(i => i.str + (i.hasEOL ? '\n' : '')).join(''));
+  if (marks.length < 2) {
+    const found = headings(all);
+    if (found.length >= 2) marks.splice(0, marks.length, ...(found[0][1] > 0 ? [['Opening', 0]] : []), ...found);   // what comes before the first one is kept
+  }
   const parts = marks.length >= 2 ? marks.map(([t, s], i) => [t, s, i + 1 < marks.length ? marks[i + 1][1] : pages])
     : Array.from({ length: Math.ceil(pages / 10) }, (_, i) => [`Pages ${i * 10 + 1} to ${Math.min(i * 10 + 10, pages)}`, i * 10, Math.min(i * 10 + 10, pages)]);
   let md = `# ${title}\n`;
-  const all = [];
-  for (let p = 0; p < pages; p++) all.push((await (await doc.getPage(p + 1)).getTextContent()).items.map(i => i.str + (i.hasEOL ? '\n' : '')).join(''));
   const cleaned = clean(all);
   for (const [t, s, e] of parts) {
     const body = join(cleaned.slice(s, e));

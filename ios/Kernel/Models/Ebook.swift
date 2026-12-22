@@ -4,8 +4,8 @@ import Compression
 import Vision
 
 /// An EPUB (no DRM) or PDF you own becomes a book: "# Title", then "## " per section. Same EPUB rules as epub.js;
-/// a PDF uses its outline for chapters, or ten pages at a time when it has none. A page with no text layer (a scan)
-/// is read on this device with Vision. That text is the audiobook; `summarized` is the other choice, a summary per chapter.
+/// a PDF uses its outline for chapters, else the chapter headings on its pages, else ten pages at a time. A page with no
+/// text layer (a scan) is read on this device with Vision. That text is the audiobook; `summarized` is the other choice, a summary per chapter.
 /// ponytail: plain text only; images and tables are dropped.
 enum Ebook {
     struct Failure: Error { let message: String }
@@ -22,16 +22,21 @@ enum Ebook {
             t.contains("Microsoft Word") || ["", "untitled", "chapter", "book"].contains(t.trimmingCharacters(in: .whitespaces).lowercased()) ? nil : t
         } ?? url.deletingPathExtension().lastPathComponent
         var parts: [(String, Range<Int>)] = []
+        let raw = (0..<doc.pageCount).map { i in doc.page(at: i).map(pageText) ?? "" }
         let kids = { (o: PDFOutline?) in (0..<(o?.numberOfChildren ?? 0)).compactMap { o?.child(at: $0) } }
-        let marks = kids(doc.outlineRoot).flatMap { o in [o] + ((o.label ?? "").lowercased().hasPrefix("part ") ? kids(o) : []) }   // "Part I" opens into its chapters, and keeps what it says before them
+        var marks = kids(doc.outlineRoot).flatMap { o in [o] + ((o.label ?? "").lowercased().hasPrefix("part ") ? kids(o) : []) }   // "Part I" opens into its chapters, and keeps what it says before them
             .compactMap { o in o.destination?.page.map { (o.label ?? "", doc.index(for: $0)) } }
             .enumerated().sorted { ($0.element.1, $0.offset) < ($1.element.1, $1.offset) }.map(\.element)   // a Part and its first chapter can share a page
+        if marks.count < 2 {
+            let found = headings(raw)
+            if found.count >= 2 { marks = (found[0].1 > 0 ? [("Opening", 0)] : []) + found }   // what comes before the first one is kept
+        }
         if marks.count >= 2 {
             for (i, m) in marks.enumerated() { parts.append((m.0, m.1..<(i + 1 < marks.count ? marks[i + 1].1 : doc.pageCount))) }
         } else {
             for s in stride(from: 0, to: doc.pageCount, by: 10) { let e = min(s + 10, doc.pageCount); parts.append(("Pages \(s + 1) to \(e)", s..<e)) }
         }
-        let pages = clean((0..<doc.pageCount).map { i in doc.page(at: i).map(pageText) ?? "" })
+        let pages = clean(raw)
         var md = "# \(title)\n"
         for (name, r) in parts where !r.isEmpty && !skips(name) { let t = join(Array(pages[r])); if t.count >= 200 { md += "\n## \(name)\n\n\(t)\n" } }
         guard md.contains("\n## ") else { throw Failure(message: "No readable text in that PDF.") }
@@ -50,7 +55,29 @@ enum Ebook {
         return out
     }
 
-    private static let headWords: Set = ["chapter", "part", "section", "book", "unit", "lesson", "act", "scene", "day", "week", "appendix"]
+    /// (name, page) for each chapter heading near the top of a page, for a PDF with no outline. A page naming two is a
+    /// contents list, and the same one again is a running head. Same as headings in epub.js.
+    static func headings(_ pages: [String]) -> [(String, Int)] {
+        let heading = /^(chapter (?:\d{1,3}|[ivxl]{1,7}|(?:twenty|thirty|forty|fifty)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)|prologue|introduction|preface|foreword|epilogue|afterword)(?![\p{L}\d])(.*)$/.ignoresCase()
+        var out: [(String, Int)] = [], last = ""
+        for (p, page) in pages.enumerated() {
+            let lines = page.components(separatedBy: .newlines).map { $0.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            let found = lines.enumerated().compactMap { i, s -> (key: String, name: String, i: Int)? in
+                guard s.count < 80, s.first?.isUppercase == true, let m = s.firstMatch(of: heading) else { return nil }
+                // "Chapter 3: Home" and "Chapter 3 Home" are headings; "Chapter 3 shows that" and "Introduction to Law" are not.
+                let rest = m.2
+                guard rest.isEmpty || rest.contains(/^ ?[.:\u{2013}\u{2014}-]/)
+                    || (s.lowercased().hasPrefix("chapter") && rest.contains(/^ \p{Lu}/) && !s.hasSuffix(".")) else { return nil }
+                return (m.1.lowercased(), s, i)
+            }
+            guard Set(found.map(\.key)).count == 1, found[0].i <= 2, found[0].key != last else { continue }
+            last = found[0].key
+            out.append((found[0].name, p))
+        }
+        return out
+    }
+
+    private static let headWords: Set =["chapter", "part", "section", "book", "unit", "lesson", "act", "scene", "day", "week", "appendix"]
     /// "xviii" as 1,000,018, so front matter keeps its own run of pages, apart from 18.
     private static func roman(_ s: Substring) -> Int? {
         guard s.wholeMatch(of: /(xl|l?x{0,3})(ix|iv|v?i{0,3})/) != nil else { return nil }

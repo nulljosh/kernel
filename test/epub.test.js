@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
-import { clean, epubToMarkdown, reflow, section, unspoken } from '../web/epub.js';
+import { clean, epubToMarkdown, headings, reflow, section, unspoken } from '../web/epub.js';
 
 function zip(entries) {   // a minimal zip writer for the test: [name, string, deflate?]
   const parts = [], dir = []; let off = 0;
@@ -51,6 +51,19 @@ test('chunks splits at paragraphs and never goes over the cap', async () => {
   assert.ok(out.length > 1 && out.every(c => c.length <= 1000));
   assert.equal(out.join('\n\n').replace(/\s+/g, ''), text.replace(/\s+/g, ''));
   assert.ok(chunks('x'.repeat(2500), 1000).every(c => c.length <= 1000));
+});
+
+// The same pages and answer as testHeadings in KernelTests.swift.
+test('headings finds chapters, not contents lists, running heads or sentences', () => {
+  assert.deepEqual(headings([
+    'Contents\nChapter 1: Home 3\nChapter 2: Away 9',
+    'Introduction\nWhy this book.',
+    'CHAPTER ONE\nIt began.',
+    'Chapter One\nand went on.',
+    'Chapter 3 shows how this ends.\nMore.',
+    '12\nChapter 2 Away\nThen it ended.',
+    'Some text\nmore text\nand more\nChapter 9',
+  ]), [['Introduction', 1], ['CHAPTER ONE', 2], ['Chapter 2 Away', 5]]);
 });
 
 // The same pages and answer as testReflow in KernelTests.swift.

@@ -25,6 +25,21 @@ final class KernelTests: XCTestCase {
         XCTAssertEqual(lines.first?.line, "First line same paragraph.")
     }
 
+    /// The same pages and answer as the headings test in epub.test.js.
+    func testHeadings() {
+        let found = Ebook.headings([
+            "Contents\nChapter 1: Home 3\nChapter 2: Away 9",
+            "Introduction\nWhy this book.",
+            "CHAPTER ONE\nIt began.",
+            "Chapter One\nand went on.",
+            "Chapter 3 shows how this ends.\nMore.",
+            "12\nChapter 2 Away\nThen it ended.",
+            "Some text\nmore text\nand more\nChapter 9",
+        ])
+        XCTAssertEqual(found.map(\.0), ["Introduction", "CHAPTER ONE", "Chapter 2 Away"])
+        XCTAssertEqual(found.map(\.1), [1, 2, 5])
+    }
+
     /// The same pages and answer as the reflow test in epub.test.js.
     func testReflow() {
         let page = { (n: Int, body: String) in "\(n) THE BOOK\n\(body)" }
