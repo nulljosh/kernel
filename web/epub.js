@@ -82,13 +82,17 @@ export async function pdfToMarkdown(buf, name = 'Untitled') {
 /** Each page's lines without its running head, foot and page number, judged over the whole document. Two signs: the same
  *  line sits at the edge of a page one or two away, or its number climbs with the pages, like a page number does.
  *  "Chapter 3" on its own climbs too, so a heading word with a number is never dropped for that. Same as Ebook.clean. */
+const ROMAN = 1e6;   // keeps "xviii" apart from 18: front matter has its own run, and it is short
+const roman = s => /^(xl|l?x{0,3})(ix|iv|v?i{0,3})$/.test(s)
+  ? ROMAN + [...s].map(c => ({ i: 1, v: 5, x: 10, l: 50 }[c])).reduce((t, v, i, a) => t + (v < (a[i + 1] || 0) ? -v : v), 0) : null;
 export function clean(pages) {
   const lines = pages.map(p => p.split(/\r?\n/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean));
   const edges = lines.map(l => [...l.slice(0, 2), ...l.slice(2).slice(-2)]);
   const folios = (s, p) => {   // how far each number at either end of the line is from the page it is on
     if (s.length >= 80) return [];
     const a = s.match(/^[^\p{L}\d]*(\d{1,4})(?!\d)(.*)$/u), b = s.match(/^(?:.*\D)?(\d{1,4})[^\p{L}\d]*$/u);
-    return [a && [a[1], a[2]], b && [b[1], b[0].slice(0, -b[1].length)]].filter(Boolean)
+    const c = s.match(/^([ivxl]{1,7}) (.*)$/), d = s.match(/^(.*) ([ivxl]{1,7})$/);   // front matter: "xviii Foreword"
+    return [a && [+a[1], a[2]], b && [+b[1], b[0].slice(0, -b[1].length)], c && [roman(c[1]), c[2]], d && [roman(d[2]), d[1]]].filter(x => x && x[0] !== null)
       .filter(([, rest]) => !/^(chapter|part|section|book|unit|lesson|act|scene|day|week|appendix)$/.test(rest.toLowerCase().replace(/[^\p{L}\d]/gu, '')))   // "14 Chapter 2" is still a head
       .map(([n]) => n - p);
   };
@@ -97,7 +101,7 @@ export function clean(pages) {
   const enough = Math.max(3, Math.floor(pages.length / 10)), same = edges.map(e => new Set(e.map(s => s.toLowerCase())));
   return lines.map((l, p) => l.filter((s, i) => {
     if ((i >= 2 && i < l.length - 2) || s.length >= 80) return true;
-    return !([-2, -1, 1, 2].some(d => same[p + d]?.has(s.toLowerCase())) || folios(s, p).some(o => climbs.get(o) >= enough) || /^[ivxl]{1,7}$/.test(s));
+    return !([-2, -1, 1, 2].some(d => same[p + d]?.has(s.toLowerCase())) || folios(s, p).some(o => climbs.get(o) >= (o > ROMAN / 2 ? 3 : enough)) || /^[ivxl]{1,7}$/.test(s));
   }));
 }
 

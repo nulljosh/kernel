@@ -216,9 +216,10 @@ final class LibraryWalk: XCTestCase {
     /// Continue my book (Siri): the library opens the book you are partway through. Silent in screenshot runs.
     func testContinueMyBook() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library", "UITEST_CONTINUE"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "home", "UITEST_CONTINUE"]
         app.launch()
         XCTAssertTrue(app.staticTexts["The Art of War"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.buttons["Mark finished"].firstMatch.waitForExistence(timeout: 10), "opens the book itself, from any tab")
         sleep(2)
         saveTo("continue-my-book", XCUIScreen.main.screenshot())
     }

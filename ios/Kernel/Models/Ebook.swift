@@ -50,6 +50,14 @@ enum Ebook {
         return out
     }
 
+    private static let headWords: Set = ["chapter", "part", "section", "book", "unit", "lesson", "act", "scene", "day", "week", "appendix"]
+    /// "xviii" as 1,000,018, so front matter keeps its own run of pages, apart from 18.
+    private static func roman(_ s: Substring) -> Int? {
+        guard s.wholeMatch(of: /(xl|l?x{0,3})(ix|iv|v?i{0,3})/) != nil else { return nil }
+        let v = s.map { ["i": 1, "v": 5, "x": 10, "l": 50][$0] ?? 0 }
+        return v.indices.reduce(1_000_000) { $0 + ($1 + 1 < v.count && v[$1] < v[$1 + 1] ? -v[$1] : v[$1]) }
+    }
+
     /// Each page's lines without its running head, foot and page number, judged over the whole document. Two signs: the same
     /// line sits at the edge of a page one or two away, or its number climbs with the pages, like a page number does.
     /// "Chapter 3" on its own climbs too, so a heading word with a number is never dropped for that. Same as clean in epub.js.
@@ -62,7 +70,13 @@ enum Ebook {
             for m in [s.firstMatch(of: /^[^\p{L}\d]*(\d{1,4})(?!\d)(.*)$/)?.output, s.firstMatch(of: /^(?:.*\D)?(\d{1,4})[^\p{L}\d]*$/).map({ ($0.0, $0.1, $0.0.dropLast($0.1.count)) })] {
                 guard let m, let n = Int(m.1) else { continue }
                 let rest = String(m.2).lowercased().filter { $0.isLetter || $0.isNumber }   // "14 Chapter 2" is still a head
-                if !["chapter", "part", "section", "book", "unit", "lesson", "act", "scene", "day", "week", "appendix"].contains(rest) { out.append(n - p) }
+                if !Self.headWords.contains(rest) { out.append(n - p) }
+            }
+            // Front matter: "xviii Foreword" or "Foreword xix".
+            for m in [s.firstMatch(of: /^([ivxl]{1,7}) (.*)$/)?.output, s.firstMatch(of: /^(.*) ([ivxl]{1,7})$/).map({ ($0.0, $0.2, $0.1) })] {
+                guard let m, let n = Self.roman(m.1) else { continue }
+                let rest = String(m.2).lowercased().filter { $0.isLetter || $0.isNumber }
+                if !Self.headWords.contains(rest) { out.append(n - p) }
             }
             return out
         }
@@ -74,7 +88,7 @@ enum Ebook {
                 guard i < 2 || i >= l.count - 2, s.count < 80 else { return true }
                 let k = s.lowercased()
                 return !([p - 2, p - 1, p + 1, p + 2].contains { same.indices.contains($0) && same[$0].contains(k) }
-                    || folios(s, p).contains { climbs[$0, default: 0] >= enough } || s.wholeMatch(of: /[ivxl]{1,7}/) != nil)
+                    || folios(s, p).contains { climbs[$0, default: 0] >= ($0 > 500_000 ? 3 : enough) } || s.wholeMatch(of: /[ivxl]{1,7}/) != nil)
             }.map(\.element)
         }
     }

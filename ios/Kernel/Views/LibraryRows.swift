@@ -122,3 +122,30 @@ struct ShelfSection: View {
         }
     }
 }
+
+/// One of your books: cover, title, and what it is or where you are in it.
+struct SummaryRow: View {
+    let entry: SummaryEntry
+    let store: DataStore
+    var query = ""
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Thumb(url: store.cover(for: entry))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(entry.title).font(.kernel(.body))
+                Group {
+                    if let pos = entry.listen?.pos, entry.started { Text("Resume · Ch \(pos.ch + 1) · \(duration(minutes(entry.content)))") }
+                    else if entry.full { Text("Audiobook · \(duration(minutes(entry.content)))") }
+                    else { Text("Summary · \(duration(minutes(entry.content)))") }
+                }
+                .font(.kernel(.footnote)).foregroundStyle(.secondary)
+                // Where a search matched inside the book: chapter and the line, cut around the words.
+                if let f = findLine(entry.content, query, full: entry.full) {
+                    Text("Ch \(f.ch + 1) · \(snippet(f.text, query))").font(.kernel(.footnote)).foregroundStyle(.secondary).lineLimit(2)
+                }
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}

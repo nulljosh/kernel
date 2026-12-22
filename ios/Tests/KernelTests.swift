@@ -44,6 +44,9 @@ final class KernelTests: XCTestCase {
         let out = Ebook.reflow([12, 13, 14, 15].map { "\($0 % 2 == 1 ? "THE CHAPTER \($0)" : "\($0) THE BOOK")\n\(body)" })
         let mixed = Ebook.reflow([14, 15, 16, 17].map { "\($0 % 2 == 1 ? "Objects \($0)" : "\($0) Chapter 2")\n\(body)" })
         XCTAssertFalse(mixed.contains("Chapter 2"), mixed)
+        let front = Ebook.reflow(["xiv Foreword", "Foreword xv", "xvi Foreword", "Foreword xvii"].enumerated().map { "\($1)\n\(body) \($0)a" })
+        XCTAssertFalse(front.contains("Foreword"), front)
+        XCTAssertTrue(Ebook.reflow(["i am the first line\n\(body)", "\(body) b", "\(body) c"]).contains("i am the first line"))
         XCTAssertFalse(out.contains("THE CHAPTER") || out.contains("THE BOOK") || out.contains("14"), out)
     }
     func testWholeBookSearchAndMarks() {

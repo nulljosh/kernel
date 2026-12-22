@@ -77,7 +77,8 @@ struct LibraryView: View {
                     .tabItem { Label("Home", systemImage: "house") }
                     page("library") { NavigationStack { iosList } }
                         .tabItem { Label("Library", systemImage: "books.vertical") }
-                    page("settings") { AccountView(auth: auth, store: store, inTab: true) }
+                    // Built fresh on each visit, and for each account: a typed password or DELETE never waits there.
+                    page("settings") { if tab == "settings" { AccountView(auth: auth, store: store, inTab: true).id(auth.user?.id) } }
                         .tabItem { Label("Settings", systemImage: "gearshape") }
                 }
             }
@@ -85,7 +86,13 @@ struct LibraryView: View {
         }
         .sheet(isPresented: $showAccount) { AccountView(auth: auth, store: store) }
         // Signing in from the first-run pages or the Sign in button lands on your summaries, not on Settings.
-        .onChange(of: auth.isSignedIn) { was, now in if !was && now && !CommandLine.flag("UITEST_ACCOUNT") { showAccount = false } }
+        .onChange(of: auth.isSignedIn) { was, now in
+            guard !was && now && !CommandLine.flag("UITEST_ACCOUNT") else { return }
+            showAccount = false
+            #if os(iOS)
+            if tab == "settings" { tab = "home" }
+            #endif
+        }
         .task(id: NoteTap.shared.slug) {   // a tapped reminder: open its book
             guard let s = NoteTap.shared.slug else { return }
             NoteTap.shared.slug = nil
@@ -355,29 +362,9 @@ struct LibraryView: View {
     @ViewBuilder
     private func bookLink(_ entry: SummaryEntry) -> some View {
         #if os(macOS)
-        summaryRow(entry).tag(entry.slug).contextMenu { Button("Open in New Window") { openWindow(id: "book", value: entry.slug) } }
+        SummaryRow(entry: entry, store: store, query: query).tag(entry.slug).contextMenu { Button("Open in New Window") { openWindow(id: "book", value: entry.slug) } }
         #else
-        NavigationLink { SummaryDetailView(slug: entry.slug, store: store, find: query) } label: { summaryRow(entry) }
+        NavigationLink { SummaryDetailView(slug: entry.slug, store: store, find: query) } label: { SummaryRow(entry: entry, store: store, query: query) }
         #endif
-    }
-
-    private func summaryRow(_ entry: SummaryEntry) -> some View {
-        HStack(spacing: 14) {
-            Thumb(url: store.cover(for: entry))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(entry.title).font(.kernel(.body))
-                Group {
-                    if let pos = entry.listen?.pos, entry.started { Text("Resume · Ch \(pos.ch + 1) · \(duration(minutes(entry.content)))") }
-                    else if entry.full { Text("Audiobook · \(duration(minutes(entry.content)))") }
-                    else { Text("Summary · \(duration(minutes(entry.content)))") }
-                }
-                .font(.kernel(.footnote)).foregroundStyle(.secondary)
-                // Where a search matched inside the book: chapter and the line, cut around the words.
-                if let f = findLine(entry.content, query, full: entry.full) {
-                    Text("Ch \(f.ch + 1) · \(snippet(f.text, query))").font(.kernel(.footnote)).foregroundStyle(.secondary).lineLimit(2)
-                }
-            }
-        }
-        .padding(.vertical, 2)
     }
 }

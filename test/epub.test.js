@@ -69,6 +69,10 @@ test('clean judges heads over the whole document and leaves real text alone', ()
   assert.ok(!/THE (CHAPTER|BOOK)|1[2-5]/.test(out), out);
   // a page number beside "Chapter 2" is a head, on every page it sits on
   assert.ok(!/Chapter 2/.test(reflow([14, 15, 16, 17].map(n => `${n % 2 ? `Objects ${n}` : `${n} Chapter 2`}\n${body}`))));
+  // front matter: roman numerals climb too, and a sentence that opens with one stays
+  const front = reflow([14, 15, 16, 17].map((n, i) => `${['xiv Foreword', 'Foreword xv', 'xvi Foreword', 'Foreword xvii'][i]}\n${body} ${n}a`));
+  assert.ok(!/Foreword|xv/.test(front), front);
+  assert.ok(reflow([`i am the first line\n${body}`, `${body} b`, `${body} c`]).includes('i am the first line'));
   // "Exercises" once a chapter is a heading, not a head
   assert.equal(clean(Array.from({ length: 30 }, (_, i) => `${i % 10 ? 'x' + i : 'Exercises'}\n${body} ${'abcdefghijklmnopqrstuvwxyzABCDEF'[i]}`)).flat().filter(l => l === 'Exercises').length, 3);
 });
