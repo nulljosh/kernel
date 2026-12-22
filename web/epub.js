@@ -61,7 +61,10 @@ export async function epubToMarkdown(buf) {
 // pdf.js loads only when someone picks a PDF. ponytail: text PDFs only; scanned pages need the apps' on-device OCR.
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/';
 
-/** { title, markdown } for a PDF: a "## " per top-level outline entry, or ten pages at a time with no outline. Same as Ebook.swift. */
+/** A "Chapter 3" or "Chapter iv" starting a short line that is not a sentence. Same as Ebook.isChapter. */
+export const isChapter = s => s.length < 60 && !s.endsWith('.') && /^chapter (\d{1,3}|[ivxl]{1,6})(?![\p{L}\d])/iu.test(s);
+
+/** { title, markdown } for a PDF: a "## " per top-level outline entry, or else per "Chapter N" line, or ten pages at a time when it has neither. Same as Ebook.swift. */
 export async function pdfToMarkdown(buf, name = 'Untitled') {
   const lib = await import(PDFJS + 'pdf.min.mjs');
   lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs';
@@ -73,12 +76,15 @@ export async function pdfToMarkdown(buf, name = 'Untitled') {
     try { const d = typeof o.dest === 'string' ? await doc.getDestination(o.dest) : o.dest; marks.push([o.title, await doc.getPageIndex(d[0])]); } catch {}
   }
   marks.sort((a, b) => a[1] - b[1]);
-  const parts = marks.length >= 2 ? marks.map(([t, s], i) => [t, s, i + 1 < marks.length ? marks[i + 1][1] : pages])
-    : Array.from({ length: Math.ceil(pages / 10) }, (_, i) => [`Pages ${i * 10 + 1} to ${Math.min(i * 10 + 10, pages)}`, i * 10, Math.min(i * 10 + 10, pages)]);
-  let md = `# ${title}\n`;
   const all = [];
   for (let p = 0; p < pages; p++) all.push((await (await doc.getPage(p + 1)).getTextContent()).items.map(i => i.str + (i.hasEOL ? '\n' : '')).join(''));
   const cleaned = clean(all);
+  // No outline: a "Chapter N" line near the top of a page starts a chapter.
+  const heads = cleaned.flatMap((l, p) => l.slice(0, 3).filter(isChapter).map(h => [h, p]));
+  const found = marks.length >= 2 ? marks : heads;
+  const parts = found.length >= 2 ? found.map(([t, s], i) => [t, s, i + 1 < found.length ? found[i + 1][1] : pages])
+    : Array.from({ length: Math.ceil(pages / 10) }, (_, i) => [`Pages ${i * 10 + 1} to ${Math.min(i * 10 + 10, pages)}`, i * 10, Math.min(i * 10 + 10, pages)]);
+  let md = `# ${title}\n`;
   for (const [t, s, e] of parts) {
     const body = join(cleaned.slice(s, e));
     if (body.length >= 200 && !skips(t)) md += `\n## ${t}\n\n${body}\n`;

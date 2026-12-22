@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
-import { clean, epubToMarkdown, reflow, section, unspoken } from '../web/epub.js';
+import { clean, epubToMarkdown, isChapter, reflow, section, unspoken } from '../web/epub.js';
 
 function zip(entries) {   // a minimal zip writer for the test: [name, string, deflate?]
   const parts = [], dir = []; let off = 0;
@@ -42,6 +42,14 @@ test('epubToMarkdown follows the spine and skips the cover', async () => {
   assert.match(markdown, /^# My Book\n\n## Start\n\nThis paragraph/);
   assert.match(markdown, /\n## Section 1\n\nThis paragraph/);
   assert.doesNotMatch(markdown, /Cover/);
+});
+
+test('a PDF with no outline starts a chapter at a "Chapter N" line, not at a sentence', () => {
+  assert.ok(isChapter('Chapter 3'));
+  assert.ok(isChapter('CHAPTER iv Pricing'));
+  assert.ok(!isChapter('Chapter 3 shows that the price rises.'));
+  assert.ok(!isChapter('Chapterhouse 4'));
+  assert.ok(!isChapter('Chapter in the sun'));
 });
 
 test('chunks splits at paragraphs and never goes over the cap', async () => {
