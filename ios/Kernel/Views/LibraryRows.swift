@@ -91,3 +91,34 @@ struct FilterRow: View {
         .onAppear { if current != "all" { row.scrollTo(current, anchor: .center) } } }   // the one in use starts in sight
     }
 }
+
+/// One Goodreads shelf, folded: tap the header to open it.
+struct ShelfSection: View {
+    let label: String
+    let books: [DataStore.GoodreadsBook]
+    let open: Bool
+    let store: DataStore
+    let toggle: () -> Void
+    private static let icon = ["Currently reading": "book", "Read on Goodreads, not here yet": "checkmark.circle", "Want to read": "bookmark"]
+
+    var body: some View {
+        Section {
+            if open { ForEach(books) { GoodreadsRow(book: $0, store: store) } }
+        } header: {
+            Button { withAnimation(.snappy) { toggle() } } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: Self.icon[label] ?? "books.vertical").foregroundStyle(.secondary)
+                    Text(label)
+                    Text("\(books.count)").monospacedDigit().foregroundStyle(.secondary)
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.kernel(.caption, weight: .semibold)).foregroundStyle(.tertiary)
+                        .rotationEffect(.degrees(open ? 90 : 0))
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(label), \(books.count) books")
+            .accessibilityHint(open ? "Hides the shelf" : "Shows the shelf")
+        }
+    }
+}

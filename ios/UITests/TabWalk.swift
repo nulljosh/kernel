@@ -1,0 +1,40 @@
+import XCTest
+
+/// Saves a shot under the host's SHOTS_DIR. Shared by every walk.
+func saveTo(_ name: String, _ shot: XCUIScreenshot) {
+    let dir = ProcessInfo.processInfo.environment["SHOTS_DIR"] ?? NSTemporaryDirectory()
+    try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+    try? shot.pngRepresentation.write(to: URL(fileURLWithPath: "\(dir)/\(name).png"))
+}
+
+/// The iPhone's tabs, and what lives on Home.
+@MainActor
+final class TabWalk: XCTestCase {
+    /// Home and Settings; the Library tab is in PreviewScreenshot.testReadme. The iPad has a sidebar instead.
+    func testTabs() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_SNAPSHOT"]
+        app.launch()
+        guard app.tabBars.buttons["Home"].waitForExistence(timeout: 15) else { return }
+        sleep(5)
+        for tab in ["Home", "Settings"] {
+            app.tabBars.buttons[tab].tap(); sleep(3)
+            saveTo(tab, XCUIScreen.main.screenshot())
+        }
+    }
+
+    /// The weekly goal ring on Home, then the goal picker in Account.
+    func testWeeklyGoal() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "home", "UITEST_SNAPSHOT", "-kernel.goal", "60"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["38 of 60 min"].firstMatch.waitForExistence(timeout: 15))
+        sleep(1)
+        saveTo("goal-library", XCUIScreen.main.screenshot())
+        (app.tabBars.buttons["Settings"].exists ? app.tabBars.buttons["Settings"] : app.buttons["Account"].firstMatch).tap()
+        let goal = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Weekly goal'")).firstMatch
+        for _ in 0..<6 where !goal.isHittable { app.swipeUp() }
+        sleep(1)
+        saveTo("goal-account", XCUIScreen.main.screenshot())
+    }
+}

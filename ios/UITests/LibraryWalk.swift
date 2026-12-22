@@ -7,7 +7,7 @@ final class LibraryWalk: XCTestCase {
     /// Search inside the books: the matching line under the row, a Found row on the book, the chapter opened at that line.
     func testSearch() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library"]
         app.launch()
         sleep(4)
         app.swipeDown()
@@ -29,7 +29,7 @@ final class LibraryWalk: XCTestCase {
     /// The end of the library clears the player bar, on iPhone and iPad.
     func testPlayerRoom() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_PLAYER", "-kernel.onboarded", "YES"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_PLAYER", "-kernel.onboarded", "YES", "-kernel.tab", "home"]
         app.launch()
         let bar = app.buttons["Back 15 seconds"].firstMatch
         XCTAssertTrue(bar.waitForExistence(timeout: 15))
@@ -43,7 +43,7 @@ final class LibraryWalk: XCTestCase {
     /// Collections: put a book in a new one from its page, then the library groups it.
     func testCollections() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library"]
         app.launch()
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Data Science'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 15)); row.tap()
@@ -65,7 +65,7 @@ final class LibraryWalk: XCTestCase {
     /// Sort and filter: shortest first, then only the books in progress.
     func testSortFilter() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES"]   // no -kernel.sort here: an argument would pin the setting
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library"]   // no -kernel.sort here: an argument would pin the setting
         app.launch()
         // The toolbar redraws after each pick, so wait for the menu and the item every time (CI's simulator is slower).
         func sort(_ item: String) {
@@ -93,7 +93,7 @@ final class LibraryWalk: XCTestCase {
     /// Search by meaning: words that are not in the book still find the line that means it. On the device, no network.
     func testMeaning() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library"]
         app.launch()
         sleep(4)
         app.swipeDown()
@@ -107,7 +107,7 @@ final class LibraryWalk: XCTestCase {
     /// Highlights across books, and one shared as a card (the share sheet, nothing sent).
     func testHighlightsPage() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "home"]
         app.launch()
         let open = app.buttons["Highlights"].firstMatch
         XCTAssertTrue(open.waitForExistence(timeout: 15)); open.tap()
@@ -127,7 +127,7 @@ final class LibraryWalk: XCTestCase {
     /// Today's five at the top of the library; Done hides it until tomorrow.
     func testTodaysFive() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.reviewed", ""]
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "home", "-kernel.reviewed", ""]
         app.launch()
         XCTAssertTrue(app.staticTexts["Today's five"].waitForExistence(timeout: 15))
         sleep(2)
@@ -137,7 +137,7 @@ final class LibraryWalk: XCTestCase {
     /// Your note under a chapter. Never presses Listen.
     func testChapterNote() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library"]
         app.launch()
         let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Data Science'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 15)); book.tap()
@@ -153,7 +153,7 @@ final class LibraryWalk: XCTestCase {
     /// Add this book on a Goodreads row opens Add a book with the title filled in.
     func testSummarizeFromGoodreads() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library"]
         app.launch()
         let row = app.staticTexts["The Man Who Solved the Market"].firstMatch   // no Goodreads link in screenshot data, so it is text, not a button
         for _ in 0..<5 where !row.isHittable { app.swipeUp() }   // on screen, not only in the list
@@ -170,7 +170,7 @@ final class LibraryWalk: XCTestCase {
     /// Your reading at the bottom of the library: the counts, and Goodreads books by year.
     func testReadingStats() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "home"]
         app.launch()
         let header = app.staticTexts["Your reading"].firstMatch
         for _ in 0..<8 where !header.isHittable { app.swipeUp() }
@@ -182,7 +182,7 @@ final class LibraryWalk: XCTestCase {
     /// Add a book offers Import Kindle or Readwise highlights, which opens the file picker (nothing is picked).
     func testKindleImport() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "UITEST_SIGNED_IN"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library", "UITEST_SIGNED_IN"]
         app.launch()
         let row = app.staticTexts["The Man Who Solved the Market"].firstMatch
         for _ in 0..<5 where !row.isHittable { app.swipeUp() }   // on screen, not only in the list
@@ -200,7 +200,7 @@ final class LibraryWalk: XCTestCase {
     /// Add a book can keep a PDF word for word instead of summarizing each chapter.
     func testImportWordForWord() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.importSummarize", "NO"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library", "-kernel.importSummarize", "NO"]
         app.launch()
         let row = app.staticTexts["The Man Who Solved the Market"].firstMatch
         for _ in 0..<5 where !row.isHittable { app.swipeUp() }   // on screen, not only in the list
@@ -216,7 +216,7 @@ final class LibraryWalk: XCTestCase {
     /// Continue my book (Siri): the library opens the book you are partway through. Silent in screenshot runs.
     func testContinueMyBook() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "UITEST_CONTINUE"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library", "UITEST_CONTINUE"]
         app.launch()
         XCTAssertTrue(app.staticTexts["The Art of War"].waitForExistence(timeout: 15))
         sleep(2)
@@ -226,7 +226,7 @@ final class LibraryWalk: XCTestCase {
     /// The command palette (⌘K on a Mac or an iPad keyboard), opened at launch for the shot, filtered to one book.
     func testCommandPalette() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "UITEST_PALETTE"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library", "UITEST_PALETTE"]
         app.launch()
         let field = app.textFields["Find a book or action"].firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 15))
@@ -244,7 +244,7 @@ final class LibraryWalk: XCTestCase {
     /// library's own Storage row sits at the foot of the sidebar).
     func testStorage() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_ACCOUNT", "-kernel.onboarded", "YES"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_ACCOUNT", "-kernel.onboarded", "YES", "-kernel.tab", "home"]
         app.launch()
         let open = app.buttons["Storage on this device"].firstMatch
         XCTAssertTrue(app.staticTexts["Listening"].waitForExistence(timeout: 10))
@@ -258,7 +258,7 @@ final class LibraryWalk: XCTestCase {
     /// Sleep timer set to 15 minutes from the player bar menu: the menu then says when it pauses and that a shake adds ten. Never presses Play.
     func testSleepNote() {
         let app = XCUIApplication()
-        app.launchArguments += ["-kernel.onboarded", "YES", "UITEST_PLAYER"]
+        app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library", "UITEST_PLAYER"]
         app.launch()
         let speed = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Speed'")).firstMatch
         XCTAssertTrue(speed.waitForExistence(timeout: 15)); speed.tap()
@@ -275,7 +275,7 @@ final class LibraryWalk: XCTestCase {
     /// The largest accessibility text size: the library, a book and a chapter should wrap, never clip.
     func testLargestText() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         app.launch()
         sleep(6)
         saveTo("ax-library", XCUIScreen.main.screenshot())
@@ -291,7 +291,7 @@ final class LibraryWalk: XCTestCase {
     /// The interface in French: the library and Storage, with the books themselves left as written.
     func testFrench() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library", "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Résumés"].waitForExistence(timeout: 10))
         sleep(3)
@@ -319,7 +319,7 @@ final class LibraryWalk: XCTestCase {
     /// Account, signed in (mocked): profile, Listening, Goodreads, Notifications, Data, then credentials.
     func testAccountSections() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_ACCOUNT", "UITEST_ERRORLOG", "-kernel.onboarded", "YES"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_ACCOUNT", "UITEST_ERRORLOG", "-kernel.onboarded", "YES", "-kernel.tab", "library"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Listening"].waitForExistence(timeout: 10))
         sleep(1)
@@ -334,7 +334,7 @@ final class LibraryWalk: XCTestCase {
     /// Reading with no audio: scroll a chapter, wait, go back, and the chapter offers Resume. Never presses Play.
     func testReadingPlace() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.show", "all"]   // another walk may have left a filter on
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library", "-kernel.show", "all"]   // another walk may have left a filter on
         app.launch()
         let find = app.searchFields.firstMatch
         XCTAssertTrue(find.waitForExistence(timeout: 15)); find.tap(); find.typeText("Feng")
@@ -358,7 +358,7 @@ final class LibraryWalk: XCTestCase {
 
     private func readerShot(_ theme: String) {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-spine-theme", theme, "-kernel.show", "all"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library", "-spine-theme", theme, "-kernel.show", "all"]
         app.launch()
         let find = app.searchFields.firstMatch
         XCTAssertTrue(find.waitForExistence(timeout: 15)); find.tap(); find.typeText("Feng")
@@ -373,7 +373,7 @@ final class LibraryWalk: XCTestCase {
     /// Connections: long-press a highlight, and the same idea elsewhere in your books comes up. Never presses Play.
     func testConnections() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "home"]
         app.launch()
         let open = app.buttons["Highlights"].firstMatch
         XCTAssertTrue(open.waitForExistence(timeout: 15)); open.tap()
@@ -389,7 +389,7 @@ final class LibraryWalk: XCTestCase {
     /// The Home Screen widgets (Continue, and Continue with the week), drawn in the app at their real sizes.
     func testWidgets() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_WIDGETS", "-kernel.onboarded", "YES"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_WIDGETS", "-kernel.onboarded", "YES", "-kernel.tab", "library"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Continue"].firstMatch.waitForExistence(timeout: 10))
         sleep(1)
@@ -399,7 +399,7 @@ final class LibraryWalk: XCTestCase {
     /// Share to Kernel: the sheet Safari shows, drawn in the app (a test cannot open another app's share sheet).
     func testShareSheet() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_SHARE", "-kernel.onboarded", "YES"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_SHARE", "-kernel.onboarded", "YES", "-kernel.tab", "library"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Save to Kernel"].waitForExistence(timeout: 10))
         sleep(1)
@@ -409,7 +409,7 @@ final class LibraryWalk: XCTestCase {
     /// Mark Read on Goodreads: the book's own Goodreads page inside Kernel, where Goodreads' button does the marking.
     func testGoodreadsBookPage() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_GOODREADS_PAGE", "-kernel.onboarded", "YES"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_GOODREADS_PAGE", "-kernel.onboarded", "YES", "-kernel.tab", "library"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Goodreads"].waitForExistence(timeout: 10))
         sleep(6)   // the page loads from goodreads.com
@@ -419,7 +419,7 @@ final class LibraryWalk: XCTestCase {
     /// Key ideas on a book, then a chapter's "In short" and a quiz answered once. All from the summary's own text.
     func testStudy() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.show", "all"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library", "-kernel.show", "all"]
         app.launch()
         let find = app.searchFields.firstMatch
         XCTAssertTrue(find.waitForExistence(timeout: 15)); find.tap(); find.typeText("Feng")
@@ -436,11 +436,5 @@ final class LibraryWalk: XCTestCase {
         XCTAssertTrue(quiz.waitForExistence(timeout: 5)); quiz.tap(); sleep(1)
         app.swipeUp(); sleep(1)
         saveTo("chapter-end", XCUIScreen.main.screenshot())
-    }
-
-    private func saveTo(_ name: String, _ shot: XCUIScreenshot) {
-        let dir = ProcessInfo.processInfo.environment["SHOTS_DIR"] ?? NSTemporaryDirectory()
-        try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
-        try? shot.pngRepresentation.write(to: URL(fileURLWithPath: "\(dir)/\(name).png"))
     }
 }

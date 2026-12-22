@@ -11,6 +11,7 @@ struct AccountView: View {
     @Environment(\.colorScheme) private var colorScheme
     let auth: AuthStore
     let store: DataStore
+    var inTab = false   // the iPhone's Settings tab: nothing to close, and it leaves room for the player
     @Environment(\.dismiss) private var dismiss
 
     @State private var email = ""
@@ -102,7 +103,7 @@ struct AccountView: View {
                     // as single truncated lines. Grouped scrolls and wraps, the way iOS already does.
                     .formStyle(.grouped)
                     #endif
-                    .navigationTitle("Account")
+                    .navigationTitle(Text(inTab ? "Settings" as LocalizedStringKey : "Account"))
                     .sheet(isPresented: $showGoodreads) {
                         GoodreadsSignIn {
                             // Signed in: link the profile too (photo, quote) if it was not linked yet, then refresh the shelves.
@@ -119,10 +120,9 @@ struct AccountView: View {
             }
             #if os(iOS)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
-                }
+                if !inTab { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
             }
+            .roomForPlayer()
             #endif
             .disabled(busy)
         }

@@ -25,7 +25,7 @@ jobs:
             TEST_RUNNER_SHOTS_DIR="$PWD/shots/$look" xcodebuild test -project Kernel.xcodeproj -scheme Kernel -destination "platform=iOS Simulator,name=$name" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO \
               -test-timeouts-enabled YES -default-test-execution-time-allowance 180 \
               -only-testing:KernelTests -only-testing:$T/testReadme -only-testing:$T/testOnboardingWalk -only-testing:$T/testNowPlaying -only-testing:$T/testSampleRead \
-              -only-testing:KernelUITests/LibraryWalk/testImportWordForWord -only-testing:KernelUITests/LibraryWalk/testPlayerRoom 2>&1 | tee -a shots/log.txt | grep -E "error:|Test Case.*(passed|failed)|TEST" || true
+              -only-testing:KernelUITests/LibraryWalk/testImportWordForWord -only-testing:KernelUITests/LibraryWalk/testPlayerRoom -only-testing:KernelUITests/TabWalk 2>&1 | tee -a shots/log.txt | grep -E "error:|Test Case.*(passed|failed)|TEST" || true
           done
       - uses: actions/upload-artifact@v4
         if: always()
