@@ -1,24 +1,26 @@
 # Product Hunt
 
+Page: https://www.producthunt.com/products/bookrank (the slug keeps the old name)
+
 Name: Kernel
 
-Tagline (47): Chapter summaries of your books, read or heard
+Tagline (38): Turn the books you own into audiobooks
 
-Description (160): Every chapter of the books you own as a short summary you read or hear. Highlights, search by meaning, offline. Web, iPhone and Mac.
+Description: Add a PDF or EPUB you own and Kernel reads it to you, word for word, lighting up each word as you hear it. It keeps your place and works offline. Short on time? Ask for a summary of each chapter. On the web, iPhone, iPad and Mac.
 
 Topics: Books, Productivity, Education
 
-Pricing: Free.
+Pricing: Free options (Kernel Pro has the natural voices).
 
 Links
 Web: https://kernel.jaybulb.com
 App Store: https://apps.apple.com/app/id6792376485
-GitHub: https://github.com/nulljosh/bookrank
+GitHub: https://github.com/nulljosh/kernel
 
 ## First comment
 
 Hi, I'm Josh, I built Kernel.
 
-I forget most of what I read. Kernel keeps each chapter of a book I own as a short summary, private to my account, and reads it to me in a natural voice. Five highlights come back each day, search finds a line by meaning, and the whole book fits on one page. It works offline on the web, iPhone, iPad and Mac.
+I own a lot of books I never get to. Kernel turns a PDF or EPUB into an audiobook, word for word, and lights up each word as it reads. Page numbers and running heads are left out, and scanned pages work too. If I only have a few minutes, I ask for the short version of a chapter instead.
 
-Free. Happy to answer anything.
+It works offline on the web, iPhone, iPad and Mac, and only you can see your books. Happy to answer anything.
