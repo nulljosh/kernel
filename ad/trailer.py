@@ -163,6 +163,7 @@ def score(path):
         if i % 8 == 0: [put(b, keys(n), .09, p) for n, p in zip(c, (-.4, -.1, .2, .5))]
     put(last, kick, .5)
     for n, p in zip((31, 43, 55, 59, 62, 67, 71, 74), np.linspace(-.6, .6, 8)): put(last, keys(n, 6.2), .13, p)
+    for n in (43, 55, 59, 62, 67): put(last, pad(n, 6.2), .05)   # holds the chord under the name, to the last frame
     for i, n in enumerate((67, 71, 74, 79, 83)): put(last + 1 + i * .5, pluck(n, 2.4), .09, .4 * math.sin(i * 2))
     wet = out.copy()                                      # a small room
     for ms, g in ((31, .22), (47, .18), (71, .14), (109, .10), (163, .07)): d = int(ms * R / 1000); wet[d:] += out[:-d, ::-1] * g
