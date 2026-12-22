@@ -24,6 +24,7 @@ Against Audible, Apple Books, Speechify, ElevenReader, Libby, BookPlayer, Bound 
 Built rows are in `docs/roadmap-19.md`, `docs/roadmap-20.md` and `docs/roadmap-rows-built.md`.
 
 ## Finish 20.3.0 (left 2026-12-21, late)
+- [ ] First: run on 7299c2b had one failure, so 20.3.0 was NOT submitted. `LibraryWalk.testHighlightsPage` (line 124): the share button on Highlights is not hittable. iPad, dark, screens and Mac jobs passed. Build 202612212339 is on TestFlight.
 - [ ] Mac, before 20.3.0 goes in: the login is lost on restart. The keychain refuses Kernel's reads and saves with -34018 (no application-identifier), though codesign shows the entitlement; seen on a local Debug build, not checked on a store build. `KeychainHelper.save` also hides the error.
 - [ ] Mac: Command-comma opens Settings, and the profile button moves from the top of the sidebar to the bottom (Joshua, 2026-12-21).
 - [ ] Goodreads sign-in on a real account is still unconfirmed, iPhone and Mac.
