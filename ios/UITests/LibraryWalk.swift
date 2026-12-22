@@ -156,9 +156,11 @@ final class LibraryWalk: XCTestCase {
         app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES"]
         app.launch()
         let row = app.staticTexts["The Man Who Solved the Market"].firstMatch   // no Goodreads link in screenshot data, so it is text, not a button
-        for _ in 0..<5 where !row.exists { app.swipeUp() }
+        for _ in 0..<5 where !row.isHittable { app.swipeUp() }   // on screen, not only in the list
         XCTAssertTrue(row.waitForExistence(timeout: 10)); row.press(forDuration: 1.2)
-        app.buttons["Add this book"].firstMatch.tap()
+        let add = app.buttons["Add this book"].firstMatch
+        if !add.waitForExistence(timeout: 5) { row.press(forDuration: 1.2) }   // a slow runner can miss the first press
+        add.tap()
         XCTAssertTrue(app.textFields["Book title"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.textFields["Book title"].value as? String, "The Man Who Solved the Market")
         sleep(1)
@@ -183,9 +185,11 @@ final class LibraryWalk: XCTestCase {
         app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "UITEST_SIGNED_IN"]
         app.launch()
         let row = app.staticTexts["The Man Who Solved the Market"].firstMatch
-        for _ in 0..<5 where !row.exists { app.swipeUp() }
+        for _ in 0..<5 where !row.isHittable { app.swipeUp() }   // on screen, not only in the list
         XCTAssertTrue(row.waitForExistence(timeout: 10)); row.press(forDuration: 1.2)
-        app.buttons["Add this book"].firstMatch.tap()
+        let add = app.buttons["Add this book"].firstMatch
+        if !add.waitForExistence(timeout: 5) { row.press(forDuration: 1.2) }   // a slow runner can miss the first press
+        add.tap()
         let kindle = app.buttons["Import Kindle or Readwise highlights"].firstMatch
         for _ in 0..<3 where !kindle.isHittable { app.swipeUp() }
         XCTAssertTrue(kindle.waitForExistence(timeout: 5))
@@ -199,9 +203,11 @@ final class LibraryWalk: XCTestCase {
         app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.importSummarize", "NO"]
         app.launch()
         let row = app.staticTexts["The Man Who Solved the Market"].firstMatch
-        for _ in 0..<5 where !row.exists { app.swipeUp() }
+        for _ in 0..<5 where !row.isHittable { app.swipeUp() }   // on screen, not only in the list
         XCTAssertTrue(row.waitForExistence(timeout: 10)); row.press(forDuration: 1.2)
-        app.buttons["Add this book"].firstMatch.tap()
+        let add = app.buttons["Add this book"].firstMatch
+        if !add.waitForExistence(timeout: 5) { row.press(forDuration: 1.2) }   // a slow runner can miss the first press
+        add.tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'A PDF or EPUB without DRM becomes an audiobook'")).firstMatch.waitForExistence(timeout: 5))
         sleep(1)
         saveTo("import-word-for-word", XCUIScreen.main.screenshot())

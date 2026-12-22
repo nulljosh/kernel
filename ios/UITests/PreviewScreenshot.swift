@@ -113,7 +113,7 @@ final class PreviewScreenshot: XCTestCase {
         XCTAssertTrue(sample.waitForExistence(timeout: 10))
         save("sample-0", XCUIScreen.main.screenshot())
         sample.tap()
-        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Know the ground'")).firstMatch
+        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Laying Plans'")).firstMatch
         XCTAssertTrue(chapter.waitForExistence(timeout: 10))
         chapter.tap()
         let listen = app.buttons["Listen"].firstMatch
@@ -156,7 +156,7 @@ final class PreviewScreenshot: XCTestCase {
         sleep(1)
         saveTo("library", XCUIScreen.main.screenshot())
         sample.tap()
-        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Know the ground'")).firstMatch
+        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Laying Plans'")).firstMatch
         XCTAssertTrue(chapter.waitForExistence(timeout: 10))
         sleep(1)
         saveTo("book", XCUIScreen.main.screenshot())
@@ -184,7 +184,7 @@ final class PreviewScreenshot: XCTestCase {
         app.launch()
         let sample = app.buttons["Try a sample chapter"].firstMatch
         XCTAssertTrue(sample.waitForExistence(timeout: 15)); sample.tap()
-        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Know the ground'")).firstMatch
+        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Laying Plans'")).firstMatch
         XCTAssertTrue(chapter.waitForExistence(timeout: 10)); chapter.tap()
         let line = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Sun Tzu opens'")).firstMatch
         XCTAssertTrue(line.waitForExistence(timeout: 10))
@@ -326,7 +326,7 @@ final class PreviewScreenshot: XCTestCase {
         app.launch()
         let sample = app.buttons["Try a sample chapter"].firstMatch
         XCTAssertTrue(sample.waitForExistence(timeout: 15)); sample.tap()
-        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Know the ground'")).firstMatch
+        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Laying Plans'")).firstMatch
         XCTAssertTrue(chapter.waitForExistence(timeout: 10)); chapter.tap()
         sleep(2)
         saveTo("text-large", XCUIScreen.main.screenshot())
