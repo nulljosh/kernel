@@ -21,7 +21,7 @@ FORCE = os.environ.get("FORCE") == "1"
 
 
 SMALL = {"a", "an", "and", "for", "in", "of", "on", "the", "to", "vs"}
-CASED = {"ai": "AI", "ibs": "IBS", "ios": "iOS", "macos": "macOS", "llm": "LLM", "gpt": "GPT", "api": "API", "ml": "ML", "ux": "UX"}
+CASED = {"ai": "AI", "ibs": "IBS", "ios": "iOS", "macos": "macOS", "llm": "LLM", "gpt": "GPT", "api": "API", "ml": "ML", "ux": "UX", "cpp": "C++"}
 
 
 def title(slug):

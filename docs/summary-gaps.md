@@ -1,4 +1,4 @@
-# Summary gaps (2026-12-15)
+# Summary gaps (2026-12-21)
 
 The one list of what is missing (GitHub issue 146). Checked chapter by chapter against each summary file, and on 2026-12-15 against every older copy on the Mac, in iCloud and in git history: none of them holds a missing chapter. Each gap needs its PDF or EPUB, dropped into iCloud Books.
 
@@ -10,9 +10,12 @@ The one list of what is missing (GitHub issue 146). Checked chapter by chapter a
 | Agentic AI For Dummies | 12 to 16 (16 only in part) | 1 to 11, and the end of 16 |
 | Becoming Steve Jobs | 1 to 4, 11 to 17 (4, 11 and 12 only in part) | 5 to 10, and the rest of 4, 11 and 12 |
 | Video Game Design For Dummies | 1 to 9, 13 to 19 | 10 to 12 |
-| Cocoa Design Patterns | Introduction, 1 to 9 | 10 to 32 |
-| Designing Data-Intensive Applications | Preface, 1 to 6, Part II opener | 7 to 12 |
-| iOS Development at Scale | Introduction, 1 to 4 | 5 to 17 |
+| Cocoa Design Patterns | Introduction, 1 to 10 | 11 to 32 |
+| Designing Data-Intensive Applications | Preface, 1 to 7, Part II opener | 8 to 12 |
+| iOS Development at Scale | Introduction, 1 to 4, 6 from page 199 | 5, the pages of 6 before 199, 7 to 17 |
+| Computer Science from Scratch | Introduction | 1 to 8 |
+| Cybersecurity for Small Networks | Introduction, 1 | 2 to 11 |
+| Learning Modern C++ for Finance | Preface, first page of 1 | 1 to 10 |
 | Spooky Canada | Introduction, 1, 2 | 3 on |
 | Dive Into Algorithms | Introduction, 1 to 3 | 4 on |
 | Math for Programming | Introduction, 1 to 3 | 4 on |
@@ -27,7 +30,7 @@ The one list of what is missing (GitHub issue 146). Checked chapter by chapter a
 
 ## No file yet
 
-Zero to One (bought on Apple Books, which locks the file, so it needs another copy), Cracking AP Computer Science, Computer Science from Scratch, Cybersecurity for Small Networks, The Man Who Solved the Market (one page on disk), and the ten books in `Raw/raw.pdf` (covers only).
+Zero to One (bought on Apple Books, which locks the file, so it needs another copy), Cracking AP Computer Science, The Man Who Solved the Market (one page on disk), and the ten books in `Raw/raw.pdf` (covers only).
 
 ## Restored
 
