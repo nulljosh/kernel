@@ -35,6 +35,15 @@ final class KernelTests: XCTestCase {
         ]), "The first line of the page runs the full width here and the second one ends with a broken word. Short end.\n\nnot a heading, only a note that runs the full width and this sentence carries on over the page to the next one, where it stops.")
     }
 
+    /// The same cases as unspoken() in epub.test.js.
+    func testContentsAndCopyrightAreNotRead() {
+        let long = String(repeating: "This paragraph is long enough to count as a real section of the book, with plenty of words in it. ", count: 3)
+        let says = { (x: String) in Ebook.unspoken(x, Ebook.section(x)) }
+        XCTAssertTrue(says("<body><h1>My Book</h1><ol>\(String(repeating: "<li><a href=\"a.xhtml#b\">A chapter with a long name</a></li>", count: 20))</ol></body>"))
+        XCTAssertTrue(says("<body><p>\(long)</p><p>Copyright © 2025. All rights reserved.</p></body>"))
+        XCTAssertFalse(says("<body><h1>One</h1><p>\(long)<a href=\"n.xhtml\">See note 1</a></p></body>"))
+    }
+
     /// The same cases as clean() in epub.test.js.
     func testCleanKeepsRealText() {
         let body = "This line of body text runs the full width of a page\nand so does the second line of body text on this page"

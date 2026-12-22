@@ -136,7 +136,6 @@
   "choose the file": "wähle die Datei",
   "from your Kindle's documents folder, or a Readwise CSV export. Each book gets a highlights chapter.": "aus dem Dokumente-Ordner deines Kindle oder einem Readwise-CSV-Export. Jedes Buch erhält ein Kapitel mit Markierungen.",
   "try again": "versuch es noch einmal",
-  "← My summaries": "← Meine Zusammenfassungen",
   "One-page summary": "Zusammenfassung auf einer Seite",
   "AI and tech": "KI und Technik",
   "Money": "Geld",
@@ -175,7 +174,7 @@
   "Back 15 seconds": "15 Sekunden zurück",
   "Forward 30 seconds": "30 Sekunden vor",
   "without DRM and it becomes an audiobook, read to you word for word.": "ohne DRM und es wird zum Hörbuch, Wort für Wort vorgelesen.",
-  "No books yet. Choose a PDF or EPUB you own, below.": "Noch keine Bücher. Wähle unten ein eigenes PDF oder EPUB.",
+  "No books yet. Add a PDF or EPUB you own.": "Noch keine Bücher. Füge ein eigenes PDF oder EPUB hinzu.",
   "Your books,": "Deine Bücher,",
   "read to you.": "dir vorgelesen.",
   "Add a PDF or EPUB you own. Kernel reads it aloud, word for word, and keeps your place.": "Füge ein eigenes PDF oder EPUB hinzu. Kernel liest es Wort für Wort vor und merkt sich die Stelle.",
@@ -228,5 +227,7 @@
   "The shelf you never get to.": "Das Regal, das immer wartet.",
   "Everyone owns books they mean to read. Kernel reads them to you, on the bus, in the kitchen, before bed. The kernel is the part of the seed worth keeping, and it is still inside.": "Jeder hat Bücher, die er noch lesen will. Kernel liest sie dir vor, im Bus, in der Küche, vor dem Einschlafen. Der Kern ist der Teil des Samens, der zählt, und er ist noch drin.",
   "This is a summary": "Das ist eine Zusammenfassung",
-  "This is the whole book": "Das ist das ganze Buch"
+  "This is the whole book": "Das ist das ganze Buch",
+  "Add a book": "Buch hinzufügen",
+  "← Library": "← Bibliothek"
 }

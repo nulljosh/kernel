@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
-import { clean, epubToMarkdown, reflow, section } from '../web/epub.js';
+import { clean, epubToMarkdown, reflow, section, unspoken } from '../web/epub.js';
 
 function zip(entries) {   // a minimal zip writer for the test: [name, string, deflate?]
   const parts = [], dir = []; let off = 0;
@@ -19,6 +19,13 @@ const long = 'This paragraph is long enough to count as a real section of the bo
 
 test('section takes the heading as the title and keeps paragraphs and list items', () => {
   assert.deepEqual(section('<html><body><h2>One &amp; Two</h2><p>First <em>para</em>.</p><ul><li>Item</li></ul></body></html>'), { title: 'One & Two', text: 'First para.\n\n- Item' });
+});
+
+test('a contents list and a copyright page are not read out, a chapter with a few links is', () => {
+  const says = x => unspoken(x, section(x));
+  assert.ok(says(`<body><h1>My Book</h1><ol>${'<li><a href="a.xhtml#b">A chapter with a long name</a></li>'.repeat(20)}</ol></body>`));
+  assert.ok(says(`<body><p>${long}</p><p>Copyright © 2025. All rights reserved.</p></body>`));
+  assert.ok(!says(`<body><h1>One</h1><p>${long}<a href="n.xhtml">See note 1</a></p></body>`));
 });
 
 test('epubToMarkdown follows the spine and skips the cover', async () => {

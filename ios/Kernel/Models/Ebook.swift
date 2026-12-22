@@ -172,13 +172,22 @@ enum Ebook {
         let title = text(String(opf.firstMatch(of: /<dc:title[^>]*>([\s\S]*?)<\/dc:title>/)?.1 ?? "Untitled"))
         var md = "# \(title)\n", n = 0
         for m in opf.matches(of: /<itemref\b[^>]*idref="([^"]+)"/) {
-            let s = section(str(dir + (items[String(m.1)]?.removingPercentEncoding ?? "")))
-            guard s.text.count >= 200, !skips(s.title) else { continue }   // covers, title pages, copyright
+            let page = str(dir + (items[String(m.1)]?.removingPercentEncoding ?? "")), s = section(page)
+            guard s.text.count >= 200, !skips(s.title), !unspoken(page, s) else { continue }   // covers, title pages, copyright
             n += s.title.isEmpty ? 1 : 0
             md += "\n## \(s.title.isEmpty ? "Section \(n)" : s.title)\n\n\(s.text)\n"
         }
         guard md.contains("\n## ") else { throw Failure(message: "No readable text in that EPUB (it may have DRM).") }
         return (title, md)
+    }
+
+    /// Pages nobody wants read to them: a contents list or an index is mostly links, a copyright page has no heading and
+    /// says so. Same as unspoken in epub.js.
+    static func unspoken(_ xhtml: String, _ s: (title: String, text: String)) -> Bool {
+        let body = xhtml.firstMatch(of: /<body[\s\S]*<\/body>/).map { String($0.0) } ?? xhtml
+        let links = body.matches(of: /<a\b[^>]*href=[^>]*>([\s\S]*?)<\/a>/).reduce(0) { $0 + text(String($1.1)).count }
+        return Double(links) > Double(text(body).count) * 0.6
+            || (s.title.isEmpty && s.text.count < 8000 && s.text.range(of: "all rights reserved|copyright ©", options: [.regularExpression, .caseInsensitive]) != nil)
     }
 
     static func section(_ xhtml: String) -> (title: String, text: String) {

@@ -32,6 +32,13 @@ export function section(xhtml) {
   return { title, text: parts.join('\n\n') };
 }
 
+/** Pages nobody wants read to them: a contents list or an index is mostly links, a copyright page has no heading and says so. */
+export function unspoken(xhtml, s) {
+  const body = (xhtml.match(/<body[\s\S]*<\/body>/i) || [xhtml])[0];
+  const links = [...body.matchAll(/<a\b[^>]*href=[^>]*>([\s\S]*?)<\/a>/gi)].reduce((n, m) => n + text(m[1]).length, 0);
+  return links > text(body).length * 0.6 || (!s.title && s.text.length < 8000 && /all rights reserved|copyright ©/i.test(s.text));
+}
+
 /** { title, markdown } for a whole EPUB: "# Title", then "## " per section in reading order. */
 export async function epubToMarkdown(buf) {
   const files = await unzip(buf), str = n => files.has(n) ? new TextDecoder().decode(files.get(n)) : '';
@@ -43,8 +50,8 @@ export async function epubToMarkdown(buf) {
   const title = text((opf.match(/<dc:title[^>]*>([\s\S]*?)<\/dc:title>/) || [])[1] || 'Untitled');
   let md = `# ${title}\n`, n = 0;
   for (const [, idref] of opf.matchAll(/<itemref\b[^>]*idref="([^"]+)"/g)) {
-    const s = section(str(dir + decodeURIComponent(items[idref] || '')));
-    if (s.text.length < 200 || skips(s.title)) continue;   // covers, title pages, copyright
+    const page = str(dir + decodeURIComponent(items[idref] || '')), s = section(page);
+    if (s.text.length < 200 || skips(s.title) || unspoken(page, s)) continue;   // covers, title pages, copyright
     md += `\n## ${s.title || `Section ${++n}`}\n\n${s.text}\n`;
   }
   return { title, markdown: md };

@@ -15,8 +15,16 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<header class="nav" id="nav">
+  <a class="mark" href="/"><img src="/icon.svg" width="28" height="28" alt=""><span>Kernel</span></a>
+  <nav class="hide" id="navLinks" aria-label="Main">
+    <button type="button" id="close">Library</button>
+    <button type="button" id="marksBtn" class="hide">Highlights</button>
+    <a id="profileBtn" href="profile.html">Profile</a>
+    <button type="button" class="primary" id="add" aria-label="Add a book"><b aria-hidden="true">+</b><span>Add a book</span></button>
+  </nav>
+</header>
 <main class="wrap" id="main">
-  <a class="back" href="/">&larr; Kernel</a>
 
   <!-- signed out -->
   <section id="gate" class="hide gate">
@@ -39,7 +47,7 @@
   <section id="marksView" class="hide">
     <div class="bar">
       <div><h1>Highlights</h1><p class="sub" id="marksSub"></p></div>
-      <div class="row"><button id="marksExport">Export</button><button id="marksBack">Library</button></div>
+      <div class="row"><button id="marksExport">Export</button></div>
     </div>
     <ul class="list marks" id="marksList"></ul>
   </section>
@@ -47,24 +55,19 @@
   <!-- list -->
   <section id="listView" class="hide">
     <div class="bar">
-      <div><h1>My library</h1><p class="sub" id="who"></p></div>
-      <div class="row">
-        <button class="primary" id="new">New summary</button>
-        <a class="btn" id="profileBtn" href="profile.html">Profile</a>
-        <button id="signout">Sign out</button>
-      </div>
+      <div><h1>My library</h1><p class="sub"><span id="who"></span> <button type="button" class="link" id="signout">Sign out</button></p></div>
+      <div class="row"><button id="new">New summary</button></div>
     </div>
+    <p class="msg" id="listMsg" role="status"></p>
     <div class="goal" id="goal"></div>
     <div class="today hide" id="today"><h4>Today's five</h4><ol></ol><button type="button" id="todayDone">Done for today</button></div>
     <input type="search" id="find" class="hide" placeholder="Search your books" aria-label="Search your books" autocomplete="off">
     <div class="filters hide" id="show" role="group" aria-label="Show"></div>
     <div class="sortbar hide" id="sortbar">
       <select id="sort" aria-label="Sort"><option value="recent">Recently edited</option><option value="title">Title</option><option value="progress">Progress</option><option value="short">Shortest first</option></select>
-      <button type="button" id="marksBtn" class="hide">Highlights</button>
     </div>
     <ul class="list" id="list"></ul>
     <div id="meaning" class="hide"><h4 class="group">Close in meaning</h4><ul class="list"></ul></div>
-    <p class="msg" id="listMsg"></p>
     <div class="stats hide" id="stats"></div>
     <p class="grimport msg" id="grImport">Bring your Goodreads shelves: export them at <a href="https://www.goodreads.com/review/import" target="_blank" rel="noopener">goodreads.com/review/import</a>, then <button type="button" class="link" id="grPick">choose the file</button>. It stays in this browser.<input type="file" id="grFile" accept=".csv,text/csv" hidden></p>
     <p class="grimport msg" id="kindleImport">Kindle or Readwise highlights: <button type="button" class="link" id="kindlePick">choose My Clippings.txt</button> from your Kindle's documents folder, or a Readwise CSV export. Each book gets a highlights chapter.<input type="file" id="kindleFile" accept=".txt,.csv,text/plain,text/csv" hidden></p>
@@ -76,21 +79,25 @@
     <div class="bar">
       <input id="title" placeholder="Book title" aria-label="Book title">
       <div class="row">
-        <button id="toggle">Edit</button>
-        <button id="share">Share</button>
-        <button id="download">Download</button>
-        <button id="finish">Mark finished</button>
-        <button id="whole"></button>
         <button class="primary" id="save">Save</button>
-        <button id="del" class="danger">Delete</button>
-        <button id="close">Close</button>
+        <button id="finish">Mark finished</button>
+        <button id="share">Share</button>
+        <button id="toggle">Edit</button>
+        <details class="more" id="more">
+          <summary>More</summary>
+          <div>
+        <div class="textsize hide" id="textsize"><select id="theme" aria-label="Reading theme"><option value="">Auto</option><option value="light">Light</option><option value="dark">Dark</option><option value="sepia">Sepia</option></select><button type="button" id="txtDown" aria-label="Smaller text">A&minus;</button><button type="button" id="txtUp" aria-label="Larger text">A+</button></div>
+            <label class="coll hide" id="coll">Collection <input id="collection" list="collections" placeholder="None" maxlength="60"></label>
+            <button id="download">Download</button>
+            <button id="whole"></button>
+            <button id="del" class="danger">Delete</button>
+          </div>
+        </details>
       </div>
     </div>
     <div class="ideas hide" id="ideas"><h4>Key ideas</h4><ol></ol><button type="button" class="link" id="onePageBtn">One-page summary</button></div>
     <dialog id="onePage" class="onepage"><h3>One-page summary</h3><div></div><button type="button" id="onePageClose" autofocus>Done</button></dialog>
-    <label class="coll hide" id="coll">Collection <input id="collection" list="collections" placeholder="None" maxlength="60"></label>
     <datalist id="collections"></datalist>
-    <div class="textsize hide" id="textsize"><select id="theme" aria-label="Reading theme"><option value="">Auto</option><option value="light">Light</option><option value="dark">Dark</option><option value="sepia">Sepia</option></select><button type="button" id="txtDown" aria-label="Smaller text">A&minus;</button><button type="button" id="txtUp" aria-label="Larger text">A+</button></div>
     <div id="listen"></div>
     <div class="chend hide" id="chend"><h4>In short</h4><div id="recap"></div><button type="button" id="quizBtn">Quiz me</button><div id="quizBox"></div></div>
     <label class="note hide" id="noteWrap"><span id="noteLabel">Your note</span><textarea id="note" rows="3" maxlength="4000" placeholder="What you want to remember from this chapter"></textarea></label>
@@ -129,7 +136,11 @@ const $ = id => document.getElementById(id);
 const applyTheme = t => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; };
 try { applyTheme(localStorage.getItem('kernel.theme') || ''); $('theme').value = localStorage.getItem('kernel.theme') || ''; } catch {}
 $('theme').onchange = () => { applyTheme($('theme').value); try { localStorage.setItem('kernel.theme', $('theme').value); } catch {} };
-const show = (...ids) => ['gate','listView','editView','marksView'].forEach(s => $(s).classList.toggle('hide', !ids.includes(s)));
+const show = (...ids) => {
+  ['gate','listView','editView','marksView'].forEach(s => $(s).classList.toggle('hide', !ids.includes(s)));
+  $('navLinks').classList.toggle('hide', ids.includes('gate')); $('more').open = false;
+  for (const [b, v] of [['close', 'listView'], ['marksBtn', 'marksView']]) ids.includes(v) ? $(b).setAttribute('aria-current', 'page') : $(b).removeAttribute('aria-current');
+};
 const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'untitled';
 
 let current = null; // row being edited
@@ -568,7 +579,6 @@ $('marksBtn').onclick = () => {
   }));
   show('marksView');
 };
-$('marksBack').onclick = () => show('listView');
 const pref = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
 $('sort').onchange = () => { try { localStorage.setItem('kernel.sort', $('sort').value); } catch {} load(); };
 async function load() {
@@ -578,7 +588,7 @@ async function load() {
   if (error) { $('listMsg').replaceChildren('Could not reach your library. Check your connection, then', ' ', Object.assign(document.createElement('button'), { type: 'button', className: 'link', textContent: 'try again', onclick: load }), '.'); return []; }
   texts = null;   // ponytail: refetched once per list view when search or a sort needs it; keep() could feed it instead
   $('list').innerHTML = '';
-  $('listMsg').textContent = off ? 'Offline. Showing your last copy.' : data.length ? '' : 'No books yet. Choose a PDF or EPUB you own, below.';
+  $('listMsg').textContent = off ? 'Offline. Showing your last copy.' : data.length ? '' : 'No books yet. Add a PDF or EPUB you own.';
   // Rows with a live resume point come first under "Currently playing"; the untouched
   // shelf follows. Progress lives on the row (`listen.pos`), so this survives devices.
   const started = inProgress;   // not the ones you marked finished
@@ -665,7 +675,7 @@ async function load() {
       for (const li of d.querySelectorAll('li')) { const on = !q || li.dataset.text.includes(q); li.classList.toggle('hide', !on); n += on; }
       d.classList.toggle('hide', !n); if (q && n) d.open = true; shown += n;
     }
-    $('listMsg').textContent = q && !shown ? `Nothing matches "${$('find').value.trim()}".` : (data.length ? '' : 'No books yet. Choose a PDF or EPUB you own, below.');
+    $('listMsg').textContent = q && !shown ? `Nothing matches "${$('find').value.trim()}".` : (data.length ? '' : 'No books yet. Add a PDF or EPUB you own.');
     clearTimeout(meaningTimer);
     $('meaning').classList.add('hide');
     if (q.length >= 4) meaningTimer = setTimeout(() => byMeaning(q, data), 500);   // once typing stops
@@ -866,13 +876,18 @@ function render(reading) {
   $('textsize').classList.toggle('hide', !reading);
   $('coll').classList.toggle('hide', !reading || !current);
   $('body').classList.toggle('hide', reading);
+  $('save').classList.toggle('hide', reading);   // back as soon as the title changes
+  $('more').classList.toggle('hide', !current);
   $('toggle').textContent = reading ? 'Edit' : 'Listen';
   $('share').classList.toggle('hide', !reading || !!current?.notes?.full);   // the book itself never gets a public link
   $('download').classList.toggle('hide', !reading || !current || !!current.notes?.full);
   if (reading) mountListen(); else listen?.stop();
 }
 $('new').onclick = () => { current = null; $('title').value = ''; $('body').value = ''; showEditor(false); };
-$('close').onclick = () => { if (location.hash) history.pushState(null, '', location.pathname); show('listView'); load(); };
+$('title').oninput = () => $('save').classList.remove('hide');
+document.addEventListener('click', e => { if (!$('more').contains(e.target)) $('more').open = false; });
+$('add').onclick = () => { $('close').click(); scrollTo({ top: 0 }); $('epubPick').click(); };   // the list shows how the import is going
+$('close').onclick = () => { if (!$('listView').classList.contains('hide')) return scrollTo({ top: 0 }); if (location.hash) history.pushState(null, '', location.pathname); show('listView'); load(); };
 $('toggle').onclick = () => { if (!current && !$('body').classList.contains('hide')) { $('editMsg').textContent = 'Save first.'; return; } render(!$('body').classList.contains('hide')); };
 // Saves whatever is in the editor. Editor-only -- tools never call this.
 async function saveCurrent() {
