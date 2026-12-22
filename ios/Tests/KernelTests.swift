@@ -42,6 +42,8 @@ final class KernelTests: XCTestCase {
         for h in ["Chapter 1", "Chapter 2", "Chapter 3"] { XCTAssertTrue(heads.contains(h), h) }
         XCTAssertTrue(Ebook.reflow(["\(body)\nin the spring of the year", "1945.\n\(body)", body + " x"]).contains("1945."))
         let out = Ebook.reflow([12, 13, 14, 15].map { "\($0 % 2 == 1 ? "THE CHAPTER \($0)" : "\($0) THE BOOK")\n\(body)" })
+        let mixed = Ebook.reflow([14, 15, 16, 17].map { "\($0 % 2 == 1 ? "Objects \($0)" : "\($0) Chapter 2")\n\(body)" })
+        XCTAssertFalse(mixed.contains("Chapter 2"), mixed)
         XCTAssertFalse(out.contains("THE CHAPTER") || out.contains("THE BOOK") || out.contains("14"), out)
     }
     func testWholeBookSearchAndMarks() {

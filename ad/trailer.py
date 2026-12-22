@@ -178,4 +178,5 @@ if __name__ == "__main__":
     with Pool(6) as p:
         for b in p.imap(frame, range(n), 8): ff.stdin.write(b)
     ff.stdin.close(); assert ff.wait() == 0
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(LEN - 2.4), "-i", "web/trailer.mp4", "-frames:v", "1", "-q:v", "3", "web/trailer.jpg"], check=True)
+    im = cover(A["dusk"], W, H, 1.06, .5, .6); ImageDraw.Draw(im).text((W / 2, 290), "Kernel", font=face(170), fill=(255, 255, 255), anchor="mm")
+    im.save("web/trailer.jpg", quality=88)   # the poster: the name well above the browser's play button

@@ -327,6 +327,7 @@ export function mount(root, api) {
 // through DOMPurify, and fall back to plain escaped text if either library failed to load.
 function md(src, plain) {
   const html = globalThis.marked?.parse?.(src);
-  return html != null && globalThis.DOMPurify ? globalThis.DOMPurify.sanitize(html) : esc(plain);
+  if (html != null && globalThis.DOMPurify) return globalThis.DOMPurify.sanitize(html);
+  return /^#+ /.test(src) ? `<h3>${esc(plain)}</h3>` : esc(src.replace(/[*_`]/g, ''));   // the landing page loads neither
 }
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));

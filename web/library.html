@@ -448,7 +448,7 @@ const rows = {
 $('whole').onclick = async () => {
   const row = current; if (!row) return;
   const notes = { ...row.notes }; if (notes.full) delete notes.full; else notes.full = '1';
-  const { error } = await rows.update(row.id, { notes, ...(notes.full && { share_token: null }) });   // a whole book is never shared
+  const { error } = await rows.update(row.id, { notes, updated_at: row.updated_at, ...(notes.full && { share_token: null }) });   // a whole book is never shared
   if (error) { $('editMsg').textContent = 'Could not save.'; return; }
   await load(); open(row.id);
 };
@@ -762,7 +762,7 @@ $('epubFile').onchange = async () => {
       markdown = await summarizeMarkdown(markdown, session.access_token, (i, n, name) => { $('listMsg').textContent = `Summarizing ${i} of ${n}: ${name}…`; });
     }
     if (new Blob([markdown]).size > 1.9e6) throw new Error('That book is too long for one import. Split the file in two.');
-    const { data, error } = await rows.insert({ ...stamp(title, markdown, freeSlug(title)), ...(!short && { notes: { full: '1' } }) })   // the book itself: marked in notes, like finished;
+    const { data, error } = await rows.insert({ ...stamp(title, markdown, freeSlug(title)), ...(!short && { notes: { full: '1' } }) });   // the book itself: marked in notes, like finished
     if (error) throw error;
     await load();
     $('listMsg').textContent = `Added ${title}, ${chapters} chapters.`;
@@ -781,7 +781,7 @@ $('kindleFile').onchange = async () => {
       const { data } = await rows.get(row.id);
       if (data?.notes?.full) {   // highlights in the text, not a chapter after it
         const had = data.listen?.marks || [], fresh = kindleMarks(data.content, b.lines, had);
-        if (fresh.length && !(await rows.update(row.id, { listen: { for: data.updated_at, chapters: {}, pos: { ch: 0, line: 0, at: 0 }, ...data.listen, marks: [...had, ...fresh] } })).error) { updated++; lines += fresh.length; }
+        if (fresh.length && !(await rows.update(row.id, { listen: { for: data.updated_at, chapters: {}, pos: { ch: 0, line: 0, at: 0 }, ...data.listen, marks: [...had, ...fresh] }, updated_at: data.updated_at })).error) { updated++; lines += fresh.length; }
         continue;
       }
       const body = kindleChapter(data?.content, b.lines);

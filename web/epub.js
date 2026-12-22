@@ -89,7 +89,7 @@ export function clean(pages) {
     if (s.length >= 80) return [];
     const a = s.match(/^[^\p{L}\d]*(\d{1,4})(?!\d)(.*)$/u), b = s.match(/^(?:.*\D)?(\d{1,4})[^\p{L}\d]*$/u);
     return [a && [a[1], a[2]], b && [b[1], b[0].slice(0, -b[1].length)]].filter(Boolean)
-      .filter(([, rest]) => !/^(chapter|part|section|book|unit|lesson|act|scene|day|week|appendix)$/.test(rest.toLowerCase().replace(/[^\p{L}]/gu, '')))
+      .filter(([, rest]) => !/^(chapter|part|section|book|unit|lesson|act|scene|day|week|appendix)$/.test(rest.toLowerCase().replace(/[^\p{L}\d]/gu, '')))   // "14 Chapter 2" is still a head
       .map(([n]) => n - p);
   };
   const climbs = new Map();

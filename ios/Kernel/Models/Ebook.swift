@@ -61,7 +61,7 @@ enum Ebook {
             var out: [Int] = []
             for m in [s.firstMatch(of: /^[^\p{L}\d]*(\d{1,4})(?!\d)(.*)$/)?.output, s.firstMatch(of: /^(?:.*\D)?(\d{1,4})[^\p{L}\d]*$/).map({ ($0.0, $0.1, $0.0.dropLast($0.1.count)) })] {
                 guard let m, let n = Int(m.1) else { continue }
-                let rest = String(m.2).lowercased().filter(\.isLetter)
+                let rest = String(m.2).lowercased().filter { $0.isLetter || $0.isNumber }   // "14 Chapter 2" is still a head
                 if !["chapter", "part", "section", "book", "unit", "lesson", "act", "scene", "day", "week", "appendix"].contains(rest) { out.append(n - p) }
             }
             return out
