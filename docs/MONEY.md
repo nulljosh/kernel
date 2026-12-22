@@ -4,7 +4,7 @@ How Kernel makes money. The company plan is `REVENUE.md` in the Code root; the l
 
 ## Price and rail
 
-$0.99 upfront on iPhone, iPad and Mac (ASC 6792376485), with no in-app purchase since 2026-10-02. Apple keeps 15%, so each sale pays about $0.84. The web is free to read. The natural voices on the web are meant to be a one-time $1 Stripe payment. The Stripe gate for web voices stays off until `STRIPE_PAYMENT_LINK` is set, and GTM.md lists the web as free. Joshua has to confirm which one is live before the next release.
+Free on iPhone, iPad and Mac since 2026-12-21 (ASC 6792376485), with Kernel Pro for the natural voices: a monthly and a yearly subscription, both approved. Pro is on the iPhone only so far. Everyone who bought the app keeps the natural voices: `KERNEL_FREE_SINCE` on the Pages project (2026-12-23T08:00Z) is the cutoff the server checks. The web is free to read; its natural voices are a one-time $1 through Stripe.
 
 ## What is actually sold
 
@@ -21,6 +21,7 @@ ElevenLabs reads through `/api/speak`. The caps in the code: a monthly character
 ## Where we are
 
 - 2026-10-02: $0.99 upfront, no in-app purchase.
+- 2026-12-21: free, with Kernel Pro.
 - 2026-10-28: renamed from Bookrank to Kernel. kernel.jaybulb.com is live (2026-10-29).
 - Revenue: no verified number (the App Store Connect key cannot read sales yet).
 
@@ -42,7 +43,7 @@ Give the App Store Connect key the Sales role, then check the ElevenLabs spend a
 
 ## Change it
 
-`asc pricing schedule create --app 6792376485 --price 0.99 --base-territory USA --start-date YYYY-MM-DD`. Swap `--price 0.99` for `--free` to revert. No build, no review. Web voices: the `STRIPE_PAYMENT_LINK` secret on the Pages project. Only with Joshua's yes in chat.
+`asc pricing schedule create --app 6792376485 --price 0.99 --base-territory USA --start-date YYYY-MM-DD`. Swap `--price 0.99` for `--free` to go back to free. No build, no review. Web voices: the `STRIPE_PAYMENT_LINK` secret on the Pages project. Only with Joshua's yes in chat.
 
 Anyone who got Kernel while it was free keeps it free.
 
