@@ -15,4 +15,8 @@ assert.equal(inProgress({ title: 'E', updated_at: 'v2', listen: { for: 'v1', pos
 // The filter row: counts, and nothing that is empty or the whole shelf.
 assert.deepEqual(shelfFilters(all).map(f => f.join(' ')), ['all All books 4', 'started In progress 1', 'new Not started 1', 'finished Finished 2']);
 assert.deepEqual(shelfFilters([row('How AI Thinks', 0), row('AI in Business', 0), row('Fiend', 0)]).map(f => f[0] + f[2]), ['all3', 'topic:AI and tech2']);
+// A book with chapters missing is found under Partly added, and stays wherever else it was.
+const some = [{ ...row('A', 3), notes: { partial: '1' } }, row('B', 0)];
+assert.deepEqual(shelfFilters(some).map(f => f.join(' ')), ['all All books 2', 'started In progress 1', 'new Not started 1', 'partial Partly added 1']);
+assert.deepEqual(some.filter(r => keeps('partial', r)).map(r => r.title), ['A']);
 console.log('topics ok');
