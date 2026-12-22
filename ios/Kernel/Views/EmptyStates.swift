@@ -15,3 +15,40 @@ struct LoadFailed: View {
         }
     }
 }
+
+/// Signed out: two ways in.
+struct SignedOut: View {
+    let signIn: () -> Void
+    let sample: () -> Void
+    var body: some View {
+        ContentUnavailableView {
+            Label("Your books, read to you", systemImage: "headphones")
+        } description: {
+            Text("Sign in, add a PDF or EPUB you own, and press play.")
+        } actions: {
+            Button("Sign in", action: signIn)
+                .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large).tint(amber).modifier(OnAmber())
+            Button("Try a sample chapter", action: sample)
+        }
+    }
+}
+
+#if os(macOS)
+/// The Mac window before anyone signs in: sign in or create an account, with one free chapter to try.
+struct SignInGate: View {
+    let auth: AuthStore
+    let store: DataStore
+    let sample: () -> Void
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
+            AccountView(auth: auth, store: store, inTab: true)
+            Button("Try a sample chapter", action: sample).buttonStyle(.link).tint(amber)
+            Spacer(minLength: 0)
+        }
+        .padding(.bottom, 24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .navigationTitle("Kernel")
+    }
+}
+#endif

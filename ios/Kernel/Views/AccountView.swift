@@ -78,14 +78,13 @@ struct AccountView: View {
         // scrolls inside a fixed frame with Done in its own bar along the bottom. Escape closes it.
         VStack(spacing: 0) {
             content.frame(height: 552)   // the stack is greedy; pin it so the Done row stays inside the 600
-            Divider()
-            HStack {
+            if !inTab { Divider(); HStack {
                 if !path.isEmpty { Button("Back") { path.removeLast() }.keyboardShortcut("[") }   // a Mac sheet has no title bar to hold one
                 Spacer(); Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
             }
-                .padding(.horizontal, 20).frame(height: 47)
+                .padding(.horizontal, 20).frame(height: 47) }
         }
-        .frame(width: 520, height: 600)
+        .frame(width: 520, height: inTab ? 552 : 600)
         .preferredColorScheme(scheme(for: theme))
         #else
         content.preferredColorScheme(scheme(for: theme))
