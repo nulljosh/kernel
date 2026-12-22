@@ -91,7 +91,8 @@ enum API {
     static func keep(_ s: Session) -> User {
         access = s.access_token
         expires = Date().addingTimeInterval(s.expires_in ?? 3600)
-        KeychainHelper.save(key: refreshKey, data: Data(s.refresh_token.utf8))
+        // Readable with the screen locked, or a long listen could not refresh the session and its place was never saved.
+        KeychainHelper.save(key: refreshKey, data: Data(s.refresh_token.utf8), accessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly)
         return s.user
     }
 

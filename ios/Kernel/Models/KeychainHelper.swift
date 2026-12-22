@@ -5,15 +5,15 @@ import Foundation
 /// match a fresh App Store download, and asks for the login password: App Review rejected
 /// Lexly Mac 1.1.3 for exactly that (2.1(a)). It is already the default on iOS.
 struct KeychainHelper {
-    static func save(key: String, data: Data) {
+    static func save(key: String, data: Data, accessible: CFString = kSecAttrAccessibleWhenUnlockedThisDeviceOnly) {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecUseDataProtectionKeychain as String: true,
             kSecAttrAccount as String: key,
             kSecValueData as String: data,
-            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+            kSecAttrAccessible as String: accessible
         ]
-        SecItemDelete(query as CFDictionary)
+        delete(key: key)   // by key alone: an item saved with another `accessible` would not match, and block the add
         SecItemAdd(query as CFDictionary, nil)
     }
 

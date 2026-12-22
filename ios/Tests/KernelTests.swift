@@ -90,6 +90,19 @@ final class KernelTests: XCTestCase {
         XCTAssertEqual(Set(merged), [M(ch: 1, text: "b"), M(ch: 2, text: "c")])   // "a" was removed on the other device
     }
 
+    /// A library refresh brings another device's highlight while the book is loaded: the next save must keep it.
+    func testRefreshKeepsAnotherDevicesHighlight() {
+        typealias M = ListenState.Mark
+        let a = M(ch: 0, text: "a"), b = M(ch: 0, text: "b"), s = Speaker.shared
+        let entry = SummaryEntry(rowID: nil, slug: "rebase-test", title: "T", content: "# One\nx", updatedAt: "v",
+                                 listen: ListenState(for: "v", chapters: [:], pos: .init(ch: 0, line: 0), marks: [a]), cover: nil, shareToken: nil)
+        s.load(slug: entry.slug, chapters: parseChapters(entry.content), entry: entry) { $0.marks ?? [] }
+        defer { s.unload() }
+        s.rebase(from: [a], to: [a, b])
+        XCTAssertEqual(s.marks, [a, b])
+        XCTAssertEqual(ListenState.merge(base: [a, b], local: s.marks, server: [a, b]), [a, b])
+    }
+
     func testCatchUpLetsTheLaterPlaceWin() {
         let mine = ListenState(for: "v1", chapters: [:], pos: .init(ch: 2, line: 0, at: 1000), marks: [.init(ch: 0, text: "a")])
         let theirs = ListenState(for: "v1", chapters: [:], pos: .init(ch: 5, line: 3, at: 2000), marks: [.init(ch: 1, text: "b")])
