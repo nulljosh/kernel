@@ -77,7 +77,7 @@ enum Ebook {
         return out
     }
 
-    private static let headWords: Set =["chapter", "part", "section", "book", "unit", "lesson", "act", "scene", "day", "week", "appendix"]
+    private static let headWords: Set = ["chapter", "part", "section", "book", "unit", "lesson", "act", "scene", "day", "week", "appendix"]
     /// "xviii" as 1,000,018, so front matter keeps its own run of pages, apart from 18.
     private static func roman(_ s: Substring) -> Int? {
         guard s.wholeMatch(of: /(xl|l?x{0,3})(ix|iv|v?i{0,3})/) != nil else { return nil }
