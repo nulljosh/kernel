@@ -4,7 +4,7 @@
 
 **Kernel.** You own books you never get to. Kernel reads them to you. Add a PDF or EPUB and it becomes an audiobook, word for word, with your place kept.
 
-[![Kernel, 32 seconds. Click to play.](ad/ad-poster.jpg)](https://github.com/nulljosh/kernel/releases/download/v1.0.2/kernel-ad.mp4)
+[![Kernel, 36 seconds. Click to play.](web/trailer.jpg)](https://kernel.jaybulb.com/#trailer)
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="web/screens/mac-dark.jpg"><img src="web/screens/mac-light.jpg" width="820" alt="Kernel on the Mac: the library, a book and a chapter"></picture></p>
 
