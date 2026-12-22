@@ -23,6 +23,11 @@ Against Audible, Apple Books, Speechify, ElevenReader, Libby, BookPlayer, Bound 
 
 Built rows are in `docs/roadmap-19.md`, `docs/roadmap-20.md` and `docs/roadmap-rows-built.md`.
 
+## 20.4.0: free and Pro (Joshua, 2026-12-21)
+- [ ] Free is 3 books in the device voice, with highlights, notes, search, Goodreads, sync and export. Pro is unlimited everything: books, natural voices, summaries, Ask a chapter. Whoever already has more than 3 books keeps them.
+- [ ] Apple's payment in the apps (the Mac needs Pro too), a matching Stripe subscription on the web instead of the $1 unlock.
+- [ ] RevenueCat, so one account has Pro everywhere. Joshua makes the account. The privacy label and policy have to name it.
+
 ## Open outside the table
 - [ ] 20.3.0 release, in order (full steps in `docs/LOOP-HANDOFF.md`): a green UI run on `shots`, a TestFlight build with everything, landing phone and Mac shots, store screenshots and iOS submit, Mac after 20.2.0 clears review, PR 161 merged to main.
 - [ ] Missing chapters, book by book, are in [docs/summary-gaps.md](docs/summary-gaps.md). Each needs its PDF or EPUB (issue 146).
