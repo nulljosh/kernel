@@ -24,6 +24,7 @@ for look in light dark; do
   shot book -kernel.onboarded YES -UITEST_OPEN the-art-of-war -UITEST_CHAPTER 1
   shot summary -kernel.onboarded YES -UITEST_OPEN effective-c -UITEST_CHAPTER 0
   shot player -kernel.onboarded YES -UITEST_PLAYER 1
-  shot account -kernel.onboarded YES -UITEST_ACCOUNT 1
+  shot settings -kernel.onboarded YES -UITEST_ACCOUNT 1
+  for page in Account Goodreads Notifications Data; do shot "settings-$page" -kernel.onboarded YES -UITEST_ACCOUNT 1 -UITEST_PAGE $page; done
 done
 exit $fail

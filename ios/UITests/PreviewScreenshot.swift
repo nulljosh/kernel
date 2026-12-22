@@ -254,6 +254,8 @@ final class PreviewScreenshot: XCTestCase {
         sleep(1)
         saveTo("goodreads-shelves", XCUIScreen.main.screenshot())
         (app.tabBars.buttons["Settings"].exists ? app.tabBars.buttons["Settings"] : app.buttons["Account"].firstMatch).tap()
+        let page = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Goodreads'")).firstMatch
+        XCTAssertTrue(page.waitForExistence(timeout: 10)); page.tap()
         let signIn = app.buttons["Sign in to Goodreads"].firstMatch
         for _ in 0..<6 where !signIn.isHittable { app.swipeUp() }
         sleep(1)

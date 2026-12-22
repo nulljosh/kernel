@@ -163,4 +163,13 @@ final class KernelTests: XCTestCase {
         let line = Nudge.line(from: content)
         XCTAssertNotNil(line); XCTAssertLessThanOrEqual(line?.count ?? 999, 171); XCTAssertFalse(line?.hasPrefix("#") ?? true)
     }
+
+    /// Pages the Goodreads app would grab after a sign-in are loaded by Kernel; the sign-in steps are left alone.
+    func testGoodreadsStaysInKernel() {
+        let ours = { (u: String, m: String?) in Goodreads.claimedByTheirApp(URL(string: u)!, method: m) }
+        XCTAssertTrue(ours("https://www.goodreads.com/", "GET"))
+        XCTAssertTrue(ours("https://goodreads.com/book/show/1", nil))
+        for u in ["https://www.goodreads.com/user/sign_in", "https://www.goodreads.com/ap/signin?x=1", "https://www.goodreads.com/ap/3p_callback", "https://www.amazon.com/", "https://notgoodreads.com/"] { XCTAssertFalse(ours(u, "GET"), u) }
+        XCTAssertFalse(ours("https://www.goodreads.com/", "POST"))
+    }
 }

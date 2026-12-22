@@ -65,7 +65,7 @@ struct KernelApp: App {
                         .transition(.identity)   // SplashView fades itself out before it calls back
                 }
             }
-            .preferredColorScheme(theme == "dark" || theme == "black" ? .dark : theme == "light" || theme == "sepia" ? .light : nil)
+            .preferredColorScheme(scheme(for: theme))
             .tint(amber)
             .font(.kernel(.body))
             .modifier(CalmMotion())
@@ -76,7 +76,7 @@ struct KernelApp: App {
         // A book in its own window (right-click a book > Open in New Window), sharing the library's data.
         WindowGroup("Book", id: "book", for: String.self) { $slug in
             NavigationStack { SummaryDetailView(slug: slug ?? "", store: DataStore.shared) }
-                .preferredColorScheme(theme == "dark" || theme == "black" ? .dark : theme == "light" || theme == "sepia" ? .light : nil)
+                .preferredColorScheme(scheme(for: theme))
                 .tint(amber).font(.kernel(.body)).modifier(CalmMotion())
                 .frame(minWidth: 640, minHeight: 560)
         }

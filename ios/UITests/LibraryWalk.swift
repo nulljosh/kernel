@@ -245,10 +245,9 @@ final class LibraryWalk: XCTestCase {
     /// library's own Storage row sits at the foot of the sidebar).
     func testStorage() {
         let app = XCUIApplication()
-        app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_ACCOUNT", "-kernel.onboarded", "YES", "-kernel.tab", "library"]
+        app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_ACCOUNT", "-UITEST_PAGE", "Data", "-kernel.onboarded", "YES", "-kernel.tab", "library"]
         app.launch()
         let open = app.buttons["Storage on this device"].firstMatch
-        XCTAssertTrue(app.staticTexts["Listening"].waitForExistence(timeout: 10))
         for _ in 0..<6 where !open.isHittable { app.swipeUp() }
         XCTAssertTrue(open.waitForExistence(timeout: 10)); open.tap()
         XCTAssertTrue(app.staticTexts["Storage"].waitForExistence(timeout: 5))
@@ -324,12 +323,38 @@ final class LibraryWalk: XCTestCase {
         app.launch()
         XCTAssertTrue(app.staticTexts["Listening"].waitForExistence(timeout: 10))
         sleep(1)
-        saveTo("account-1", XCUIScreen.main.screenshot())
-        app.swipeUp(); sleep(1)
-        saveTo("account-2", XCUIScreen.main.screenshot())
-        XCTAssertTrue(app.buttons["Export everything"].firstMatch.waitForExistence(timeout: 10), "the one-zip export should be ready")
-        app.swipeUp(); sleep(1)
-        saveTo("account-3", XCUIScreen.main.screenshot())
+        saveTo("settings", XCUIScreen.main.screenshot())
+        let sepia = app.buttons["Sepia"].firstMatch
+        for _ in 0..<4 where !sepia.isHittable { app.swipeUp() }
+        sepia.tap()
+        XCTAssertTrue(sepia.isSelected, "tapping a page should wear it")
+        sleep(1)
+        saveTo("settings-looks", XCUIScreen.main.screenshot())
+        app.buttons["Auto"].firstMatch.tap()
+        for (page, proof) in [("Data", "Export everything"), ("Notifications", "Weekly recap"), ("Goodreads", "Sign in to Goodreads"), ("Account", "Delete account")] {
+            app.terminate()
+            app.launchArguments += ["-UITEST_PAGE", page]
+            app.launch()
+            let row = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", proof)).firstMatch
+            sleep(2)
+            saveTo("settings-\(page.lowercased())", XCUIScreen.main.screenshot())
+            for _ in 0..<4 where !row.exists { app.swipeUp() }
+            XCTAssertTrue(row.waitForExistence(timeout: 10), "\(page) should show \(proof)")
+        }
+    }
+
+    /// The rows open their pages and Back returns to the menu.
+    func testSettingsRows() {
+        let app = XCUIApplication()
+        app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_ACCOUNT", "-kernel.onboarded", "YES", "-kernel.tab", "library"]
+        app.launch()
+        for page in ["Goodreads", "Notifications", "Data"] {
+            let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", page)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 10)); row.tap()
+            XCTAssertTrue(app.navigationBars[page].waitForExistence(timeout: 5), "\(page) should open")
+            app.navigationBars[page].buttons.firstMatch.tap()
+        }
+        XCTAssertTrue(app.staticTexts["Listening"].waitForExistence(timeout: 5))
     }
 
     /// Reading with no audio: scroll a chapter, wait, go back, and the chapter offers Resume. Never presses Play.

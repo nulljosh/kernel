@@ -58,7 +58,7 @@ struct SplashView: View {
     @State private var voice: CGFloat = 0
     @State private var fading = false
     @AppStorage("spine-theme") private var theme: String = "system"
-    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorScheme) private var device
 
     var body: some View {
         GeometryReader { geo in
@@ -70,7 +70,7 @@ struct SplashView: View {
         .background(Self.background.ignoresSafeArea())
         // preferredColorScheme reaches the window a beat late, so a dark theme on a light phone showed the
         // splash white; set here, it applies from the first frame.
-        .environment(\.colorScheme, theme == "dark" ? .dark : theme == "light" ? .light : scheme)
+        .environment(\.colorScheme, scheme(for: theme) ?? device)
         .opacity(fading ? 0 : 1)
         .ignoresSafeArea()
         .task { await run() }
