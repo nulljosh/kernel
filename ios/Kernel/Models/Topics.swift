@@ -18,12 +18,13 @@ enum Topics {
         all.filter { $0.re.firstMatch(in: title, range: NSRange(title.startIndex..., in: title)) != nil }.map(\.name)
     }
 
-    /// Whether a book stays under a Show filter: all, started, new, finished or "topic:<name>". Same as keeps in topics.js.
+    /// Whether a book stays under a Show filter: all, started, new, finished, partial or "topic:<name>". Same as keeps in topics.js.
     static func keep(_ show: String, _ e: SummaryEntry) -> Bool {
         switch show {
         case "started": e.started
         case "new": !e.begun && e.finished == nil
         case "finished": e.finished != nil
+        case "partial": e.partial
         default: show.hasPrefix("topic:") ? of(e.title).contains(String(show.dropFirst(6))) : true
         }
     }
@@ -31,7 +32,7 @@ enum Topics {
     /// The filters worth offering, each with its count. One that holds nothing, or every book, says nothing new.
     /// Same as shelfFilters in topics.js.
     static func filters(_ es: [SummaryEntry]) -> [(tag: String, name: String, count: Int)] {
-        let fixed = [("all", "All books"), ("started", "In progress"), ("new", "Not started"), ("finished", "Finished")]
+        let fixed = [("all", "All books"), ("started", "In progress"), ("new", "Not started"), ("finished", "Finished"), ("partial", "Partly added")]
         return (fixed + shelf(es.map(\.title)).map { ("topic:" + $0, $0) })
             .map { f in (tag: f.0, name: f.1, count: es.filter { keep(f.0, $0) }.count) }
             .filter { $0.tag == "all" || ($0.count > 0 && $0.count < es.count) }

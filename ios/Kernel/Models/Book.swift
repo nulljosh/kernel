@@ -77,6 +77,8 @@ extension SummaryEntry {
     var full: Bool { notes?["full"] != nil }
     /// The day you marked it finished, if you did.
     var finished: String? { notes?["finished"] }
+    /// You said some of its chapters are missing.
+    var partial: Bool { notes?["partial"] != nil }
     /// Partway through: begun and not marked finished. The one rule for the Continue card, Resume, Siri, CarPlay and
     /// the widget. Same as inProgress in topics.js.
     var started: Bool { begun && finished == nil }

@@ -17,6 +17,7 @@ struct CollectionMenu: View {
             if current != nil { Button("Remove from \(current!)", systemImage: "minus.circle", role: .destructive) { Task { await store.setCollection(nil, for: slug) } } }
             Divider()
             WholeBookButton(store: store, slug: slug)
+            PartialButton(store: store, slug: slug)
         } label: {
             HStack(spacing: 4) { Image(systemName: "folder"); current.map(Text.init(verbatim:)) ?? Text("Add to a collection") }
         }
@@ -51,6 +52,16 @@ struct WholeBookButton: View {
     var body: some View {
         let full = store.summary(for: slug)?.full == true
         Button(full ? "This is a summary" : "This is the whole book", systemImage: full ? "text.alignleft" : "headphones") { Task { await store.setFull(!full, for: slug) } }
+    }
+}
+
+/// Partly added: you say some chapters are missing, kept in the row's notes under "partial" (same key as the web).
+struct PartialButton: View {
+    let store: DataStore, slug: String
+
+    var body: some View {
+        let partial = store.summary(for: slug)?.partial == true
+        Button(partial ? "All chapters are here" : "Some chapters are missing", systemImage: partial ? "circle.fill" : "circle.lefthalf.filled") { Task { await store.setNote(partial ? "" : "1", key: "partial", for: slug) } }
     }
 }
 

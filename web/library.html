@@ -90,6 +90,7 @@
             <label class="coll hide" id="coll">Collection <input id="collection" list="collections" placeholder="None" maxlength="60"></label>
             <button id="download">Download</button>
             <button id="whole"></button>
+            <button id="partial"></button>
             <button id="del" class="danger">Delete</button>
           </div>
         </details>
@@ -337,6 +338,16 @@ $('finish').onclick = async () => {
   const row = current; if (!row) return;
   row.notes = { ...row.notes }; if (row.notes.finished) delete row.notes.finished; else row.notes.finished = new Date().toISOString().slice(0, 10);
   $('finish').textContent = row.notes.finished ? 'Finished' : 'Mark finished';
+  offline.put(row.id, row);
+  const { error } = await save(send, row.id, { notes: row.notes });
+  if (error) $('editMsg').textContent = 'Could not save.';
+};
+// Partly added: you say some chapters are missing, kept in the book's notes under "partial". Same as the apps.
+const drawPartial = () => { $('partial').textContent = current?.notes?.partial ? 'All chapters are here' : 'Some chapters are missing'; };
+$('partial').onclick = async () => {
+  const row = current; if (!row) return;
+  row.notes = { ...row.notes }; if (row.notes.partial) delete row.notes.partial; else row.notes.partial = '1';
+  drawPartial();
   offline.put(row.id, row);
   const { error } = await save(send, row.id, { notes: row.notes });
   if (error) $('editMsg').textContent = 'Could not save.';
@@ -637,6 +648,7 @@ async function load() {
     const pos = started(row) && row.listen.pos;
     if (pos) name.append(Object.assign(document.createElement('span'), { className: 'resume', textContent: `Ch ${pos.ch + 1}` }));
     a.append(name);
+    if (row.notes?.partial) a.append(Object.assign(document.createElement('span'), { className: 'resume', textContent: 'Partly added' }));   // beside the name, not in it: names are never translated
     // A short date in the reader's own language ("Oct 27"), the year only when it is not this one.
     const at = new Date(row.updated_at), thisYear = at.getFullYear() === new Date().getFullYear();
     a.append(Object.assign(document.createElement('time'), { dateTime: row.updated_at, textContent: isNaN(at) ? '' : at.toLocaleDateString(navigator.language, thisYear ? { month: 'short', day: 'numeric' } : { year: 'numeric', month: 'short', day: 'numeric' }) }));
@@ -872,7 +884,7 @@ function render(reading) {
   $('listen').classList.toggle('hide', !reading);
   $('ask').classList.toggle('hide', !reading); $('askA').textContent = '';
   $('noteWrap').classList.toggle('hide', !reading || !current);
-  showIdeas(reading);
+  showIdeas(reading); drawPartial();
   $('textsize').classList.toggle('hide', !reading);
   $('coll').classList.toggle('hide', !reading || !current);
   $('body').classList.toggle('hide', reading);

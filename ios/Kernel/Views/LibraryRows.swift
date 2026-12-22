@@ -131,6 +131,7 @@ private struct BookLine: View {
         if entry.finished != nil { Label("Finished", systemImage: "checkmark.circle.fill").foregroundStyle(amber) }
         else if let pos = entry.listen?.pos, entry.started { Label("Ch \(pos.ch + 1) · \(time)", systemImage: "play.fill") }
         else { Label(time, systemImage: entry.full ? "headphones" : "text.alignleft") }
+        if entry.partial { Label("Partly added", systemImage: "circle.lefthalf.filled") }
     }
 }
 
