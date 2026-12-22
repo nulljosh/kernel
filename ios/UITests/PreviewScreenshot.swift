@@ -337,10 +337,10 @@ final class PreviewScreenshot: XCTestCase {
         app.launch()
         let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Art of War'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 15))
-        sleep(1)
+        sleep(8)   // covers load over the network
         saveTo("ipad-library", XCUIScreen.main.screenshot())
         book.tap()
-        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Chicago'")).firstMatch
+        let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Laying Plans'")).firstMatch
         XCTAssertTrue(chapter.waitForExistence(timeout: 10))
         sleep(2)
         saveTo("ipad-book", XCUIScreen.main.screenshot())

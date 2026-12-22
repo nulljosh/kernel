@@ -30,6 +30,22 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: ios/shots }
+  ipad:   # the store's iPad set
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install --quiet xcodegen && xcodegen -q
+      - run: |
+          name=$(xcrun simctl list devices available | sed -n 's/^ *\(iPad Pro 13.*\) ([0-9A-F-]\{36\}).*/\1/p' | tail -1); echo "$name"
+          xcrun simctl bootstatus "$name" -b >/dev/null
+          xcrun simctl status_bar "$name" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3
+          mkdir -p shots; TEST_RUNNER_SHOTS_DIR="$PWD/shots" xcodebuild test -project Kernel.xcodeproj -scheme Kernel -destination "platform=iOS Simulator,name=$name" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 180 -only-testing:KernelUITests/PreviewScreenshot/testIPad 2>&1 | tee shots/log.txt | grep -E "error:|Test Case.*(passed|failed)|TEST" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ipad-shots, path: ios/shots }
   mac:
     runs-on: macos-26
     timeout-minutes: 30
