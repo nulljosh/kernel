@@ -39,11 +39,11 @@ private func splitChapters(_ markdown: String) -> [Speaker.Chapter] {
 
 /// A book: just its chapters. Tap one to read or listen to it.
 /// The first chapter line (as the notes show it) holding `q`, any case. Same as listen.js findLine().
-func findLine(_ markdown: String, _ q: String) -> (ch: Int, line: Int, title: String, text: String)? {
+func findLine(_ markdown: String, _ q: String, full: Bool = false) -> (ch: Int, line: Int, title: String, text: String)? {
     let q = q.trimmingCharacters(in: .whitespaces).lowercased()
     guard !q.isEmpty else { return nil }
     for (ch, c) in parseChapters(markdown).enumerated() {
-        let lines = Speaker.blocks(c.text)
+        let lines = Speaker.read(c.text, full: full)
         if let l = lines.firstIndex(where: { $0.line.lowercased().contains(q) }) { return (ch, l, c.title, lines[l].line) }
     }
     return nil
@@ -143,7 +143,7 @@ struct SummaryDetailView: View {
             .listRowSeparator(.hidden)
             .selectionDisabled()
         if entry?.full != true { KeyIdeas(markdown: store.summaryMarkdown(for: slug)) }
-        if let f = findLine(store.summaryMarkdown(for: slug), find) {
+        if let f = findLine(store.summaryMarkdown(for: slug), find, full: entry?.full ?? false) {
             Section("Found") {
                 #if os(macOS)
                 foundRow(f).tag(f.ch)

@@ -15,6 +15,8 @@ struct CollectionMenu: View {
             }
             Button("New collection…", systemImage: "plus") { newCollection = ""; naming = true }
             if current != nil { Button("Remove from \(current!)", systemImage: "minus.circle", role: .destructive) { Task { await store.setCollection(nil, for: slug) } } }
+            Divider()
+            WholeBookButton(store: store, slug: slug)
         } label: {
             HStack(spacing: 4) { Image(systemName: "folder"); current.map(Text.init(verbatim:)) ?? Text("Add to a collection") }
         }
@@ -39,5 +41,28 @@ struct FinishedButton: View {
         }
         .font(.kernel(.footnote)).buttonStyle(.borderless)
         .accessibilityLabel(done ? "Finished. Tap to mark not finished." : "Mark finished")
+    }
+}
+
+/// The book itself or a summary of it. New imports are marked; a book added word for word before 20.3 is not, so you can say so.
+struct WholeBookButton: View {
+    let store: DataStore, slug: String
+
+    var body: some View {
+        let full = store.summary(for: slug)?.full == true
+        Button(full ? "This is a summary" : "This is the whole book", systemImage: full ? "text.alignleft" : "headphones") { Task { await store.setFull(!full, for: slug) } }
+    }
+}
+
+extension DataStore {
+    /// Finished: the day you marked it done, in its notes under "finished" (no new column; same key as the web).
+    func setFinished(_ on: Bool, for slug: String) async {
+        await setNote(on ? String(ISO8601DateFormatter().string(from: .now).prefix(10)) : "", key: "finished", for: slug)
+    }
+    /// The book itself, not a summary: so a share link stops working.
+    func setFull(_ on: Bool, for slug: String) async {
+        if on { await stopSharing(slug) }
+        if Speaker.shared.slug == slug { Speaker.shared.unload() }
+        await setNote(on ? "1" : "", key: "full", for: slug)
     }
 }

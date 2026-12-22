@@ -15,7 +15,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
 
     private(set) var slug: String?
     private(set) var chapters: [Chapter] = [] { didSet { sizes = chapters.map(\.text.utf8.count) } }
-    private var sizes: [Int] = []
+    private(set) var sizes: [Int] = []
     /// The loaded book is the book itself (SummaryEntry.full), not a summary: read word for word, on the device.
     private(set) var full = false
     private(set) var ch = 0
@@ -40,7 +40,9 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     /// device voice. Lift this when a hosted voice costs little enough per book.
     var hosted: Bool { natural && !full }
     /// A chapter as spoken lines: a book's long paragraphs in passages, a summary's blocks as they are.
-    private func read(_ i: Int) -> [ListenState.Line] { full ? Self.passages(chapters[i].text) : Self.blocks(chapters[i].text) }
+    private func read(_ i: Int) -> [ListenState.Line] { Self.read(chapters[i].text, full: full) }
+    /// Where the last jump landed inside its line, until the voice says a word there: a second tap counts from it.
+    @ObservationIgnored private var landed = (line: 0, at: 0)
     /// A search result opened the notes view; it lasts until another chapter or book is opened, and is never saved as your mode.
     private var notes = false
     /// Remembered per book (a dense text slows down, a story speeds up), falling back to the last speed you picked anywhere.
@@ -73,16 +75,6 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     var voiceID: String = UserDefaults.standard.string(forKey: "kernel.voice") ?? "" {
         didSet { UserDefaults.standard.set(voiceID, forKey: "kernel.voice"); if playing { Task { await play(from: line, offset: word?.lowerBound ?? 0) } } }
     }
-    /// 0...1 across the book, by length, so a long chapter counts for more than a short one.
-    var progress: Double {
-        let total = sizes.reduce(0, +)
-        guard total > 0, sizes.indices.contains(ch) else { return 0 }
-        let within = lines.isEmpty ? 0 : Double(min(line, lines.count)) / Double(lines.count)
-        return min(1, (Double(sizes[..<ch].reduce(0, +)) + within * Double(sizes[ch])) / Double(total))
-    }
-    /// Listening time left in the book, at the speed it is playing.
-    var minutesLeft: Int { max(0, Int((Double(sizes.reduce(0, +)) * (1 - progress) / 1100 / Double(rate)).rounded())) }
-
     private var scripts: [String: [ListenState.Line]] = [:]
     private var prefetch: [Int: Task<[ListenState.Line]?, Never>] = [:]
     private var updatedAt = ""
@@ -130,7 +122,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         Task { await play(from: line) }
     }
     func skip(_ delta: Int) {
-        guard !chapters.isEmpty else { return }
+        guard !chapters.isEmpty, delta < 0 || ch + 1 < chapters.count else { return }   // no next chapter: play on
         ch = max(0, min(chapters.count - 1, ch + delta)); line = 0
         Task { await play(from: 0) }
     }
@@ -186,12 +178,13 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
     /// The device voice lands on the word. ponytail: a natural clip starts at its line.
     func jump(_ seconds: Double) {
         guard !lines.isEmpty else { return }
-        let to = Self.move(lines.map(\.line.utf16.count), line: line, at: word?.lowerBound ?? 0, by: Int(seconds * 1100 / 60 * Double(rate)))
+        let to = Self.move(lines.map(\.line.utf16.count), line: line, at: word?.lowerBound ?? (landed.line == line ? landed.at : 0), by: Int(seconds * 1100 / 60 * Double(rate)))
         guard let to else { if ch + 1 < chapters.count { skip(1) }; return }
         // A jump inside one line would replay it from the top on a natural clip, so there it steps a whole line.
-        let step = hosted && to.line == line ? max(0, min(lines.count - 1, line + (seconds < 0 ? -1 : 1))) : to.line
-        line = step
-        if playing || paused { Task { await play(from: step, offset: to.at) } } else { persist() }
+        let step = player != nil && to.line == line ? max(0, min(lines.count - 1, line + (seconds < 0 ? -1 : 1))) : to.line
+        let at = step == to.line ? to.at : 0
+        line = step; word = nil; landed = (step, at)
+        if playing || paused { Task { await play(from: step, offset: at) } } else { persist() }
     }
     /// Screenshots only (UITEST_PLAYER): the bar as if paused on a chapter, with nothing spoken.
     func showPausedForScreenshot(chapters: [Chapter]) {
@@ -239,9 +232,9 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
 
     func script(for i: Int) -> Task<[ListenState.Line]?, Never> {
         if let t = prefetch[i] { return t }
-        let t = Task<[ListenState.Line]?, Never> { [talks = talks, chapters, slug] in
+        let t = Task<[ListenState.Line]?, Never> { [talks = talks, full, chapters, slug] in
             guard i < chapters.count else { return nil }
-            if !talks { return read(i) }
+            if !talks { return Self.read(chapters[i].text, full: full) }
             if let s = scripts["\(i)"] { return s }
             if let s = await Narrator.narrate(text: chapters[i].text, title: chapters[i].title, ch: i, total: chapters.count) {
                 // A prefetch that lands after a book switch belongs to the old book. Saving it here
@@ -284,6 +277,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         try? AVAudioSession.sharedInstance().setActive(true)
         #endif
         line = min(fraction.map { Int($0 * Double(script.count)) } ?? from, script.count - 1)
+        let start = line; landed = (start, offset)
         if hosted {
             voice = "Natural voice"
             if await playNatural(script, from: line, tok: tok) { return }
@@ -293,7 +287,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         let reader = Self.deviceVoice(voiceID)
         voice = reader?.name ?? String(localized: "Device voice")
         for (k, l) in script[line...].enumerated() {
-            let skip = k == 0 ? Self.wordStart(l.line, offset) : 0
+            let skip = k == 0 && line == start ? Self.wordStart(l.line, offset) : 0   // the natural voice may have moved on
             let u = AVSpeechUtterance(string: (l.line as NSString).substring(from: skip))
             u.voice = reader
             u.rate = Self.deviceRate(rate)

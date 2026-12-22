@@ -21,18 +21,19 @@ enum Ebook {
         let title = (doc.documentAttributes?[PDFDocumentAttribute.titleAttribute] as? String).flatMap { t in
             t.contains("Microsoft Word") || ["", "untitled", "chapter", "book"].contains(t.trimmingCharacters(in: .whitespaces).lowercased()) ? nil : t
         } ?? url.deletingPathExtension().lastPathComponent
-        let text = { (r: Range<Int>) in reflow(r.compactMap { doc.page(at: $0).map(pageText) }) }
         var parts: [(String, Range<Int>)] = []
         let kids = { (o: PDFOutline?) in (0..<(o?.numberOfChildren ?? 0)).compactMap { o?.child(at: $0) } }
-        let marks = kids(doc.outlineRoot).flatMap { o in (o.label ?? "").lowercased().hasPrefix("part ") && o.numberOfChildren > 0 ? kids(o) : [o] }   // "Part I" opens into its chapters
-            .compactMap { o in o.destination?.page.map { (o.label ?? "", doc.index(for: $0)) } }.sorted { $0.1 < $1.1 }
+        let marks = kids(doc.outlineRoot).flatMap { o in [o] + ((o.label ?? "").lowercased().hasPrefix("part ") ? kids(o) : []) }   // "Part I" opens into its chapters, and keeps what it says before them
+            .compactMap { o in o.destination?.page.map { (o.label ?? "", doc.index(for: $0)) } }
+            .enumerated().sorted { ($0.element.1, $0.offset) < ($1.element.1, $1.offset) }.map(\.element)   // a Part and its first chapter can share a page
         if marks.count >= 2 {
             for (i, m) in marks.enumerated() { parts.append((m.0, m.1..<(i + 1 < marks.count ? marks[i + 1].1 : doc.pageCount))) }
         } else {
             for s in stride(from: 0, to: doc.pageCount, by: 10) { let e = min(s + 10, doc.pageCount); parts.append(("Pages \(s + 1) to \(e)", s..<e)) }
         }
+        let pages = clean((0..<doc.pageCount).map { i in doc.page(at: i).map(pageText) ?? "" })
         var md = "# \(title)\n"
-        for (name, r) in parts where !r.isEmpty && !skips(name) { let t = text(r); if t.count >= 200 { md += "\n## \(name)\n\n\(t)\n" } }
+        for (name, r) in parts where !r.isEmpty && !skips(name) { let t = join(Array(pages[r])); if t.count >= 200 { md += "\n## \(name)\n\n\(t)\n" } }
         guard md.contains("\n## ") else { throw Failure(message: "No readable text in that PDF.") }
         return (title, md)
     }
@@ -49,16 +50,40 @@ enum Ebook {
         return out
     }
 
-    /// Printed pages as prose to listen to: running heads and page numbers go, a word broken over two lines is joined,
-    /// and lines run on into paragraphs, across the page break too. Same as reflow in epub.js.
-    /// ponytail: a paragraph ends at a short line that closes a sentence; code and tables come out as prose.
-    static func reflow(_ pages: [String]) -> String {
+    /// Each page's lines without its running head, foot and page number, judged over the whole document. Two signs: the same
+    /// line sits at the edge of a page one or two away, or its number climbs with the pages, like a page number does.
+    /// "Chapter 3" on its own climbs too, so a heading word with a number is never dropped for that. Same as clean in epub.js.
+    static func clean(_ pages: [String]) -> [[String]] {
         let lines = pages.map { $0.components(separatedBy: .newlines).map { $0.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } }
-        let key = { (s: String) in s.lowercased().filter { $0.isLetter } }   // "12 Chapter One" and "Chapter One 13" are one head
-        var seen: [String: Int] = [:]
-        for p in lines { for k in Set((p.prefix(2) + p.suffix(2)).map(key)) { seen[k, default: 0] += 1 } }
-        let isHead = { (s: String) in let k = key(s); return k.isEmpty ? s.count <= 6 : s.count < 80 && seen[k, default: 0] >= 3 }
-        let kept = lines.map { p in p.enumerated().filter { i, s in !((i < 2 || i >= p.count - 2) && isHead(s)) }.map(\.element) }
+        let edges = lines.map { Array($0.prefix(2)) + Array($0.dropFirst(2).suffix(2)) }
+        let folios = { (s: String, p: Int) -> [Int] in   // how far each number at either end of the line is from the page it is on
+            guard s.count < 80 else { return [] }
+            var out: [Int] = []
+            for m in [s.firstMatch(of: /^[^\p{L}\d]*(\d{1,4})(?!\d)(.*)$/)?.output, s.firstMatch(of: /^(?:.*\D)?(\d{1,4})[^\p{L}\d]*$/).map({ ($0.0, $0.1, $0.0.dropLast($0.1.count)) })] {
+                guard let m, let n = Int(m.1) else { continue }
+                let rest = String(m.2).lowercased().filter(\.isLetter)
+                if !["chapter", "part", "section", "book", "unit", "lesson", "act", "scene", "day", "week", "appendix"].contains(rest) { out.append(n - p) }
+            }
+            return out
+        }
+        var climbs: [Int: Int] = [:]
+        for (p, e) in edges.enumerated() { for o in Set(e.flatMap { folios($0, p) }) { climbs[o, default: 0] += 1 } }
+        let enough = max(3, pages.count / 10), same = edges.map { Set($0.map { $0.lowercased() }) }
+        return lines.enumerated().map { p, l in
+            l.enumerated().filter { i, s in
+                guard i < 2 || i >= l.count - 2, s.count < 80 else { return true }
+                let k = s.lowercased()
+                return !([p - 2, p - 1, p + 1, p + 2].contains { same.indices.contains($0) && same[$0].contains(k) }
+                    || folios(s, p).contains { climbs[$0, default: 0] >= enough } || s.wholeMatch(of: /[ivxl]{1,7}/) != nil)
+            }.map(\.element)
+        }
+    }
+
+    /// Printed pages as prose to listen to: a word broken over two lines is joined, and lines run on into paragraphs,
+    /// across the page break too. Same as reflow in epub.js.
+    /// ponytail: a paragraph ends at a short line that closes a sentence; code and tables come out as prose.
+    static func reflow(_ pages: [String]) -> String { join(clean(pages)) }
+    static func join(_ kept: [[String]]) -> String {
         let widths = kept.joined().map(\.count).sorted(), full = widths.isEmpty ? 0 : widths[widths.count * 3 / 4]
         var out: [String] = [], open = false
         for s in kept.joined() {

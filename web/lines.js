@@ -42,6 +42,8 @@ export function passages(text) {
     return out.filter(Boolean).map(t => ({ host: 'A', line: plain(t.replace(/^([-*]|\d+\.) /, '')), md: t }));
   });
 }
+// A chapter as the player shows it. Every search and saved line must be counted in the same lines.
+export const bookLines = (text, full) => (full ? passages : blocks)(text);
 // The line about `chars` characters on from a line (or back, when negative): at least one line, never past the ends.
 export function jumpLine(sizes, line, chars) {
   let i = line, left = Math.abs(chars);

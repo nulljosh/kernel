@@ -61,7 +61,7 @@ export async function pdfToMarkdown(buf, name = 'Untitled') {
   const doc = await lib.getDocument({ data: buf }).promise, pages = doc.numPages;
   const title = (await doc.getMetadata().catch(() => null))?.info?.Title?.trim().replace(/^(.*Microsoft Word.*|untitled|chapter|book)$/i, '') || name.replace(/\.pdf$/i, '');
   const marks = [];
-  const top = ((await doc.getOutline()) || []).flatMap(o => /^part /i.test(o.title) && o.items?.length ? o.items : [o]);   // "Part I" opens into its chapters
+  const top = ((await doc.getOutline()) || []).flatMap(o => [o, ...(/^part /i.test(o.title) && o.items || [])]);   // "Part I" opens into its chapters, and keeps what it says before them
   for (const o of top) {
     try { const d = typeof o.dest === 'string' ? await doc.getDestination(o.dest) : o.dest; marks.push([o.title, await doc.getPageIndex(d[0])]); } catch {}
   }
@@ -69,23 +69,43 @@ export async function pdfToMarkdown(buf, name = 'Untitled') {
   const parts = marks.length >= 2 ? marks.map(([t, s], i) => [t, s, i + 1 < marks.length ? marks[i + 1][1] : pages])
     : Array.from({ length: Math.ceil(pages / 10) }, (_, i) => [`Pages ${i * 10 + 1} to ${Math.min(i * 10 + 10, pages)}`, i * 10, Math.min(i * 10 + 10, pages)]);
   let md = `# ${title}\n`;
+  const all = [];
+  for (let p = 0; p < pages; p++) all.push((await (await doc.getPage(p + 1)).getTextContent()).items.map(i => i.str + (i.hasEOL ? '\n' : '')).join(''));
+  const cleaned = clean(all);
   for (const [t, s, e] of parts) {
-    const txt = [];
-    for (let p = s; p < e; p++) txt.push((await (await doc.getPage(p + 1)).getTextContent()).items.map(i => i.str + (i.hasEOL ? '\n' : '')).join(''));
-    const body = reflow(txt);
+    const body = join(cleaned.slice(s, e));
     if (body.length >= 200 && !skips(t)) md += `\n## ${t}\n\n${body}\n`;
   }
   return { title, markdown: md };
 }
 
-/** Printed pages as prose to listen to: running heads and page numbers go, a word broken over two lines is joined, and
- *  lines run on into paragraphs, across the page break too. Same as Ebook.reflow. */
-export function reflow(pages) {
+/** Each page's lines without its running head, foot and page number, judged over the whole document. Two signs: the same
+ *  line sits at the edge of a page one or two away, or its number climbs with the pages, like a page number does.
+ *  "Chapter 3" on its own climbs too, so a heading word with a number is never dropped for that. Same as Ebook.clean. */
+export function clean(pages) {
   const lines = pages.map(p => p.split(/\r?\n/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean));
-  const key = s => s.toLowerCase().replace(/[^\p{L}]/gu, ''), seen = new Map();
-  for (const p of lines) for (const k of new Set([...p.slice(0, 2), ...p.slice(-2)].map(key))) seen.set(k, (seen.get(k) || 0) + 1);
-  const isHead = s => { const k = key(s); return k ? s.length < 80 && seen.get(k) >= 3 : s.length <= 6; };
-  const kept = lines.flatMap(p => p.filter((s, i) => !((i < 2 || i >= p.length - 2) && isHead(s))));
+  const edges = lines.map(l => [...l.slice(0, 2), ...l.slice(2).slice(-2)]);
+  const folios = (s, p) => {   // how far each number at either end of the line is from the page it is on
+    if (s.length >= 80) return [];
+    const a = s.match(/^[^\p{L}\d]*(\d{1,4})(?!\d)(.*)$/u), b = s.match(/^(?:.*\D)?(\d{1,4})[^\p{L}\d]*$/u);
+    return [a && [a[1], a[2]], b && [b[1], b[0].slice(0, -b[1].length)]].filter(Boolean)
+      .filter(([, rest]) => !/^(chapter|part|section|book|unit|lesson|act|scene|day|week|appendix)$/.test(rest.toLowerCase().replace(/[^\p{L}]/gu, '')))
+      .map(([n]) => n - p);
+  };
+  const climbs = new Map();
+  edges.forEach((e, p) => { for (const o of new Set(e.flatMap(s => folios(s, p)))) climbs.set(o, (climbs.get(o) || 0) + 1); });
+  const enough = Math.max(3, Math.floor(pages.length / 10)), same = edges.map(e => new Set(e.map(s => s.toLowerCase())));
+  return lines.map((l, p) => l.filter((s, i) => {
+    if ((i >= 2 && i < l.length - 2) || s.length >= 80) return true;
+    return !([-2, -1, 1, 2].some(d => same[p + d]?.has(s.toLowerCase())) || folios(s, p).some(o => climbs.get(o) >= enough) || /^[ivxl]{1,7}$/.test(s));
+  }));
+}
+
+/** Printed pages as prose to listen to: a word broken over two lines is joined, and lines run on into paragraphs, across
+ *  the page break too. Same as Ebook.reflow. */
+export const reflow = pages => join(clean(pages));
+function join(cleaned) {
+  const kept = cleaned.flat();
   const widths = kept.map(s => s.length).sort((a, b) => a - b), full = widths[Math.floor(widths.length * 3 / 4)] || 0;
   const out = [];
   let open = false;

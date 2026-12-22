@@ -5567,28 +5567,6 @@
         }
       }
     },
-    "Summaries": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Résumés"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resúmenes"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zusammenfassungen"
-          }
-        }
-      }
-    },
     "Summarize": {
       "localizations": {
         "fr": {
@@ -6531,6 +6509,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "oder"
+          }
+        }
+      }
+    },
+    "This is a summary": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est un résumé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto es un resumen"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist eine Zusammenfassung"
+          }
+        }
+      }
+    },
+    "This is the whole book": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est le livre entier"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este es el libro entero"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist das ganze Buch"
           }
         }
       }

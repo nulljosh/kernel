@@ -24,6 +24,17 @@ extension Speaker {
         return at
         #endif
     }
+    /// 0...1 across the book, by length, so a long chapter counts for more than a short one.
+    var progress: Double {
+        let total = sizes.reduce(0, +)
+        guard total > 0, sizes.indices.contains(ch) else { return 0 }
+        let within = lines.isEmpty ? 0 : Double(min(line, lines.count)) / Double(lines.count)
+        return min(1, (Double(sizes[..<ch].reduce(0, +)) + within * Double(sizes[ch])) / Double(total))
+    }
+    /// Listening time left in the book, at the speed it is playing.
+    var minutesLeft: Int { max(0, Int((Double(sizes.reduce(0, +)) * (1 - progress) / 1100 / Double(rate)).rounded())) }
+    /// A chapter as spoken lines: a book's long paragraphs in passages, a summary's blocks as they are.
+    static func read(_ md: String, full: Bool) -> [ListenState.Line] { full ? passages(md) : blocks(md) }
     // ponytail: same block rule as listen.js blocks(): paragraphs join, list items and
     // headings stand alone, rules drop. `line` is spoken, `md` is rendered.
     static func blocks(_ md: String) -> [ListenState.Line] {

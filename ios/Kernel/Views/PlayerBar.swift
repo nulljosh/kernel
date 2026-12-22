@@ -189,22 +189,23 @@ private extension Image { init(platform i: NSImage) { self.init(nsImage: i) } }
 struct Thumb: View {
     let url: String?
     var width: CGFloat = 36
-    /// With no cover, the big sizes set the title on the page instead of a grey box.
+    /// With no cover art (most books you add yourself), the title is set on a gold cover.
     var title: String? = nil
     @State private var image: PlatformImage?
+    private static let gold = LinearGradient(colors: [Color(red: 0.72, green: 0.44, blue: 0.09), Color(red: 0.29, green: 0.15, blue: 0.06)], startPoint: .top, endPoint: .bottom)   // the site's dusk
     var body: some View {
         Group {
             if let image { Image(platform: image).resizable().scaledToFill() }
-            else if let title, width >= 100 {
-                Color.secondary.opacity(0.16).overlay(alignment: .topLeading) {
+            else if let title, width >= 50 {
+                Self.gold.overlay(alignment: .topLeading) {
                     VStack(alignment: .leading, spacing: width * 0.06) {
-                        Rectangle().fill(amber).frame(width: width * 0.2, height: 3)
-                        Text(title).font(.system(size: width * 0.11, weight: .bold)).foregroundStyle(.primary)
+                        Rectangle().fill(.white.opacity(0.8)).frame(width: width * 0.2, height: max(1, width * 0.02))
+                        Text(title).font(.system(size: width * 0.11, weight: .bold)).foregroundStyle(.white)
                             .lineLimit(5).minimumScaleFactor(0.6)
                     }.padding(width * 0.1)
                 }
             }
-            else { Color.secondary.opacity(0.12).overlay(Image(systemName: "book.closed").font(.kernel(.footnote)).foregroundStyle(.tertiary)) }
+            else { Self.gold.overlay(Image(systemName: "book.closed").font(.kernel(.footnote)).foregroundStyle(.white.opacity(0.8))) }
         }
             .task(id: url) { image = url.flatMap { CoverCache.images.object(forKey: $0 as NSString) }; if image == nil, let url { image = await CoverCache.load(url) } }
             .frame(width: width, height: width * 52 / 36)

@@ -2,10 +2,16 @@ import AVFoundation
 import MediaPlayer
 
 /// The lock screen, Control Center, headphones and the car: the book, its chapter and cover, play or pause, back 15 and
-/// forward 30 seconds, and the next chapter. KernelApp calls `update` whenever the player's state changes.
+/// forward 30 seconds, and the next chapter. `watch` follows the player itself, not a window, so it is right with every window closed.
 @MainActor enum LockScreen {
     private static var ready = false
     private static var art: (slug: String, image: MPMediaItemArtwork)?
+
+    /// Update now, and again whenever anything `update` read has changed.
+    static func watch() {
+        withObservationTracking { update() } onChange: { Task { @MainActor in watch() } }
+    }
+    private static var cut = false   // a call or Siri paused the book, so it may start it again
 
     static func update() {
         guard !CommandLine.flag("UITEST_SNAPSHOT"), !CommandLine.flag("UITEST_PLAYER") else { return }
@@ -59,7 +65,7 @@ import MediaPlayer
         n.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { note in
             let began = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.began.rawValue
             let resume = (note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt).map { AVAudioSession.InterruptionOptions(rawValue: $0).contains(.shouldResume) } ?? false
-            MainActor.assumeIsolated { if began { if s.playing && !s.paused { s.toggle() } } else if resume, s.paused { s.toggle() } }
+            MainActor.assumeIsolated { if began { if s.playing && !s.paused { s.toggle(); cut = true } } else { if resume, cut, s.paused { s.toggle() }; cut = false } }
         }
         n.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { note in
             guard note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue else { return }

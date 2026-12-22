@@ -282,18 +282,21 @@ export function mount(root, api) {
   // A search.js hit: its chapter's notes, at the line, marked. The mode is not saved.
   const find = f => {
     player.stop(); modeSel.value = 'read'; player.invalidate(); player.ch = f.ch; player.line = f.line; resumed = true;
-    showChapter(); const el = text.children[f.line];
+    showChapter(); moved = Date.now(); const el = text.children[f.line];
     el?.classList.add('found'); el?.scrollIntoView({ block: 'center' }); status.textContent = `Found in ${f.title}`;
   };
 
   play.onclick = () => player.playing ? player.stop() : player.play();
   q('.lp-prev').onclick = () => player.play(Math.max(0, player.ch - 1), 0);
-  q('.lp-next').onclick = () => player.play(Math.min(chs.length - 1, player.ch + 1), 0);
+  const nextCh = () => { if (player.ch + 1 < chs.length) player.play(player.ch + 1, 0); };   // on the last one, play on
+  q('.lp-next').onclick = nextCh;
+  let moved = 0;   // when we last scrolled the page ourselves: that is not you reading
   // ponytail: lands on the start of a line, near enough at 300 characters each.
   const jump = secs => {
     const sizes = [...text.children].map(e => (e.dataset.line || '').length); if (!sizes.length) return;
     const to = jumpLine(sizes, player.line, secs * 1100 / 60 * +rateSel.value);
-    if (player.playing) player.play(player.ch, to); else { player.line = to; resumed = true; text.children[to]?.scrollIntoView({ block: 'center' }); api.save?.({ ch: player.ch, line: to }, scripts, marks); }
+    if (secs > 0 && to === player.line) { if (player.playing) nextCh(); return; }   // the last line: on to the next chapter
+    if (player.playing) player.play(player.ch, to); else { player.line = to; resumed = true; moved = Date.now(); text.children[to]?.scrollIntoView({ block: 'center' }); api.save?.({ ch: player.ch, line: to }, scripts, marks); }
   };
   q('.lp-back').onclick = () => jump(-15);
   q('.lp-fwd').onclick = () => jump(30);
@@ -311,7 +314,7 @@ export function mount(root, api) {
     }
   }
   const persist = () => { if (player.playing) api.save?.({ ch: player.ch, line: player.line }, scripts, marks); };
-  trackReading(text, l => { if (!player.playing && l !== player.line) { player.line = l; api.save?.({ ch: player.ch, line: l }, scripts, marks); } });
+  trackReading(text, l => { if (!player.playing && Date.now() - moved > 3500 && l !== player.line) { player.line = l; api.save?.({ ch: player.ch, line: l }, scripts, marks); } });
   addEventListener('pagehide', persist);
   document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 

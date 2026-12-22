@@ -346,7 +346,7 @@ struct LibraryView: View {
                 }
                 .font(.kernel(.footnote)).foregroundStyle(.secondary)
                 // Where a search matched inside the book: chapter and the line, cut around the words.
-                if let f = findLine(entry.content, query) {
+                if let f = findLine(entry.content, query, full: entry.full) {
                     Text("Ch \(f.ch + 1) · \(snippet(f.text, query))").font(.kernel(.footnote)).foregroundStyle(.secondary).lineLimit(2)
                 }
             }

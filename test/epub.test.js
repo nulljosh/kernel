@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
-import { epubToMarkdown, reflow, section } from '../web/epub.js';
+import { clean, epubToMarkdown, reflow, section } from '../web/epub.js';
 
 function zip(entries) {   // a minimal zip writer for the test: [name, string, deflate?]
   const parts = [], dir = []; let off = 0;
@@ -55,4 +55,18 @@ test('reflow drops running heads and page numbers, mends hyphens and joins acros
     page(3, 'one, where it stops.\n3'),
   ]);
   assert.equal(out, 'The first line of the page runs the full width here and the second one ends with a broken word. Short end.\n\nnot a heading, only a note that runs the full width and this sentence carries on over the page to the next one, where it stops.');
+});
+
+test('clean judges heads over the whole document and leaves real text alone', () => {
+  const body = 'This line of body text runs the full width of a page\nand so does the second line of body text on this page';
+  // chapter headings that climb with the pages stay
+  const heads = reflow(['Chapter 1', 'Chapter 2', 'Chapter 3'].map(h => `${h}\n${body}`));
+  for (const h of ['Chapter 1', 'Chapter 2', 'Chapter 3']) assert.ok(heads.includes(h), h);
+  // a year alone on a line is not a page number
+  assert.ok(reflow([`${body}\nin the spring of the year`, `1945.\n${body}`, body + ' x']).includes('1945.'));
+  // left and right pages carry different heads, four pages in all
+  const out = reflow([12, 13, 14, 15].map(n => `${n % 2 ? `THE CHAPTER ${n}` : `${n} THE BOOK`}\n${body}`));
+  assert.ok(!/THE (CHAPTER|BOOK)|1[2-5]/.test(out), out);
+  // "Exercises" once a chapter is a heading, not a head
+  assert.equal(clean(Array.from({ length: 30 }, (_, i) => `${i % 10 ? 'x' + i : 'Exercises'}\n${body} ${'abcdefghijklmnopqrstuvwxyzABCDEF'[i]}`)).flat().filter(l => l === 'Exercises').length, 3);
 });

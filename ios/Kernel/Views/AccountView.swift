@@ -280,7 +280,7 @@ struct AccountView: View {
             }
             .onAppear { username = auth.handle }
             LabeledContent("Email", value: auth.email ?? "—")
-            LabeledContent("Summaries", value: "\(store.summaryIndex.count)")
+            LabeledContent("Books", value: "\(store.summaryIndex.count)")
             if let q = goodreadsProfile?["quote"]?.objectValue, let text = q["text"]?.stringValue {
                 Text("\u{201C}\(text)\u{201D}" + (q["author"]?.stringValue.map { " \($0)" } ?? ""))
                     .font(.kernelItalic(.footnote)).foregroundStyle(.secondary)

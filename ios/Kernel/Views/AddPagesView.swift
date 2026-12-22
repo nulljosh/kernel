@@ -70,14 +70,16 @@ struct AddPagesView: View {
 
     private func importBook(_ url: URL) async {
         importing = "Reading \(url.lastPathComponent)…"; kindleDone = nil
+        let short = summarize   // the toggle can move while a long book is read
         defer { importing = nil }
         do {
             let ok = url.startAccessingSecurityScopedResource(); defer { if ok { url.stopAccessingSecurityScopedResource() } }
             var b = try await Task.detached(priority: .userInitiated) { try Ebook.markdown(url) }.value   // a scanned book takes a minute
-            if summarize { b.markdown = try await Ebook.summarized(b.markdown) { i, n in importing = "Summarizing \(i) of \(n)…" } }
-            importing = "Adding \(b.title)…"
-            try await store.addBook(title: newTitle.isEmpty ? b.title : newTitle, markdown: b.markdown, full: !summarize)
-            kindleDone = "Added \(b.title)."
+            if short { b.markdown = try await Ebook.summarized(b.markdown) { i, n in importing = "Summarizing \(i) of \(n)…" } }
+            let title = newTitle.isEmpty ? b.title : newTitle
+            importing = "Adding \(title)…"
+            try await store.addBook(title: title, markdown: b.markdown, full: !short)
+            kindleDone = "Added \(title)."; newTitle = ""   // the next file has a title of its own
         } catch {
             kindleDone = (error as? Ebook.Failure)?.message ?? (error as? API.Failure)?.message ?? "Could not add that book."
         }

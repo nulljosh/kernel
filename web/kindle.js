@@ -23,6 +23,14 @@ export function kindleChapter(content, lines) {
   return fresh.map(l => `- ${l}`).join('\n');
 }
 
+// For a whole book the text is all there already, so the lines become highlights: the ones not marked yet, each in the
+// chapter that holds it. Same as Kindle.marks in the apps.
+import { chapters } from './lines.js';
+export function kindleMarks(content, lines, have = []) {
+  const chs = chapters(content), had = new Set(have.map(m => m.text));
+  return lines.filter(l => !had.has(l)).map(text => ({ ch: Math.max(0, chs.findIndex(c => c.text.includes(text))), text }));
+}
+
 // Readwise's CSV export (readwise.io/export): the same shape as the Kindle books, under a Readwise highlights chapter.
 import { csv } from './goodreads-export.js';
 export function parseReadwise(text) {

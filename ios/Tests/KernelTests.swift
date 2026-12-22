@@ -35,6 +35,23 @@ final class KernelTests: XCTestCase {
         ]), "The first line of the page runs the full width here and the second one ends with a broken word. Short end.\n\nnot a heading, only a note that runs the full width and this sentence carries on over the page to the next one, where it stops.")
     }
 
+    /// The same cases as clean() in epub.test.js.
+    func testCleanKeepsRealText() {
+        let body = "This line of body text runs the full width of a page\nand so does the second line of body text on this page"
+        let heads = Ebook.reflow(["Chapter 1", "Chapter 2", "Chapter 3"].map { "\($0)\n\(body)" })
+        for h in ["Chapter 1", "Chapter 2", "Chapter 3"] { XCTAssertTrue(heads.contains(h), h) }
+        XCTAssertTrue(Ebook.reflow(["\(body)\nin the spring of the year", "1945.\n\(body)", body + " x"]).contains("1945."))
+        let out = Ebook.reflow([12, 13, 14, 15].map { "\($0 % 2 == 1 ? "THE CHAPTER \($0)" : "\($0) THE BOOK")\n\(body)" })
+        XCTAssertFalse(out.contains("THE CHAPTER") || out.contains("THE BOOK") || out.contains("14"), out)
+    }
+    func testWholeBookSearchAndMarks() {
+        let long = (0..<30).map { "Sentence number \($0) fills the paragraph with a fair few words." }.joined(separator: " ")
+        let md = "# Book\n\n## One\n\n\(long)\n\nThe needle is here.\n\n## Two\n\nMore text."
+        let f = findLine(md, "needle", full: true)
+        XCTAssertEqual(f.map { Speaker.passages(parseChapters(md)[$0.ch].text)[$0.line].line }, "The needle is here.")
+        XCTAssertEqual(Kindle.marks(md, ["More text.", "old"], have: [.init(ch: 0, text: "old")]), [.init(ch: 1, text: "More text.")])
+    }
+
     /// The same rule as passages() in listen.js.
     func testPassages() {
         let s = String(repeating: "A sentence of a fair length, to add up to a passage worth cutting somewhere. ", count: 12).trimmingCharacters(in: .whitespaces)

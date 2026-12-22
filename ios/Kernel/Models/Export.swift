@@ -10,7 +10,8 @@ extension DataStore {
         let dir = tmp.appending(path: "Kernel \(day)", directoryHint: .isDirectory)
         try? fm.removeItem(at: dir); try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
         for e in summaryIndex {
-            let notes = (e.notes ?? [:]).sorted { (Int($0.key) ?? 0) < (Int($1.key) ?? 0) }
+            let notes = (e.notes ?? [:]).filter { Int($0.key) != nil }.sorted   // "finished" and "full" are marks, not notes
+                 { (Int($0.key) ?? 0) < (Int($1.key) ?? 0) }
                 .map { "## Note, chapter \((Int($0.key) ?? 0) + 1)\n\n\($0.value)" }.joined(separator: "\n\n")
             try? "# \(e.title)\n\n\(e.content)\n\(notes.isEmpty ? "" : "\n\(notes)\n")".write(to: dir.appending(path: "\(e.slug).md"), atomically: true, encoding: .utf8)
         }

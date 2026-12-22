@@ -49,7 +49,7 @@ struct ContinueCard: View {
         let ch = min(entry.listen?.pos.ch ?? 0, max(0, chapters.count - 1))
         let left = chapters.isEmpty ? minutes(entry.content) : minutes(chapters[ch...].map(\.text).joined())
         return HStack(spacing: 16) {
-            Thumb(url: store.cover(for: entry), width: 64)
+            Thumb(url: store.cover(for: entry), width: 64, title: entry.title)
             VStack(alignment: .leading, spacing: 4) {
                 Text("Continue").font(.kernel(.footnote, weight: .semibold)).foregroundStyle(amber)
                 Text(entry.title).font(.kernel(.headline)).lineLimit(2)
