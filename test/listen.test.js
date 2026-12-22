@@ -42,6 +42,14 @@ test('pickVoices: same language, local first, capped at six, preferred kept', ()
   assert.equal(a.name, 'v1'); assert.notEqual(b, a);
 });
 
+test('pickVoices: a downloaded Premium or Enhanced voice leads, even from past the cap', () => {
+  const all = [...Array(8)].map((_, i) => ({ name: 'v' + i, lang: 'en-US', localService: true, default: i === 0 }));
+  all.push({ name: 'Zoe (Enhanced)', lang: 'en-US', localService: true }, { name: 'Ava (Premium)', lang: 'en-US', localService: true });
+  assert.deepEqual(pickVoices(all, 'en-US').slice(0, 3).map(v => v.name), ['Ava (Premium)', 'Zoe (Enhanced)', 'v0']);
+  const twins = ['compact', 'premium'].map(q => ({ name: 'Ava', lang: 'en-US', localService: true, voiceURI: `com.apple.voice.${q}.en-US.Ava` }));
+  assert.deepEqual(pickVoices(twins, 'en-US'), [twins[1]], 'one per name, the better one');
+});
+
 test('matchCover: exact, prefix, then contains', () => {
   const books = [{ title: 'Adult Autism Essentials', cover: 'x' }, { title: 'AI in Business', cover: 'y' }, { title: 'No Cover' }];
   assert.equal(matchCover('Adult Autism', books), 'x');
