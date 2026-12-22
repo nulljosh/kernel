@@ -42,8 +42,8 @@ final class PreviewScreenshot: XCTestCase {
         app.launchArguments.append("UITEST_PLAYER")
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["nowPlayingTitle"].firstMatch.waitForExistence(timeout: 15)); sleep(6)
-        let settings = app.buttons["Settings"].firstMatch
-        XCTAssertTrue(settings.exists && settings.isHittable, "the player must not cover Settings")
+        let settings = app.tabBars.buttons["Settings"].firstMatch
+        XCTAssertTrue(settings.exists && settings.isHittable, "the player must not cover the tabs")
         saveTo("Player", XCUIScreen.main.screenshot())
     }
 
@@ -186,7 +186,7 @@ final class PreviewScreenshot: XCTestCase {
         XCTAssertTrue(sample.waitForExistence(timeout: 15)); sample.tap()
         let chapter = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Laying Plans'")).firstMatch
         XCTAssertTrue(chapter.waitForExistence(timeout: 10)); chapter.tap()
-        let line = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Sun Tzu opens'")).firstMatch
+        let line = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Sun Tzu said'")).firstMatch
         XCTAssertTrue(line.waitForExistence(timeout: 10))
         line.press(forDuration: 1.0)
         let mark = app.buttons["Highlight"].firstMatch
@@ -204,9 +204,9 @@ final class PreviewScreenshot: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-kernel.onboarded", "YES", "-kernel.tab", "library", "UITEST_SNAPSHOT"]
         app.launch()
-        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'The Art of War'")).firstMatch
+        let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Data Science'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 15)); book.tap()
-        XCTAssertTrue(app.buttons["Download"].firstMatch.waitForExistence(timeout: 10), "a signed-in book should offer Download")
+        XCTAssertTrue(app.buttons["Download"].firstMatch.waitForExistence(timeout: 10), "a summary should offer Download")
         sleep(1)
         saveTo("offline-book", XCUIScreen.main.screenshot())
     }

@@ -293,7 +293,7 @@ final class LibraryWalk: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "library", "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["Résumés"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Bibliothèque"].waitForExistence(timeout: 10))
         sleep(3)
         saveTo("fr-library", XCUIScreen.main.screenshot())
         let open = app.buttons["Stockage sur cet appareil"].firstMatch
