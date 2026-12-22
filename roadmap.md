@@ -42,4 +42,3 @@ History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in 
 
 ## Ingested 2026-12-19
 - [ ] (Note "Kernel") Should be a feature showing partially uploaded or summarized books. We may already have this, check first.
-- [x] (Note "Kernel") Find "iOS Development at Scale". Introduction, 1 to 4 and 6 are in (2026-12-21). Next to photograph: 5, the pages of 6 before 199, then 7 to 17.
