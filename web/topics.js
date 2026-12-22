@@ -15,12 +15,12 @@ export const topicsOf = title => Object.keys(RE).filter(t => RE[t].test(title ||
 const begun = r => !!(r.listen && r.listen.for === r.updated_at && r.listen.pos && (r.listen.pos.ch || r.listen.pos.line));
 /** Partway through: a saved place, and not marked finished. */
 export const inProgress = r => begun(r) && !r.notes?.finished;
-/** Whether a row stays under a Show filter: all, started, new, finished or "topic:<name>". */
+/** Whether a row stays under a Show filter: all, started, new, finished, partial (you said chapters are missing) or "topic:<name>". */
 export const keeps = (show, r) => show === 'started' ? inProgress(r) : show === 'new' ? !begun(r) && !r.notes?.finished
-  : show === 'finished' ? !!r.notes?.finished : show.startsWith('topic:') ? topicsOf(r.title).includes(show.slice(6)) : true;
+  : show === 'finished' ? !!r.notes?.finished : show === 'partial' ? !!r.notes?.partial : show.startsWith('topic:') ? topicsOf(r.title).includes(show.slice(6)) : true;
 /** The topics two books or more share, in the list's own order. */
 export const shelfTopics = titles => Object.keys(RE).filter(t => titles.filter(x => RE[t].test(x || '')).length >= 2);
 /** The filters worth offering, each with its count: [value, name, count]. One that holds nothing, or every book, says nothing new. */
-export const shelfFilters = rows => [['all', 'All books'], ['started', 'In progress'], ['new', 'Not started'], ['finished', 'Finished'],
+export const shelfFilters = rows => [['all', 'All books'], ['started', 'In progress'], ['new', 'Not started'], ['finished', 'Finished'], ['partial', 'Partly added'],
   ...shelfTopics(rows.map(r => r.title)).map(t => ['topic:' + t, t])]
   .map(([v, name]) => [v, name, rows.filter(r => keeps(v, r)).length]).filter(([v, , n]) => v === 'all' || (n && n < rows.length));

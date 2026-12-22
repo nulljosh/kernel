@@ -61,7 +61,7 @@ ul.conn { list-style:none; margin:0.5rem 0 0; padding:0 0 0 0.8rem; border-left:
 ul.marks blockquote { margin:0 0 0.4rem; cursor:pointer; line-height:1.5; font-style:italic; } ul.marks .by { display:flex; justify-content:space-between; align-items:center; gap:0.5rem; } ul.marks .by span { margin-right:auto; } ul.marks .by button { font-size:0.8125rem; padding:0.3rem 0.7rem; } .sortbar select, #goal select { font:inherit; font-size:0.8125rem; padding:0.3rem 0.5rem; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg2); color:var(--text); }
 #find { width:100%; margin:0.25rem 0 0.75rem; padding:0.7rem 0.9rem; border:1px solid var(--border2); border-radius:var(--radius-sm); background:var(--bg2); color:var(--text); font:inherit; }
 ul.list li.group { display:block; border:0; padding:1.5rem 0 0.4rem; font-size:0.75rem; letter-spacing:0.04em; text-transform:uppercase; color:var(--text3); }
-ul.list .resume { color:var(--text3); font-size:0.75rem; margin-left:0.5rem; }
+ul.list .resume { color:var(--text3); font-size:0.75rem; margin-left:0.5rem; } ul.list a > .resume { margin-left:auto; white-space:nowrap; }
 #meaning .list a { flex-direction:column; align-items:flex-start; gap:0.15rem; } #meaning h4 { margin:0; padding:1.5rem 0 0.4rem; font-size:0.75rem; font-weight:400; letter-spacing:0.04em; text-transform:uppercase; color:var(--text3); }
 ul.list .snip { display:block; color:var(--text3); font-size:0.8125rem; margin-top:0.25rem; line-height:1.35; }
 ul.list .listen { flex:none; font-size:0.8125rem; padding:0.3rem 0.6rem; }

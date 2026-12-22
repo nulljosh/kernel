@@ -41,4 +41,4 @@ History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in 
 - [ ] (Note "Kernel") Needs library integration: refresh what is checked out and until when. iCal integration etc.?
 
 ## Ingested 2026-12-19
-- [ ] (Note "Kernel") Should be a feature showing partially uploaded or summarized books. We may already have this, check first.
+- [x] (Note "Kernel") Should be a feature showing partially uploaded or summarized books. We did not have it: mark a book "Some chapters are missing" and the Partly added filter lists it (issue 159).
