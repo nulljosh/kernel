@@ -89,6 +89,7 @@ struct LibraryView: View {
         .onChange(of: auth.isSignedIn) { was, now in
             guard !was && now && !CommandLine.flag("UITEST_ACCOUNT") else { return }
             showAccount = false
+            if showOnboarding { leaveOnboarding(.skip) }   // a session read back late: this is not a first run
             #if os(iOS)
             if tab == "settings" { tab = "home" }
             #endif
@@ -294,7 +295,7 @@ struct LibraryView: View {
                     .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large).tint(amber).modifier(OnAmber())
             }
         } else {
-                    let filters = Topics.filters(store.summaryIndex)
+            let filters = Topics.filters(store.summaryIndex)
             let now = filters.contains { $0.tag == show } ? show : "all"   // the last book left this filter, or its topic is gone
             let rows = store.summaryIndex.filter { Topics.keep(now, $0) }.sorted(by: sort)
             let q = query.trimmingCharacters(in: .whitespaces).lowercased()
