@@ -61,7 +61,7 @@ export async function epubToMarkdown(buf) {
 // pdf.js loads only when someone picks a PDF. ponytail: text PDFs only; scanned pages need the apps' on-device OCR.
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/';
 
-/** { title, markdown } for a PDF: a "## " per top-level outline entry, or ten pages at a time with no outline. Same as Ebook.swift. */
+/** { title, markdown } for a PDF: a "## " per top-level outline entry, or per "Chapter N" line with no outline, or ten pages at a time with neither. Same as Ebook.swift. */
 export async function pdfToMarkdown(buf, name = 'Untitled') {
   const lib = await import(PDFJS + 'pdf.min.mjs');
   lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs';
@@ -73,18 +73,23 @@ export async function pdfToMarkdown(buf, name = 'Untitled') {
     try { const d = typeof o.dest === 'string' ? await doc.getDestination(o.dest) : o.dest; marks.push([o.title, await doc.getPageIndex(d[0])]); } catch {}
   }
   marks.sort((a, b) => a[1] - b[1]);
-  const parts = marks.length >= 2 ? marks.map(([t, s], i) => [t, s, i + 1 < marks.length ? marks[i + 1][1] : pages])
-    : Array.from({ length: Math.ceil(pages / 10) }, (_, i) => [`Pages ${i * 10 + 1} to ${Math.min(i * 10 + 10, pages)}`, i * 10, Math.min(i * 10 + 10, pages)]);
-  let md = `# ${title}\n`;
   const all = [];
   for (let p = 0; p < pages; p++) all.push((await (await doc.getPage(p + 1)).getTextContent()).items.map(i => i.str + (i.hasEOL ? '\n' : '')).join(''));
   const cleaned = clean(all);
+  const heads = cleaned.flatMap((ls, p) => ls.filter(isChapter).map(t => [t, p]));   // no outline: the chapter headings in the text
+  const found = marks.length >= 2 ? marks : heads;
+  const parts = found.length >= 2 ? found.map(([t, s], i) => [t, s, i + 1 < found.length ? found[i + 1][1] : pages])
+    : Array.from({ length: Math.ceil(pages / 10) }, (_, i) => [`Pages ${i * 10 + 1} to ${Math.min(i * 10 + 10, pages)}`, i * 10, Math.min(i * 10 + 10, pages)]);
+  let md = `# ${title}\n`;
   for (const [t, s, e] of parts) {
     const body = join(cleaned.slice(s, e));
     if (body.length >= 200 && !skips(t)) md += `\n## ${t}\n\n${body}\n`;
   }
   return { title, markdown: md };
 }
+
+/** A short line that opens with "Chapter 3" or "Part II" (a sentence that mentions one runs longer). Same as Ebook.isChapter. */
+const isChapter = s => s.length < 60 && /^(chapter|part) ([0-9]{1,3}|[ivxl]{1,6})\b/i.test(s);
 
 /** Each page's lines without its running head, foot and page number, judged over the whole document. Two signs: the same
  *  line sits at the edge of a page one or two away, or its number climbs with the pages, like a page number does.

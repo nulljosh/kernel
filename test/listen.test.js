@@ -42,6 +42,18 @@ test('pickVoices: same language, local first, capped at six, preferred kept', ()
   assert.equal(a.name, 'v1'); assert.notEqual(b, a);
 });
 
+test('pickVoices: a downloaded better voice comes first and is never past the cap', () => {
+  const v = (name, more = {}) => ({ name, lang: 'en-US', localService: true, ...more });
+  const plain = [...Array(8)].map((_, i) => v('v' + i, { default: i === 0 }));
+  assert.deepEqual(pickVoices([...plain, v('Zoe (Enhanced)'), v('Ava (Premium)')], 'en-US').slice(0, 3).map(x => x.name),
+    ['Ava (Premium)', 'Zoe (Enhanced)', 'v0']);
+  const best = v('Ava', { voiceURI: 'com.apple.voice.premium.en-US.Ava' });
+  const l = pickVoices([v('Ava', { voiceURI: 'com.apple.voice.compact.en-US.Ava' }), ...plain, best], 'en-US');
+  assert.equal(l[0], best, 'two of one name: the better one is kept');
+  assert.equal(l.filter(x => x.name === 'Ava').length, 1);
+  assert.equal(pickVoices([v('Cloud (Premium)', { localService: false }), ...plain], 'en-US')[0].name, 'v0', 'on the device still beats quality');
+});
+
 test('pickVoices: a downloaded Premium or Enhanced voice comes before the plain default', () => {
   const v = (name, voiceURI, more) => ({ name, voiceURI, lang: 'en-US', localService: true, ...more });
   const all = [

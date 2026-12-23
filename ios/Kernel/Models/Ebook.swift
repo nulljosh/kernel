@@ -4,7 +4,7 @@ import Compression
 import Vision
 
 /// An EPUB (no DRM) or PDF you own becomes a book: "# Title", then "## " per section. Same EPUB rules as epub.js;
-/// a PDF uses its outline for chapters, or ten pages at a time when it has none. A page with no text layer (a scan)
+/// a PDF uses its outline for chapters, or its "Chapter N" lines when it has no outline, or ten pages at a time when it has neither. A page with no text layer (a scan)
 /// is read on this device with Vision. That text is the audiobook; `summarized` is the other choice, a summary per chapter.
 /// ponytail: plain text only; images and tables are dropped.
 enum Ebook {
@@ -23,19 +23,26 @@ enum Ebook {
         } ?? url.deletingPathExtension().lastPathComponent
         var parts: [(String, Range<Int>)] = []
         let kids = { (o: PDFOutline?) in (0..<(o?.numberOfChildren ?? 0)).compactMap { o?.child(at: $0) } }
-        let marks = kids(doc.outlineRoot).flatMap { o in [o] + ((o.label ?? "").lowercased().hasPrefix("part ") ? kids(o) : []) }   // "Part I" opens into its chapters, and keeps what it says before them
+        let outline = kids(doc.outlineRoot).flatMap { o in [o] + ((o.label ?? "").lowercased().hasPrefix("part ") ? kids(o) : []) }   // "Part I" opens into its chapters, and keeps what it says before them
             .compactMap { o in o.destination?.page.map { (o.label ?? "", doc.index(for: $0)) } }
             .enumerated().sorted { ($0.element.1, $0.offset) < ($1.element.1, $1.offset) }.map(\.element)   // a Part and its first chapter can share a page
+        let pages = clean((0..<doc.pageCount).map { i in doc.page(at: i).map(pageText) ?? "" })
+        let heads: [(String, Int)] = pages.enumerated().flatMap { i, lines in lines.filter(isChapter).map { ($0, i) } }   // no outline: the chapter headings in the text
+        let marks = outline.count >= 2 ? outline : heads
         if marks.count >= 2 {
             for (i, m) in marks.enumerated() { parts.append((m.0, m.1..<(i + 1 < marks.count ? marks[i + 1].1 : doc.pageCount))) }
         } else {
             for s in stride(from: 0, to: doc.pageCount, by: 10) { let e = min(s + 10, doc.pageCount); parts.append(("Pages \(s + 1) to \(e)", s..<e)) }
         }
-        let pages = clean((0..<doc.pageCount).map { i in doc.page(at: i).map(pageText) ?? "" })
         var md = "# \(title)\n"
         for (name, r) in parts where !r.isEmpty && !skips(name) { let t = join(Array(pages[r])); if t.count >= 200 { md += "\n## \(name)\n\n\(t)\n" } }
         guard md.contains("\n## ") else { throw Failure(message: "No readable text in that PDF.") }
         return (title, md)
+    }
+
+    /// A short line that opens with "Chapter 3" or "Part II" (a sentence that mentions one runs longer). Same as isChapter in epub.js.
+    static func isChapter(_ line: String) -> Bool {
+        line.count < 60 && line.lowercased().firstMatch(of: /^(chapter|part) ([0-9]{1,3}|[ivxl]{1,6})\b/) != nil
     }
 
     /// A page's text layer, or for a scanned page its words read on this device. ponytail: accurate level only.
