@@ -1,9 +1,9 @@
 // Network first for pages and the code they load, so a page never meets last week's files. Cache first for fonts, images
 // and the pinned CDN scripts. Nothing here has a hash in its name.
 // Bump CACHE to evict everything a previous version stored.
-const CACHE = "kernel-v77";
+const CACHE = "kernel-v78";
 // Pages under their pretty paths (Pages 308s /x.html to /x), plus everything they load, so the shelf opens with no connection.
-const FILES = ["/", "/library", "/share", "/profile", "/privacy", "/listen.js", "/listen.css", "/covers.js", "/goal.js", "/due.js","/marks.js", "/voices.js", "/search.js", "/meaning.js", "/card.js", "/goodreads-export.js", "/kindle.js", "/epub.js", "/spark.js",
+const FILES = ["/", "/library", "/share", "/profile", "/privacy", "/listen.js", "/listen.css", "/covers.js", "/goal.js", "/due.js", "/marks.js", "/voices.js", "/search.js", "/meaning.js", "/card.js", "/goodreads-export.js", "/kindle.js", "/epub.js", "/spark.js",
   "/webmcp.js", "/onboarding.js", "/i18n.js", "/public-profile.js", "/outbox.js", "/keys.js", "/reading.js", "/study.js", "/topics.js", "/thumbs.js", "/lines.js", "/library.css", "/home.css", "/update.js", "/tokens.css", "/brand/tokens.css", "/books.json", "/favicon.svg", "/icon-192.png", "/manifest.webmanifest",
   ...["Regular", "Medium", "Semibold", "Bold", "Italic", "BoldItalic"].map(w => `/fonts/KernelSans-${w}.woff2`),
   "https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js", "https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.7/purify.min.js"];

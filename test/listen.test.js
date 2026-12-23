@@ -54,6 +54,19 @@ test('pickVoices: a downloaded better voice comes first and is never past the ca
   assert.equal(pickVoices([v('Cloud (Premium)', { localService: false }), ...plain], 'en-US')[0].name, 'v0', 'on the device still beats quality');
 });
 
+test('pickVoices: a downloaded Premium or Enhanced voice comes before the plain default', () => {
+  const v = (name, voiceURI, more) => ({ name, voiceURI, lang: 'en-US', localService: true, ...more });
+  const all = [
+    v('Samantha', 'com.apple.voice.compact.en-US.Samantha', { default: true }),
+    v('Zoe', 'com.apple.voice.compact.en-US.Zoe'),
+    v('Evan (Enhanced)', 'Evan (Enhanced)'),
+    v('Zoe', 'com.apple.voice.premium.en-US.Zoe'),
+  ];
+  const l = pickVoices(all, 'en-US');
+  assert.deepEqual(l.map(x => x.name), ['Zoe', 'Evan (Enhanced)', 'Samantha']);
+  assert.equal(l[0].voiceURI, 'com.apple.voice.premium.en-US.Zoe', 'the better of two with one name');
+});
+
 test('matchCover: exact, prefix, then contains', () => {
   const books = [{ title: 'Adult Autism Essentials', cover: 'x' }, { title: 'AI in Business', cover: 'y' }, { title: 'No Cover' }];
   assert.equal(matchCover('Adult Autism', books), 'x');
