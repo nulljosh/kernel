@@ -175,6 +175,11 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         if let k = marks.firstIndex(of: m) { marks.remove(at: k) } else { marks.append(m) }
         persist()
     }
+    /// The library was fetched again while this book is loaded: take in what other devices changed, or the next
+    /// save would read their new highlights as ones removed here.
+    func rebase(from old: [ListenState.Mark], to new: [ListenState.Mark]) {
+        marks = ListenState.merge(base: old, local: marks, server: new)
+    }
 
     /// Back or forward by seconds in this chapter, at the current speed; past the end is the next chapter.
     /// The device voice lands on the word. ponytail: a natural clip starts at its line.
