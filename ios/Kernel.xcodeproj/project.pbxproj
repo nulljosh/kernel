@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		012B570A79FF2EEF40F9EA8A /* DataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6492F0C39C7AD9CB08FFE5B4 /* DataStore.swift */; };
+		049B37AB275EC2710668AB3D /* PaywallTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D51417EFE662C14087BB00C /* PaywallTests.swift */; };
 		04FCB7CF76BA206D10B511AF /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB58A46E3C7CDBCBF3C08A1 /* KeychainHelper.swift */; };
 		05ADAEDE19F4DD01678D264E /* Kindle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93033291FD3C083A496ECC0 /* Kindle.swift */; };
 		07BCA7F041CF6853B5EE8106 /* MenuBarPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC601E6CE08B974D79782AEA /* MenuBarPlayer.swift */; };
@@ -20,6 +21,7 @@
 		15160455007F616697BA9A39 /* KernelWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63DDF21C40031895E52C6117 /* KernelWidgets.swift */; };
 		16946F906125B71A0F68C257 /* SummaryDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 474F2B34359A0AAD47074F04 /* SummaryDetailView.swift */; };
 		18037FC02161DB3078027BCB /* Inbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DC8189B3E0AA39B0CCA6314 /* Inbox.swift */; };
+		1852E02FE374C588DC72AB67 /* ProOffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0E400716C8C7638785F30DA /* ProOffer.swift */; };
 		191B7DACA4E2F02BFCC3AFDD /* WatchSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 640F6C819D393938A8ED5317 /* WatchSync.swift */; };
 		193B57C7BF8ED068C4FDBCA7 /* Spotlight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0881CC0060AEE79428999FE2 /* Spotlight.swift */; };
 		1AD0F4A90FE90CD7B7FA378E /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E21D9EB6A3F3D7AD9ADF6D8E /* Localizable.xcstrings */; };
@@ -98,6 +100,7 @@
 		7D2468A508C41D382EF3AA20 /* KernelWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D0332B5062B1D4C2E1124B7D /* KernelWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		7D53A724E5C8C8B87CDE04F3 /* KernelWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 189E7CC97FD4FD19768953CA /* KernelWatchApp.swift */; };
 		7D91AC8FE21BD77013D341A7 /* EmptyStates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6372CE246108E47F43F82313 /* EmptyStates.swift */; };
+		7F2D21750BB48AFFFA466B81 /* ProOffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0E400716C8C7638785F30DA /* ProOffer.swift */; };
 		803B548EAA4AA4A95EB1F49F /* CarPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E70696310B093DF4DB71E8 /* CarPlay.swift */; };
 		805FF35AAE6AD4D55C52EBF6 /* TabWalk.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA3B441A35BB8E2FFFD729A6 /* TabWalk.swift */; };
 		80BD2E4062F6A2D29CAF6B1C /* PlayerBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 706C79B39012060E094ED3A4 /* PlayerBar.swift */; };
@@ -178,6 +181,7 @@
 		F32152999FACB72DD8645343 /* KernelSans-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 4BDA98DFB7F5538965D9B6C7 /* KernelSans-BoldItalic.ttf */; };
 		F5D34F362488A7DD2DADE92F /* StatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED27DE465914D0C6444A386E /* StatsView.swift */; };
 		F7C5BBBC7B5C9F3E4AC9723D /* NowPlaying.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39AB081ED5D2B0F3ABE43AB8 /* NowPlaying.swift */; };
+		FA90C977F9CD817FEB1DEC35 /* Kernel.storekit in Resources */ = {isa = PBXBuildFile; fileRef = C44E8057125A37F598C84BEE /* Kernel.storekit */; };
 		FD448C9A829C3DE83D0F1875 /* KernelSans-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = 957C80D998A1AC994E7FD9B8 /* KernelSans-Medium.otf */; };
 		FDD2B88F7FC93EC43D72A433 /* AuthStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FB1817D952E630F014265C /* AuthStore.swift */; };
 		FF27ECF490588A78ED618914 /* Kernel.icon in Resources */ = {isa = PBXBuildFile; fileRef = 8852A72025FB2F8EEB16AF44 /* Kernel.icon */; };
@@ -290,6 +294,7 @@
 		67431B1D26A68A4341C3EF29 /* Export.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Export.swift; sourceTree = "<group>"; };
 		68D42622E422604FB14F1EF9 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
 		6CD7AD5D25771852E47A0989 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		6D51417EFE662C14087BB00C /* PaywallTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallTests.swift; sourceTree = "<group>"; };
 		6F2C295ADDE4B8387B9ABF88 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
 		706C79B39012060E094ED3A4 /* PlayerBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerBar.swift; sourceTree = "<group>"; };
 		7553A26F78E2CFC07C8E8C6D /* AskView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskView.swift; sourceTree = "<group>"; };
@@ -318,12 +323,14 @@
 		AAB8DB870805E0D468BF923B /* books.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = books.json; sourceTree = "<group>"; };
 		AC09FD4ED364C42FF01AB264 /* SignInScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInScreen.swift; sourceTree = "<group>"; };
 		AE9F476AA382215C97760528 /* AppearanceTiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceTiles.swift; sourceTree = "<group>"; };
+		B0E400716C8C7638785F30DA /* ProOffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProOffer.swift; sourceTree = "<group>"; };
 		B418C71886BBCDA4C7D77C4A /* Outbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Outbox.swift; sourceTree = "<group>"; };
 		B8043810585BC44FD3AEECAF /* InboxImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxImport.swift; sourceTree = "<group>"; };
 		BBABAAF6830C003A8BE8E6C7 /* Topics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Topics.swift; sourceTree = "<group>"; };
 		BC1AADD74EBA0362D0D7CC88 /* KernelSans-Semibold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "KernelSans-Semibold.otf"; sourceTree = "<group>"; };
 		C02F014FE819A18AF33F8140 /* KernelMacWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = KernelMacWidgets.entitlements; sourceTree = "<group>"; };
 		C313FC4E891AE9CCEFA3C3B0 /* PreviewScreenshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewScreenshot.swift; sourceTree = "<group>"; };
+		C44E8057125A37F598C84BEE /* Kernel.storekit */ = {isa = PBXFileReference; path = Kernel.storekit; sourceTree = "<group>"; };
 		C512BFD81292C563D1B92E00 /* LockScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreen.swift; sourceTree = "<group>"; };
 		C82E2C3E7F816D3A9C7931FA /* Meaning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meaning.swift; sourceTree = "<group>"; };
 		D0332B5062B1D4C2E1124B7D /* KernelWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = KernelWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -382,6 +389,7 @@
 			isa = PBXGroup;
 			children = (
 				856723BDA9B438B185F67005 /* LibraryWalk.swift */,
+				6D51417EFE662C14087BB00C /* PaywallTests.swift */,
 				C313FC4E891AE9CCEFA3C3B0 /* PreviewScreenshot.swift */,
 				583621C3303EA1D30862E653 /* shelf-summary.md */,
 				34FF7AFBD9AF2A74C9FCF5D3 /* SnapshotHelper.swift */,
@@ -467,6 +475,7 @@
 				8917EA02FB6A28868C756F74 /* Nudge.swift */,
 				B418C71886BBCDA4C7D77C4A /* Outbox.swift */,
 				3CBDE31C13E7C542B57DF9C8 /* PhotoNext.swift */,
+				B0E400716C8C7638785F30DA /* ProOffer.swift */,
 				29A3854E0210223CC5024821 /* Speaker.swift */,
 				A51B1514899126444871DA82 /* SpeakerExtras.swift */,
 				0881CC0060AEE79428999FE2 /* Spotlight.swift */,
@@ -544,6 +553,7 @@
 			isa = PBXGroup;
 			children = (
 				8852A72025FB2F8EEB16AF44 /* Kernel.icon */,
+				C44E8057125A37F598C84BEE /* Kernel.storekit */,
 				0E26F8CC828070D4E6EE2F07 /* fonts */,
 				FBA8AD8272F433C19F1171F0 /* Kernel */,
 				B639F1186DEF4C633D487E80 /* KernelWatch */,
@@ -804,6 +814,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FA90C977F9CD817FEB1DEC35 /* Kernel.storekit in Resources */,
 				E85722548B49FF03D8B1BC51 /* shelf-summary.md in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -977,6 +988,7 @@
 				6DFCDED286F1BB8996F2D68D /* Outbox.swift in Sources */,
 				46921C9C3EC73EA9A2E2A798 /* PhotoNext.swift in Sources */,
 				80BD2E4062F6A2D29CAF6B1C /* PlayerBar.swift in Sources */,
+				1852E02FE374C588DC72AB67 /* ProOffer.swift in Sources */,
 				ADAC3091BB380871DA2A244D /* ProView.swift in Sources */,
 				DE7457370CE7AC14C7A1C403 /* SettingsPages.swift in Sources */,
 				0E810C6D01FFBA5F1AD33884 /* ShareView.swift in Sources */,
@@ -1021,6 +1033,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				D63E6A6B8F231D6504401456 /* LibraryWalk.swift in Sources */,
+				049B37AB275EC2710668AB3D /* PaywallTests.swift in Sources */,
 				5D89276FC03C9719CF1D817F /* PreviewScreenshot.swift in Sources */,
 				D12FF4622CE8F058B45883AE /* SnapshotHelper.swift in Sources */,
 				76251A9A7A7BB916A85E8E93 /* SpeedWalk.swift in Sources */,
@@ -1073,6 +1086,7 @@
 				669D57B6A0864203977E7B2C /* Outbox.swift in Sources */,
 				52FE0DCF9D803C435EB8FBF8 /* PhotoNext.swift in Sources */,
 				77E1E2E4FF6DE7717CF9CE3D /* PlayerBar.swift in Sources */,
+				7F2D21750BB48AFFFA466B81 /* ProOffer.swift in Sources */,
 				E94B7E59D5B46FB3B5538706 /* ProView.swift in Sources */,
 				8E75FC793BD18971D83EDBA2 /* SettingsPages.swift in Sources */,
 				CCC357F46E6C691799A5188A /* SignInScreen.swift in Sources */,
@@ -1170,7 +1184,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Share/KernelShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202612212256;
+				CURRENT_PROJECT_VERSION = 202612230100;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = Share/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -1191,7 +1205,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Widgets/KernelWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202612212256;
+				CURRENT_PROJECT_VERSION = 202612230100;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = Widgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -1214,7 +1228,7 @@
 				CODE_SIGN_ENTITLEMENTS = Widgets/KernelMacWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 202612212256;
+				CURRENT_PROJECT_VERSION = 202612230100;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = "Widgets/Mac-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1257,7 +1271,7 @@
 				CODE_SIGN_ENTITLEMENTS = Kernel/KernelMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 202612212256;
+				CURRENT_PROJECT_VERSION = 202612230100;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = Kernel/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
@@ -1359,7 +1373,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Widgets/KernelWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202612212256;
+				CURRENT_PROJECT_VERSION = 202612230100;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = Widgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -1381,7 +1395,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202612212256;
+				CURRENT_PROJECT_VERSION = 202612230100;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Kernel;
@@ -1401,7 +1415,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202612212256;
+				CURRENT_PROJECT_VERSION = 202612230100;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Kernel;
@@ -1421,7 +1435,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Share/KernelShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202612212256;
+				CURRENT_PROJECT_VERSION = 202612230100;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = Share/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -1498,7 +1512,7 @@
 				CODE_SIGN_ENTITLEMENTS = Kernel/KernelMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 202612212256;
+				CURRENT_PROJECT_VERSION = 202612230100;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = Kernel/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
@@ -1521,7 +1535,7 @@
 				CODE_SIGN_ENTITLEMENTS = Kernel/Kernel.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202612212256;
+				CURRENT_PROJECT_VERSION = 202612230100;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = Kernel/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
@@ -1543,7 +1557,7 @@
 				CODE_SIGN_ENTITLEMENTS = Widgets/KernelMacWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 202612212256;
+				CURRENT_PROJECT_VERSION = 202612230100;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = "Widgets/Mac-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1586,7 +1600,7 @@
 				CODE_SIGN_ENTITLEMENTS = Kernel/Kernel.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 202612212256;
+				CURRENT_PROJECT_VERSION = 202612230100;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				INFOPLIST_FILE = Kernel/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
