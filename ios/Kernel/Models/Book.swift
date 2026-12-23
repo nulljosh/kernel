@@ -85,6 +85,9 @@ extension SummaryEntry {
 }
 
 extension [SummaryEntry] {
+    /// The books you are partway through, the latest saved place first.
+    var going: [SummaryEntry] { filter(\.started).sorted { ($0.listen?.pos.at ?? 0) > ($1.listen?.pos.at ?? 0) } }
+
     /// The library in the order picked in Sort (recent, title, progress, short), books in progress first. Same orders as the web.
     /// ponytail: progress parses every book's chapters per call; cache it if a big library stutters.
     func sorted(by sort: String) -> [SummaryEntry] {

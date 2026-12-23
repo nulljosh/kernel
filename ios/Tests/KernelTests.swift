@@ -113,6 +113,14 @@ final class KernelTests: XCTestCase {
         XCTAssertEqual(ListenState.catchUp(mine, server: edited).pos.ch, 2)   // the text changed since: keep ours
     }
 
+    /// Continue my book opens the book listened to last, not the first by title.
+    func testLatestPlaceComesFirst() {
+        func e(_ t: String, ch: Int, at: Double?) -> SummaryEntry {
+            SummaryEntry(rowID: nil, slug: t, title: t, content: "", updatedAt: "v", listen: ListenState(for: "v", chapters: [:], pos: .init(ch: ch, line: 0, at: at)), cover: nil, shareToken: nil)
+        }
+        XCTAssertEqual([e("A", ch: 1, at: nil), e("B", ch: 1, at: 1000), e("C", ch: 1, at: 2000), e("D", ch: 0, at: 3000)].going.map(\.title), ["C", "B", "A"])
+    }
+
     func testFinishedBookLeavesCurrentlyReading() {
         func e(_ t: String, ch: Int, done: Bool) -> SummaryEntry {
             SummaryEntry(rowID: nil, slug: t, title: t, content: "", updatedAt: "v", listen: ListenState(for: "v", chapters: [:], pos: .init(ch: ch, line: 0)), cover: nil, shareToken: nil, notes: done ? ["finished": "2026-12-13"] : nil)
