@@ -9,6 +9,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A pull request that only touches the website, the docs or their tests does not wait for a Mac: they are scarce, and no
+  # app is built from these files. (The apps do pack in web/goodreads-*.js and web/fonts, so those are left out.) Anything not listed, or a list that can't be read, gets the full Mac run.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {contents: read, pull-requests: read}
+    outputs:
+      app: ${{ steps.files.outputs.app }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          WEB: '^[^/]+\.md$|^(docs|functions|launch|test)/|^web/[a-eh-z][^/]*$'
+        run: |
+          app=true
+          if [ -n "$PR" ] && files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" -q '.[] | .filename, (.previous_filename // empty)') && [ -n "$files" ]; then
+            if left=$(printf '%s\n' "$files" | grep -vE "$WEB"); then echo "$left"; elif [ $? = 1 ]; then app=false; fi
+          fi
+          echo "app=$app" | tee -a "$GITHUB_OUTPUT"
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -23,6 +44,8 @@ jobs:
   swift:
     # The apps' pure rules (ios/Tests), then a few UI walks over the screenshot shelf, on the same iPhone the
     # screenshots and local walks use (17 Pro Max), so a narrower phone's toolbar does not change what they find.
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: macos-26
     timeout-minutes: 40
     steps:
