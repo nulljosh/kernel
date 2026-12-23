@@ -126,6 +126,9 @@ final class KernelTests: XCTestCase {
         var gappy = reading; gappy.notes = ["partial": "1"]   // chapters missing: under Partly added, and still In progress
         XCTAssertEqual(Topics.filters([gappy, fresh]).map { "\($0.tag) \($0.count)" }, ["all 2", "started 1", "new 1", "partial 1"])
         XCTAssertEqual(all.sorted(by: "title").first?.title, "A")
+        XCTAssertNil(reading.due)
+        var dated = reading; dated.notes = ["due": "2027-01-05"]   // set on the web; the day, not the time
+        XCTAssertEqual(Calendar.current.dateComponents([.month, .day], from: dated.due!).day, 5)
         let gr = ["How AI Thinks: A Guide", "Fiend"].map { DataStore.GoodreadsBook(title: $0, author: "", cover: nil, url: nil, readAt: nil, rating: nil) }
         XCTAssertEqual(DataStore.without(["How AI Thinks"], gr).map(\.title), ["Fiend"])
         XCTAssertEqual(DataStore.without([], gr).count, 2)
