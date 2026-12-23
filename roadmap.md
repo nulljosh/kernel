@@ -17,6 +17,7 @@ Against Audible, Apple Books, Speechify, ElevenReader, Libby, BookPlayer, Bound 
 | Resume a few words back after a break | BookPlayer | S | built on `audiobook`, not shipped |
 | A cover for books you add: the PDF's first page or the EPUB's own | all | M | gold title cover built on `audiobook`, real art next |
 | Hear a voice before you pick it | Speechify, ElevenReader | S | open |
+| A voice budget sized for Pro: the caps in `speak.js` are for the whole app, about 20 chapters a month | all | S | needs Joshua: how much voice $4.99 pays for |
 | Natural voices for whole books | Speechify, ElevenReader | L | open, needs a model on the device |
 | Time played and time left under the bar | Bound, Speechify | S | open |
 | Photograph pages in the app and have them read | Voice Dream | M | open |

@@ -3235,28 +3235,6 @@
         }
       }
     },
-    "Natural voices for every chapter. Reading and the device voice stay free.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Des voix naturelles pour chaque chapitre. La lecture et la voix de l'appareil restent gratuites."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voces naturales para cada capítulo. La lectura y la voz del dispositivo siguen siendo gratis."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Natürliche Stimmen für jedes Kapitel. Lesen und die Gerätestimme bleiben kostenlos."
-          }
-        }
-      }
-    },
     "New book": {
       "localizations": {
         "fr": {
@@ -7103,6 +7081,94 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kapitel"
+          }
+        }
+      }
+    },
+    "Natural voices read your summaries. Reading, whole books and your device's own voice stay free.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des voix naturelles lisent vos résumés. La lecture, les livres entiers et la voix de votre appareil restent gratuits."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voces naturales leen tus resúmenes. La lectura, los libros enteros y la voz de tu dispositivo siguen siendo gratis."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natürliche Stimmen lesen deine Zusammenfassungen. Lesen, ganze Bücher und die Stimme deines Geräts bleiben kostenlos."
+          }
+        }
+      }
+    },
+    "There is a daily and a monthly limit, shown in Settings. The plan renews until you cancel, any time, in your Apple Account.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il y a une limite par jour et par mois, indiquée dans Réglages. L'abonnement se renouvelle jusqu'à ce que vous l'annuliez, quand vous voulez, dans votre compte Apple."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay un límite diario y mensual, que ves en Ajustes. La suscripción se renueva hasta que la canceles, cuando quieras, en tu cuenta de Apple."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es gibt ein Tages- und ein Monatslimit, zu sehen in den Einstellungen. Das Abo verlängert sich, bis du es kündigst, jederzeit in deinem Apple Account."
+          }
+        }
+      }
+    },
+    "Natural voices, with Kernel Pro": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voix naturelles, avec Kernel Pro"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voces naturales, con Kernel Pro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natürliche Stimmen, mit Kernel Pro"
+          }
+        }
+      }
+    },
+    "On": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein"
           }
         }
       }

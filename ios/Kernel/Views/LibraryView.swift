@@ -106,6 +106,7 @@ struct LibraryView: View {
         .sheet(isPresented: $showAddPages) { AddPagesView(store: store) }
         .onAppear {
             if CommandLine.flag("UITEST_ACCOUNT") { showAccount = true }   // screenshots of the Account sheet
+            if CommandLine.flag("UITEST_HEARD") { ProOffer.shared.answered(402); ProOffer.shared.chapterHeard() }   // a summary just finished, without Kernel Pro
             if CommandLine.flag("UITEST_PLAYER") {   // screenshots of the player bar, silent
                 store.loadSample(); speaker.showPausedForScreenshot(chapters: parseChapters(store.summaryMarkdown(for: "sample")))
             }
@@ -190,7 +191,8 @@ struct LibraryView: View {
 
     @ViewBuilder
     private var player: some View {
-        if speaker.active { MiniPlayer(store: store).onGeometryChange(for: CGFloat.self) { $0.size.height } action: { speaker.barHeight = $0 } }
+        // The bar holds the Kernel Pro plans, so it stays for them when the last chapter has just ended.
+        if speaker.active || ProOffer.shared.show { MiniPlayer(store: store).onGeometryChange(for: CGFloat.self) { $0.size.height } action: { speaker.barHeight = $0 } }
     }
 
     #if os(iOS)

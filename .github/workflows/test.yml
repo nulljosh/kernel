@@ -86,6 +86,39 @@ jobs:
           path: ios/walks.xcresult
           retention-days: 7
 
+  # Buys Kernel Pro from Apple's local test store, nothing charged. iOS 26.2: from 26.3 to 26.5 the simulator ignores test
+  # stores outside Xcode (developer.apple.com/forums/thread/826971). Signed, or the store refuses.
+  pro:
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.app == 'true'
+    # An Intel Mac: GitHub is short of its Apple silicon ones, and these start sooner. Slower once started.
+    # ARCHS=x86_64 on the test line: without it the app builds arm64 only and the test runner is killed before it connects.
+    runs-on: macos-15-intel
+    timeout-minutes: 75
+    env: {DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer}
+    steps:
+      - uses: actions/checkout@v4
+      - name: XcodeGen, ready built (Homebrew would compile it on Intel)
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"; echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+      - run: cd ios && xcodegen generate
+      - name: Mac build
+        run: xcodebuild build -quiet -project ios/Kernel.xcodeproj -scheme KernelMac -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO
+      - name: Buy Kernel Pro on an iPhone
+        run: |
+          xcodebuild test -project ios/Kernel.xcodeproj -scheme Kernel -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.2' -only-testing:KernelTests/KernelTests/testProOfferWaitsForAChapter -only-testing:KernelUITests/PaywallTests -resultBundlePath pro.xcresult ARCHS=x86_64 ONLY_ACTIVE_ARCH=NO -test-timeouts-enabled YES -maximum-test-execution-time-allowance 420 CODE_SIGN_IDENTITY=- > build.log 2>&1 || { grep -E "error:|Test Case.*failed" build.log | sort -u | head -30; tail -20 build.log; exit 1; }
+          grep -E "Test Case.*(passed|failed)|Executed" build.log | tail -8
+      - if: always()
+        run: xcrun xcresulttool export attachments --path pro.xcresult --output-path shots || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots
+          if-no-files-found: ignore
+
   docs:
     runs-on: ubuntu-latest
     timeout-minutes: 5

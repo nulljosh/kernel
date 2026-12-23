@@ -30,6 +30,7 @@ struct AccountView: View {
     @State var importingCSV = false
     @State var showStorage = false
     @State var showPro = false
+    @State var subscribed = false
     @AppStorage("kernel.nudgeHour") var nudgeHour = 9
     @AppStorage("kernel.recap") var recap = false
     @State var usage: VoiceUsage?

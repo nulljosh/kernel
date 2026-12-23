@@ -68,7 +68,10 @@ targets:
     type: bundle.ui-testing
     platform: iOS
     deploymentTarget: "17.0"
-    sources: [UITests]
+    sources:
+      - UITests
+      - path: Kernel.storekit   # the plans PaywallTests buys
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.spine.uitests

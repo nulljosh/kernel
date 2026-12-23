@@ -158,6 +158,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         let more = ch + 1 < chapters.count
         if more { ch += 1; line = 0 }
         if sleep == -1 { sleep = 0; stop(); status = "Stopped at the end of the chapter."; Task { await showChapter() }; return }
+        if hosted { Task { @MainActor in ProOffer.shared.chapterHeard() } }
         if more { Task { await play(from: 0) } }
         else { line = 0; playing = false; word = nil; status = "Finished."; persist() }
     }
@@ -289,7 +290,8 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
             voice = "Natural voice"
             if await playNatural(script, from: line, tok: tok) { return }
             guard tok == token else { return }   // a line failed: keep going on the device voice from there
-            status = "Natural voice unavailable (\(Narrator.lastFailure ?? "unknown")). Using the device voice."
+            status = ProOffer.shared.unlocked == false ? "Natural voices come with Kernel Pro. Using the device voice."
+                : "Natural voice unavailable (\(Narrator.lastFailure ?? "unknown")). Using the device voice."
         }
         let reader = Self.deviceVoice(voiceID)
         voice = reader?.name ?? String(localized: "Device voice")
