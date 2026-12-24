@@ -8,7 +8,7 @@ Always set `ASC_BYPASS_KEYCHAIN=1` for `asc`. ASC app 6792376485, one record for
 
 ## iPhone and iPad
 
-1. `asc versions create`, then set What's New. `asc publish` fails its own check when What's New is empty.
+1. `asc versions create`, then set What's New from `docs/store/whats-new.json`: `shared` then `ios` for iPhone and iPad, `shared` then `mac` for the Mac. `asc publish` fails its own check when What's New is empty.
 2. The listing in every language: `sh scripts/store-listing.sh <version id>` puts `docs/store/listing.json` (English, French, Spanish, German) on the new version. Fresh screenshots: `sh ios/scripts/shots.sh`; the French, Spanish and German sets sit in `ios/fastlane/screenshots/<locale>`. If fastlane hangs in `simctl diagnose` after a passing run, the PNGs are already in `~/Library/Caches/tools.fastlane/screenshots`.
 3. `asc workflow run ship-ios VERSION:<v>`. It edits `ios/project.yml`, runs xcodegen and `ios/scripts/prepare-plist.py <build>`, because xcodegen drops the version, build number and iPad orientations.
 4. Afterwards `git checkout ios/Kernel/Info.plist`.
