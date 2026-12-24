@@ -19,6 +19,7 @@ All of it is in `web/`, except the brand kit in `brand/`. `scripts/build-site.sh
 | `epub.js` | Opens a PDF or EPUB and cleans the pages; `Ebook.swift` does the same |
 | `marks.js` | Highlights merge across devices, Today's five, the Markdown export, `catchUp` for late listening saves |
 | `goal.js` | The weekly listening goal |
+| `due.js` | A borrowed book's due date as a calendar file |
 | `covers.js` | Cover thumbnails and share links |
 | `goodreads-parse.js` | Reads a signed-in Goodreads page into plain data, run on the device by the apps |
 | `spark.js` | The jaybulb-api client: sign-in, refresh, rows, retries with backoff |

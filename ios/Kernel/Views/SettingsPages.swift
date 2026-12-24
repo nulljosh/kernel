@@ -35,10 +35,8 @@ extension AccountView {
             } else {
                 Text(usageChecked ? "Natural voice usage is unavailable right now." : "Checking natural voice usage").foregroundStyle(.secondary)
             }
-            #if !os(macOS)   // ponytail: Pro joins the Mac once Apple approves its products with the iPhone app
             Button { showPro = true } label: { Label("Kernel Pro", systemImage: "waveform") }
                 .sheet(isPresented: $showPro) { ProView() }
-            #endif
             Picker(selection: Binding(get: { Goal.shared.target }, set: { m in Task { await Goal.shared.set(m) } })) {
                 Text("Off").tag(0)
                 ForEach([15, 30, 60, 120], id: \.self) { Text("\($0) min").tag($0) }

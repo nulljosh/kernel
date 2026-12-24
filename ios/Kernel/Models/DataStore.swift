@@ -81,7 +81,11 @@ final class DataStore {
         _ = Net.shared; await Outbox.flush()   // offline saves go first, or the fetch would show them undone
         do {
             let data = try await API.call("GET", "/rest/bookrank_summaries?select=id,slug,title,content,created_at,updated_at,listen,cover,share_token,collection,notes&order=title")
-            summaryIndex = try JSONDecoder().decode([SummaryEntry].self, from: data)
+            let fresh = try JSONDecoder().decode([SummaryEntry].self, from: data)
+            if let e = fresh.first(where: { $0.slug == Speaker.shared.slug }) {
+                Speaker.shared.rebase(from: summary(for: e.slug)?.listen?.marks ?? [], to: e.listen?.marks ?? [])
+            }
+            summaryIndex = fresh
             summaryError = nil
             writeCache()
             Spotlight.index(summaryIndex)
@@ -143,6 +147,7 @@ final class DataStore {
         summaryIndex = []
         summaryError = nil
         try? FileManager.default.removeItem(at: Self.cacheURL)
+        Spotlight.index([])   // signed out: your books and highlights leave Spotlight too
     }
 
     /// Same rule as listen.js matchCover(): the row's own cover, else books.json by exact
