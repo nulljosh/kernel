@@ -25,7 +25,7 @@ Against Audible, Apple Books, Speechify, ElevenReader, Libby, BookPlayer, Bound 
 Built rows are in `docs/roadmap-19.md`, `docs/roadmap-20.md` and `docs/roadmap-rows-built.md`.
 
 ## Open outside the table
-- [ ] 20.3.0 release, in order (full steps in `docs/LOOP-HANDOFF.md`): a green UI run on `shots`, a TestFlight build with everything, landing phone and Mac shots, store screenshots and iOS submit, Mac (20.2.0 is live on Mac, checked in App Store Connect on 2026-12-23), PR 161 merged to main.
+- [ ] 20.3.0 release, in order (full steps in `docs/LOOP-HANDOFF.md`): a green UI run on `shots`, a TestFlight build with everything, landing phone and Mac shots, store screenshots and iOS submit (20.2.0 is live on iPhone and iPad; 20.3.0 is not sent yet, checked in App Store Connect on 2026-12-23), Mac (20.2.0 is live on Mac, checked in App Store Connect on 2026-12-23), PR 161 merged to main.
 - [ ] Missing chapters, book by book, are in [docs/summary-gaps.md](docs/summary-gaps.md). Each needs its PDF or EPUB (issue 146).
 - [ ] (blocked: App Review, 20.0.1 iOS waiting and Mac in review 2026-11-01) French listing: Apple refused "Kernel" in fr-FR (taken). Use Noyau; the app info is locked while 19.0.0 is in review, so add it on the next version (`asc apps rename --locale fr-FR --name Noyau`).
 - [ ] Joshua's checks: Kernel's actions in the Shortcuts app (v35), Handoff between iPhone and Mac (v37), Spotlight results (v40), the signed-in Mac walk, Listen on a real phone with the screen locked, Goodreads in iOS dark mode, two devices merging highlights.
