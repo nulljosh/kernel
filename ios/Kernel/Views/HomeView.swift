@@ -13,7 +13,7 @@ struct HomeView: View {
 
     var body: some View {
         let books = store.summaryIndex
-        let going = books.filter(\.started).sorted { ($0.listen?.pos.at ?? 0) > ($1.listen?.pos.at ?? 0) }
+        let going = books.going
         let fresh = books.filter { !$0.begun && $0.finished == nil }.sorted { ($0.createdAt ?? "") > ($1.createdAt ?? "") }
         let hero = going.first ?? fresh.first
         ScrollView {

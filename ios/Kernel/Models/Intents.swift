@@ -28,8 +28,9 @@ struct PlayPauseIntent: AppIntent {
     @MainActor func perform() async throws -> some IntentResult & ProvidesDialog {
         let s = Speaker.shared
         guard s.slug != nil, !s.chapters.isEmpty else { return .result(dialog: "Open a book in Kernel first.") }
+        let pausing = s.playing && !s.paused   // asked first: a stopped book starts a moment after toggle returns
         s.toggle()
-        return .result(dialog: s.paused || !s.playing ? "Paused." : "Playing \(s.chapters[s.ch].title).")
+        return .result(dialog: pausing ? "Paused." : "Playing \(s.chapters[s.ch].title).")
     }
 }
 
