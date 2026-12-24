@@ -83,6 +83,13 @@ final class KernelTests: XCTestCase {
         XCTAssertEqual(Speaker.wordStart("one two three", 6), 4)
     }
 
+    /// A picked voice moves to its better download, matched by the name without the quality.
+    func testVoiceNameDropsTheQuality() {
+        XCTAssertEqual(["Samantha", "Samantha (Enhanced)", "Ava (Premium)"].map(Speaker.voiceName), ["Samantha", "Samantha", "Ava"])
+        let voices = Speaker.deviceVoices()
+        XCTAssertEqual(Set(voices.map { "\($0.language) \(Speaker.voiceName($0.name))" }).count, voices.count)   // one copy of each
+    }
+
     func testMarksMergeKeepsBothSidesAndHonoursRemovals() {
         typealias M = ListenState.Mark
         let base = [M(ch: 0, text: "a")], local = [M(ch: 0, text: "a"), M(ch: 1, text: "b")], server = [M(ch: 2, text: "c")]
