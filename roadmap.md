@@ -39,7 +39,7 @@ No paid Workers AI or ElevenLabs plan until Kernel Pro brings in money. The icon
 History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in [docs/SHIPPING.md](docs/SHIPPING.md).
 
 ## Ingested 2026-12-17
-- [ ] (Note "Kernel") Needs library integration: refresh what is checked out and until when. iCal integration etc.? Built on the web: a due date you set on a book, shown in the library, with a calendar file (issue 157). Open: the same in the apps, and reading loans from a library account.
+- [ ] (Note "Kernel") Needs library integration: refresh what is checked out and until when. iCal integration etc.? Built on the web: a due date you set on a book, shown in the library, with a calendar file (issue 157). The apps now show that day in the library. Open: setting the day and saving the calendar file in the apps, and reading loans from a library account (needs a library's own service; not in this repo).
 
 ## Ingested 2026-12-19
 - [x] (Note "Kernel") Should be a feature showing partially uploaded or summarized books. We did not have it: mark a book "Some chapters are missing" and the Partly added filter lists it (issue 159).
