@@ -119,7 +119,7 @@ struct SummaryDetailView: View {
                 .padding(.top, 12).padding(.bottom, 14)
                 .visualEffect { content, proxy in
                     let y = min(0, proxy.frame(in: .scrollView(axis: .vertical)).minY)
-                    return content.offset(y: -y * 0.5).opacity(1 + y / 200)
+                    return content.offset(y: -y * 0.5).opacity(1 + Double(y) / 200)
                 }
             Text(entry?.title ?? "Summary").font(.kernel(.title2, weight: .bold)).multilineTextAlignment(.center).lineLimit(3)
             Text("\(speaker.chapters.count) chapters · \(duration(minutes(speaker.chapters.map(\.text).joined())))").font(.kernel(.footnote)).foregroundStyle(.secondary)

@@ -20,7 +20,7 @@ struct StorageView: View {
     var body: some View {
         let _ = refresh
         let voices = ((try? FileManager.default.contentsOfDirectory(atPath: Self.support.appending(path: "voice").path)) ?? []).sorted()
-            .map { slug in (slug, store.summary(for: slug)?.title ?? slug, Self.size(Narrator.offlineDir(slug)), speaker.offline.contains(slug)) }
+            .map { slug -> (String, String, Int64, Bool) in (slug, store.summary(for: slug)?.title ?? slug, Self.size(Narrator.offlineDir(slug)), speaker.offline.contains(slug)) }
             .filter { $0.2 > 0 }
         let meaning = Self.size(Self.support.appending(path: "meaning")), library = Self.size(Self.support.appending(path: "summaries.json")), covers = Self.size(CoverCache.folder)
         NavigationStack {
