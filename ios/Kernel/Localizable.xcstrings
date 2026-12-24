@@ -3983,6 +3983,28 @@
         }
       }
     },
+    "Due %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À rendre le %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devolver el %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rückgabe am %@"
+          }
+        }
+      }
+    },
     "Some chapters are missing": {
       "localizations": {
         "fr": {

@@ -113,6 +113,14 @@ final class KernelTests: XCTestCase {
         XCTAssertEqual(ListenState.catchUp(mine, server: edited).pos.ch, 2)   // the text changed since: keep ours
     }
 
+    /// Continue my book opens the book listened to last, not the first by title.
+    func testLatestPlaceComesFirst() {
+        func e(_ t: String, ch: Int, at: Double?) -> SummaryEntry {
+            SummaryEntry(rowID: nil, slug: t, title: t, content: "", updatedAt: "v", listen: ListenState(for: "v", chapters: [:], pos: .init(ch: ch, line: 0, at: at)), cover: nil, shareToken: nil)
+        }
+        XCTAssertEqual([e("A", ch: 1, at: nil), e("B", ch: 1, at: 1000), e("C", ch: 1, at: 2000), e("D", ch: 0, at: 3000)].going.map(\.title), ["C", "B", "A"])
+    }
+
     func testFinishedBookLeavesCurrentlyReading() {
         func e(_ t: String, ch: Int, done: Bool) -> SummaryEntry {
             SummaryEntry(rowID: nil, slug: t, title: t, content: "", updatedAt: "v", listen: ListenState(for: "v", chapters: [:], pos: .init(ch: ch, line: 0)), cover: nil, shareToken: nil, notes: done ? ["finished": "2026-12-13"] : nil)
@@ -126,6 +134,9 @@ final class KernelTests: XCTestCase {
         var gappy = reading; gappy.notes = ["partial": "1"]   // chapters missing: under Partly added, and still In progress
         XCTAssertEqual(Topics.filters([gappy, fresh]).map { "\($0.tag) \($0.count)" }, ["all 2", "started 1", "new 1", "partial 1"])
         XCTAssertEqual(all.sorted(by: "title").first?.title, "A")
+        XCTAssertNil(reading.due)
+        var dated = reading; dated.notes = ["due": "2027-01-05"]   // set on the web; the day, not the time
+        XCTAssertEqual(Calendar.current.dateComponents([.month, .day], from: dated.due!).day, 5)
         let gr = ["How AI Thinks: A Guide", "Fiend"].map { DataStore.GoodreadsBook(title: $0, author: "", cover: nil, url: nil, readAt: nil, rating: nil) }
         XCTAssertEqual(DataStore.without(["How AI Thinks"], gr).map(\.title), ["Fiend"])
         XCTAssertEqual(DataStore.without([], gr).count, 2)

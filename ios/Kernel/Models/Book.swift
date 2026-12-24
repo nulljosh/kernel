@@ -79,12 +79,20 @@ extension SummaryEntry {
     var finished: String? { notes?["finished"] }
     /// You said some of its chapters are missing.
     var partial: Bool { notes?["partial"] != nil }
+    /// The day a borrowed book is due back, set on the web (notes "due", YYYY-MM-DD). Nil if not set.
+    var due: Date? { notes?["due"].flatMap { SummaryEntry.dueDay.date(from: $0) } }
+    private static let dueDay: DateFormatter = {
+        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX"); return f
+    }()
     /// Partway through: begun and not marked finished. The one rule for the Continue card, Resume, Siri, CarPlay and
     /// the widget. Same as inProgress in topics.js.
     var started: Bool { begun && finished == nil }
 }
 
 extension [SummaryEntry] {
+    /// The books you are partway through, the latest saved place first.
+    var going: [SummaryEntry] { filter(\.started).sorted { ($0.listen?.pos.at ?? 0) > ($1.listen?.pos.at ?? 0) } }
+
     /// The library in the order picked in Sort (recent, title, progress, short), books in progress first. Same orders as the web.
     /// ponytail: progress parses every book's chapters per call; cache it if a big library stutters.
     func sorted(by sort: String) -> [SummaryEntry] {
