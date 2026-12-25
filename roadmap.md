@@ -43,3 +43,7 @@ History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in 
 
 ## Ingested 2026-12-19
 - [x] (Note "Kernel") Should be a feature showing partially uploaded or summarized books. We did not have it: mark a book "Some chapters are missing" and the Partly added filter lists it (issue 159).
+
+## Ingested 2026-12-25
+- [ ] (Note "Books") Upload all the books I have screenshots of, and scan the codebase for more.
+- [ ] (Note "Books") Rank the books by relevancy, which I should get etc.
