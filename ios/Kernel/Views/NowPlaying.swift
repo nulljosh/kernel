@@ -9,6 +9,7 @@ struct NowPlaying: View {
     @Environment(\.dismiss) private var dismiss
     @State private var scrub: Double?
     @State private var goodreads: String?   // the book whose Goodreads page is open
+    @State private var showPro = false
     @State private var plainVoice = false   // no better device voice is downloaded yet
     @Environment(\.scenePhase) private var phase
 
@@ -63,7 +64,7 @@ struct NowPlaying: View {
                         Picker("Speed", selection: Binding(get: { speaker.rate }, set: { speaker.rate = $0 })) {
                             ForEach([Float(0.75), 1, 1.25, 1.5, 1.75, 2], id: \.self) { Text("\($0, specifier: "%g")×").tag($0) }
                         }
-                        VoiceMenu()
+                        VoiceMenu(plans: { showPro = true })
                     } label: { Text("\(speaker.rate, specifier: "%g")×").monospacedDigit() }
                     Spacer()
                     Menu {
@@ -90,6 +91,7 @@ struct NowPlaying: View {
                 .font(.kernel(.headline)).foregroundStyle(.secondary).menuStyle(.button).buttonStyle(.plain)
                 .padding(.horizontal, 24)
                 .sheet(isPresented: Binding(get: { goodreads != nil }, set: { if !$0 { goodreads = nil } })) { GoodreadsBookPage(title: goodreads ?? "") }
+                .sheet(isPresented: $showPro) { ProView() }
                 Spacer(minLength: 8)
             }
             .padding(.horizontal, 28)

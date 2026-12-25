@@ -123,10 +123,13 @@ enum API {
     /// Apple's root like the receipt above, so a lapsed or refunded one stops working on its own.
     static func subscription() async -> String? {
         for await r in Transaction.currentEntitlements {
-            if case .verified(let t) = r, subIDs.contains(t.productID), t.revocationDate == nil,
-               (t.expirationDate ?? .distantPast) > .now { return r.jwsRepresentation }
+            if case .verified(let t) = r, live(t) { return r.jwsRepresentation }
         }
         return nil
+    }
+
+    static func live(_ t: Transaction) -> Bool {
+        subIDs.contains(t.productID) && t.revocationDate == nil && (t.expirationDate ?? .distantPast) > .now
     }
 }
 

@@ -206,6 +206,24 @@ final class KernelTests: XCTestCase {
     }
 
     /// Pages the Goodreads app would grab after a sign-in are loaded by Kernel; the sign-in steps are left alone.
+    /// The plans wait until a chapter has been heard: a refused voice line alone opens nothing.
+    @MainActor
+    func testProOfferWaitsForAChapter() {
+        let d = UserDefaults(suiteName: "pro-offer-test")!
+        d.removePersistentDomain(forName: "pro-offer-test")
+        let offer = ProOffer(defaults: d), day = 86_400.0, now = Date(timeIntervalSince1970: 1_800_000_000)
+        offer.chapterHeard(now: now); XCTAssertFalse(offer.show, "nobody has been refused a natural voice yet")
+        offer.answered(402); XCTAssertFalse(offer.show, "not on the first line")
+        offer.answered(429); XCTAssertEqual(offer.unlocked, false)   // a limit is not an answer
+        offer.chapterHeard(now: now); XCTAssertTrue(offer.show)
+        offer.show = false
+        offer.chapterHeard(now: now + day / 2); XCTAssertFalse(offer.show, "once a day at most")
+        offer.chapterHeard(now: now + day * 1.5); XCTAssertTrue(offer.show)
+        offer.show = false
+        XCTAssertEqual(ProOffer(defaults: d).unlocked, false)        // kept for the next launch
+        offer.answered(200); offer.chapterHeard(now: now + day * 9); XCTAssertFalse(offer.show, "they have the voices")
+    }
+
     func testGoodreadsStaysInKernel() {
         let ours = { (u: String, m: String?) in Goodreads.claimedByTheirApp(URL(string: u)!, method: m) }
         XCTAssertTrue(ours("https://www.goodreads.com/", "GET"))

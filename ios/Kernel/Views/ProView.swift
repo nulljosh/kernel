@@ -1,20 +1,24 @@
 import StoreKit
 import SwiftUI
 
-/// Kernel Pro: natural voices. Reading, summaries and the device voice stay free. StoreKit draws the
-/// plans, the trial line, Restore and the terms; the server checks Apple's signed proof of the purchase.
+/// Kernel Pro: natural voices for summaries. Reading, whole books and the device voice stay free. StoreKit draws the
+/// plans, the trial line, Restore, Terms and Privacy; the server checks Apple's signed proof of the purchase.
 struct ProView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         SubscriptionStoreView(productIDs: API.subIDs) {
-            VStack(spacing: 10) {
+            VStack(spacing: 12) {
                 Image(systemName: "waveform").font(.system(size: 44)).foregroundStyle(amber).accessibilityHidden(true)
                 Text("Kernel Pro").font(.kernel(.largeTitle, weight: .bold))
-                Text("Natural voices for every chapter. Reading and the device voice stay free.")
-                    .multilineTextAlignment(.center).foregroundStyle(.secondary)
+                Text("Natural voices read your summaries. Reading, whole books and your device's own voice stay free.")
+                    .foregroundStyle(.secondary)
+                // Said before anyone pays: the server caps the voices (speak.js), and what a trial turns into.
+                Text("There is a daily and a monthly limit, shown in Settings. The plan renews until you cancel, any time, in your Apple Account.")
+                    .font(.kernel(.footnote)).foregroundStyle(.secondary)
             }
-            .padding(.top, 24).padding(.horizontal, 24)
+            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            .padding(24)
         }
         .subscriptionStoreControlStyle(.picker)
         .subscriptionStoreButtonLabel(.multiline)
@@ -24,7 +28,14 @@ struct ProView: View {
         .storeButton(.visible, for: .cancellation)
         .tint(amber)
         .onInAppPurchaseCompletion { _, result in
-            if case .success(.success) = result { ProOffer.shared.bought(); dismiss() }
+            guard case .success(.success(let purchase)) = result, case .verified(let t) = purchase else { return }
+            await t.finish()
+            ProOffer.shared.bought()
+            dismiss()
         }
+        .onChange(of: ProOffer.shared.unlocked) { _, now in if now == true { dismiss() } }   // Restore
+        #if os(macOS)
+        .frame(width: 460, height: 660)
+        #endif
     }
 }

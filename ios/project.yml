@@ -53,7 +53,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.spine
         MARKETING_VERSION: "20.3.0"
-        CURRENT_PROJECT_VERSION: "202612212256"
+        CURRENT_PROJECT_VERSION: "202612230100"
         ASSETCATALOG_COMPILER_APPICON_NAME: Kernel
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: QMM486NPYC
@@ -68,7 +68,10 @@ targets:
     type: bundle.ui-testing
     platform: iOS
     deploymentTarget: "17.0"
-    sources: [UITests]
+    sources:
+      - UITests
+      - path: Kernel.storekit   # the plans PaywallTests buys
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.spine.uitests
@@ -91,7 +94,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.spine.widgets
         MARKETING_VERSION: "20.3.0"
-        CURRENT_PROJECT_VERSION: "202612212256"
+        CURRENT_PROJECT_VERSION: "202612230100"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: QMM486NPYC
         CODE_SIGN_ENTITLEMENTS: Widgets/KernelWidgets.entitlements
@@ -114,7 +117,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.spine.share
         MARKETING_VERSION: "20.3.0"
-        CURRENT_PROJECT_VERSION: "202612212256"
+        CURRENT_PROJECT_VERSION: "202612230100"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: QMM486NPYC
         CODE_SIGN_ENTITLEMENTS: Share/KernelShare.entitlements
@@ -145,7 +148,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.spine.widgets
         MARKETING_VERSION: "20.3.0"
-        CURRENT_PROJECT_VERSION: "202612212256"
+        CURRENT_PROJECT_VERSION: "202612230100"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: QMM486NPYC
         CODE_SIGN_ENTITLEMENTS: Widgets/KernelMacWidgets.entitlements
@@ -187,7 +190,7 @@ targets:
         PRODUCT_NAME: Kernel   # the .app is Kernel.app, not KernelMac.app
         PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.spine
         MARKETING_VERSION: "20.3.0"
-        CURRENT_PROJECT_VERSION: "202612212256"
+        CURRENT_PROJECT_VERSION: "202612230100"
         ASSETCATALOG_COMPILER_APPICON_NAME: Kernel
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: QMM486NPYC
@@ -207,7 +210,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.spine.watchkitapp
         MARKETING_VERSION: "20.3.0"
-        CURRENT_PROJECT_VERSION: "202612212256"
+        CURRENT_PROJECT_VERSION: "202612230100"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Kernel
         INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.heyitsmejosh.spine

@@ -25,7 +25,10 @@ extension AccountView {
         }
 
         Section("Listening") {
-            if let usage {
+            // The meter is for people who have the natural voices; for anyone else it would promise chapters they can't play.
+            if ProOffer.shared.unlocked != true {
+                EmptyView()
+            } else if let usage {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(usage.chaptersLeft == 0 ? "Natural voices are used up for now. The device voice takes over."
                          : "About \(usage.chaptersLeft) chapters of natural voice left").font(.kernel(.subheadline))
@@ -35,8 +38,13 @@ extension AccountView {
             } else {
                 Text(usageChecked ? "Natural voice usage is unavailable right now." : "Checking natural voice usage").foregroundStyle(.secondary)
             }
-            Button { showPro = true } label: { Label("Kernel Pro", systemImage: "waveform") }
-                .sheet(isPresented: $showPro) { ProView() }
+            Button { showPro = true } label: {
+                LabeledContent { Text(subscribed ? "On" : "Natural voices") } label: { Label("Kernel Pro", systemImage: "waveform") }
+                    .accessibilityElement(children: .combine)
+            }
+            .accessibilityIdentifier("kernel-pro")
+            .sheet(isPresented: $showPro) { ProView() }
+            .task(id: showPro) { subscribed = await API.subscription() != nil }
             Picker(selection: Binding(get: { Goal.shared.target }, set: { m in Task { await Goal.shared.set(m) } })) {
                 Text("Off").tag(0)
                 ForEach([15, 30, 60, 120], id: \.self) { Text("\($0) min").tag($0) }

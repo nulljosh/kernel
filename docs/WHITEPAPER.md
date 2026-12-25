@@ -46,7 +46,7 @@ Goodreads closed its API in 2020 and made its shelves private on 2026-10-28. The
 
 ## Paying
 
-The apps cost $0.99, and each request proves it with StoreKit's signed AppTransaction, checked against Apple's root certificate with no Apple call. On the web, natural voices are a $1 Stripe payment.
+The apps are free, with natural voices in the Kernel Pro subscription. Each request proves it with StoreKit's signed transaction, checked against Apple's root certificate with no Apple call. On the web, natural voices are a $1 Stripe payment.
 
 ## Sharing
 

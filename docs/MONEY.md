@@ -4,7 +4,9 @@ How Kernel makes money. The company plan is `REVENUE.md` in the Code root; the l
 
 ## Price and rail
 
-$0.99 upfront on iPhone, iPad and Mac (ASC 6792376485), with no in-app purchase since 2026-10-02. Apple keeps 15%, so each sale pays about $0.84. The web is free to read. The natural voices on the web are meant to be a one-time $1 Stripe payment. The Stripe gate for web voices stays off until `STRIPE_PAYMENT_LINK` is set, and GTM.md lists the web as free. Joshua has to confirm which one is live before the next release.
+Free to download on iPhone, iPad and Mac (ASC 6792376485) since 2026-12-21. Kernel Pro is $4.99 a month or $39.99 a year after 3 free days, through StoreKit; Apple keeps 15%, so $4.24 or $33.99 is left. It adds natural voices for summaries. Reading, whole books and the device voice are free. Whoever bought Kernel before it went free keeps the natural voices (`KERNEL_FREE_SINCE`). On the web, natural voices are a one-time $1 through Stripe (`STRIPE_PAYMENT_LINK` is set).
+
+The plans open once someone without Pro has heard a chapter of a summary to its end, at most once a day (`ProOffer.swift`). Settings, the voice menu and Download lead there too.
 
 ## What is actually sold
 
@@ -12,7 +14,7 @@ The natural voices, not the summaries. The summaries are of books other people w
 
 ## Who pays and why
 
-A reader who would rather hear a chapter summary in a natural voice than in the device voice. They pay once, because every new line of natural voice costs money to make.
+A reader who would rather hear a chapter summary in a natural voice than in the device voice. They pay by the month or the year, because every new line of natural voice costs money to make.
 
 ## Cost to serve
 
@@ -38,6 +40,7 @@ Each Kernel Pro subscription has its own count, so one listener can't use up wha
 ## Where we are
 
 - 2026-10-02: $0.99 upfront, no in-app purchase.
+- 2026-12-21: iPhone 20.2.0 approved with both Pro plans, and the app free. The Mac's 20.2.0 has no Pro; 20.3.0 brings it.
 - 2026-10-28: renamed from Bookrank to Kernel. kernel.jaybulb.com is live (2026-10-29).
 - Revenue: no verified number (the App Store Connect key cannot read sales yet).
 
@@ -47,7 +50,7 @@ Hero candidate. GTM.md names Kernel as one of the three hero apps. It serves Sta
 
 ## Next
 
-Give the App Store Connect key the Sales role, then check the ElevenLabs spend against the App Store sales. The voice budget only holds if the caps hold.
+The caps are sized for a free app, not for subscribers. 50,000 characters a month is about 20 chapters for everyone together, and past it the backup voice reads about one chapter a day for everyone together. Two people on Pro can use that up in a week. Before Pro is promoted, Joshua decides how much voice a $4.99 plan pays for and raises `TTS_AURA_APP_DAILY_CHARS` to match (about $0.03 per 1,000 characters).
 
 ## Million, billion, trillion
 
@@ -59,8 +62,8 @@ Give the App Store Connect key the Sales role, then check the ElevenLabs spend a
 
 ## Change it
 
-`asc pricing schedule create --app 6792376485 --price 0.99 --base-territory USA --start-date YYYY-MM-DD`. Swap `--price 0.99` for `--free` to revert. No build, no review. Web voices: the `STRIPE_PAYMENT_LINK` secret on the Pages project. Only with Joshua's yes in chat.
+The plans' prices: `asc subscriptions pricing prices set`. No build, no review. Web voices: the `STRIPE_PAYMENT_LINK` secret on the Pages project. Only with Joshua's yes in chat.
 
 Anyone who got Kernel while it was free keeps it free.
 
-*ASC 6792376485. Verified 2026-11-02.*
+*ASC 6792376485. Verified 2026-12-23.*
