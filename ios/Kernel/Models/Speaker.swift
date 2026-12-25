@@ -175,7 +175,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         if let k = marks.firstIndex(of: m) { marks.remove(at: k) } else { marks.append(m) }
         persist()
     }
-    /// The library was fetched again while this book is loaded: take in what other devices changed, or the next
+    /// The library was fetched again, or a save came back, while this book is loaded: take in what other devices changed, or the next
     /// save would read their new highlights as ones removed here.
     func rebase(from old: [ListenState.Mark], to new: [ListenState.Mark]) {
         marks = ListenState.merge(base: old, local: marks, server: new)
@@ -230,11 +230,7 @@ final class Speaker: NSObject, AVSpeechSynthesizerDelegate {
         Task { await Goal.shared.remind() }
         guard let save else { return }
         let st = ListenState(for: updatedAt, chapters: scripts, pos: .init(ch: ch, line: line, at: Date.now.timeIntervalSince1970 * 1000), marks: marks)
-        Task { [slug] in
-            let merged = await save(st)
-            // Take another device's highlights, unless a toggle landed while this save was out.
-            if self.slug == slug, marks == st.marks { marks = merged }
-        }
+        Task { _ = await save(st) }   // saveListen hands another device's highlights back through rebase
     }
 
     func script(for i: Int) -> Task<[ListenState.Line]?, Never> {

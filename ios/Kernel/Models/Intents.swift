@@ -21,7 +21,8 @@ struct AddSummaryIntent: AppIntent {
     }
 }
 
-struct PlayPauseIntent: AppIntent {
+/// An audio playback intent, like the Control Center one: a plain intent may not start sound with the app in the background.
+struct PlayPauseIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Play or pause"
     static let description = IntentDescription("Plays or pauses the book open in Kernel.")
 
@@ -34,7 +35,7 @@ struct PlayPauseIntent: AppIntent {
     }
 }
 
-struct NextChapterIntent: AppIntent {
+struct NextChapterIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Next chapter"
     static let description = IntentDescription("Skips to the next chapter of the book open in Kernel.")
 
