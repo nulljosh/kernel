@@ -113,6 +113,14 @@ final class KernelTests: XCTestCase {
         XCTAssertEqual(ListenState.catchUp(mine, server: edited).pos.ch, 2)   // the text changed since: keep ours
     }
 
+    /// Continue my book opens the book listened to last, not the first by title.
+    func testLatestPlaceComesFirst() {
+        func e(_ t: String, ch: Int, at: Double?) -> SummaryEntry {
+            SummaryEntry(rowID: nil, slug: t, title: t, content: "", updatedAt: "v", listen: ListenState(for: "v", chapters: [:], pos: .init(ch: ch, line: 0, at: at)), cover: nil, shareToken: nil)
+        }
+        XCTAssertEqual([e("A", ch: 1, at: nil), e("B", ch: 1, at: 1000), e("C", ch: 1, at: 2000), e("D", ch: 0, at: 3000)].going.map(\.title), ["C", "B", "A"])
+    }
+
     func testFinishedBookLeavesCurrentlyReading() {
         func e(_ t: String, ch: Int, done: Bool) -> SummaryEntry {
             SummaryEntry(rowID: nil, slug: t, title: t, content: "", updatedAt: "v", listen: ListenState(for: "v", chapters: [:], pos: .init(ch: ch, line: 0)), cover: nil, shareToken: nil, notes: done ? ["finished": "2026-12-13"] : nil)
@@ -126,9 +134,27 @@ final class KernelTests: XCTestCase {
         var gappy = reading; gappy.notes = ["partial": "1"]   // chapters missing: under Partly added, and still In progress
         XCTAssertEqual(Topics.filters([gappy, fresh]).map { "\($0.tag) \($0.count)" }, ["all 2", "started 1", "new 1", "partial 1"])
         XCTAssertEqual(all.sorted(by: "title").first?.title, "A")
+        XCTAssertNil(reading.due)
+        var dated = reading; dated.notes = ["due": "2027-01-05"]   // set on the web; the day, not the time
+        XCTAssertEqual(Calendar.current.dateComponents([.month, .day], from: dated.due!).day, 5)
         let gr = ["How AI Thinks: A Guide", "Fiend"].map { DataStore.GoodreadsBook(title: $0, author: "", cover: nil, url: nil, readAt: nil, rating: nil) }
         XCTAssertEqual(DataStore.without(["How AI Thinks"], gr).map(\.title), ["Fiend"])
         XCTAssertEqual(DataStore.without([], gr).count, 2)
+    }
+
+    /// The same cases as due.test.js.
+    func testDueCalendar() {
+        func file(_ id: String, _ title: String, due: String?) -> String? {
+            SummaryEntry(rowID: id, slug: "s", title: title, content: "", updatedAt: "v", listen: nil, cover: nil, shareToken: nil, notes: due.map { ["due": $0] })
+                .dueCalendar(now: ISO8601DateFormatter().date(from: "2026-12-22T10:20:30Z")!)
+        }
+        XCTAssertNil(file("r1", "T", due: nil))
+        let lines = file("r1", "Sun, Moon; Stars", due: "2027-01-05")!.components(separatedBy: "\r\n")
+        XCTAssertEqual(lines.first, "BEGIN:VCALENDAR"); XCTAssertEqual(Array(lines.suffix(2)), ["END:VCALENDAR", ""])
+        for l in ["DTSTART;VALUE=DATE:20270105", "DTSTAMP:20261222T102030Z", "UID:due-r1@kernel.jaybulb.com", #"SUMMARY:Due back: Sun\, Moon\; Stars"#] { XCTAssertTrue(lines.contains(l), l) }
+        let title = String(repeating: "A very long book title ", count: 8).trimmingCharacters(in: .whitespaces), long = file("r2", title, due: "2027-01-05")!
+        XCTAssertTrue(long.components(separatedBy: "\r\n").allSatisfy { $0.count <= 75 })
+        XCTAssertTrue(long.replacingOccurrences(of: "\r\n ", with: "").contains("SUMMARY:Due back: \(title)\r\n"))
     }
 
     func testKindleClippings() {

@@ -132,6 +132,7 @@ private struct BookLine: View {
         else if let pos = entry.listen?.pos, entry.started { Label("Ch \(pos.ch + 1) · \(time)", systemImage: "play.fill") }
         else { Label(time, systemImage: entry.full ? "headphones" : "text.alignleft") }
         if entry.partial { Label("Partly added", systemImage: "circle.lefthalf.filled") }
+        if let due = entry.due { Label("Due \(due.formatted(.dateTime.month(.abbreviated).day()))", systemImage: "calendar") }
     }
 }
 

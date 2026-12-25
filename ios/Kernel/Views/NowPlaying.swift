@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 
 /// The full player, opened from the mini player: the cover big, the book and chapter, where you
@@ -9,6 +10,8 @@ struct NowPlaying: View {
     @State private var scrub: Double?
     @State private var goodreads: String?   // the book whose Goodreads page is open
     @State private var showPro = false
+    @State private var plainVoice = false   // no better device voice is downloaded yet
+    @Environment(\.scenePhase) private var phase
 
     var body: some View {
         let entry = speaker.slug.flatMap { store.summary(for: $0) }
@@ -42,6 +45,11 @@ struct NowPlaying: View {
                         Text("\(duration(speaker.minutesLeft)) left")   // in the book, at this speed
                     }
                     .font(.kernel(.caption)).foregroundStyle(.secondary).monospacedDigit()
+                    // A whole book is hours in the device voice, so say here, not only in the voice menu, that a better one is free.
+                    if speaker.full, plainVoice {
+                        Text("Better voices are free to download: Settings, Accessibility.")
+                            .font(.kernel(.caption)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    }
                 }
                 HStack(spacing: 44) {
                     Button("Back 15 seconds", systemImage: "gobackward.15") { speaker.jump(-15) }
@@ -98,6 +106,7 @@ struct NowPlaying: View {
             }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "chevron.down") { dismiss() } } }
         }
+        .task(id: phase) { plainVoice = Speaker.deviceVoices().first?.quality == .default }   // again on the way back from Settings
         #if os(macOS)
         .frame(width: 460, height: 680)
         #endif

@@ -26,7 +26,7 @@ Against Audible, Apple Books, Speechify, ElevenReader, Libby, BookPlayer, Bound 
 Built rows are in `docs/roadmap-19.md`, `docs/roadmap-20.md` and `docs/roadmap-rows-built.md`.
 
 ## Open outside the table
-- [ ] 20.3.0 release, in order (full steps in `docs/LOOP-HANDOFF.md`): a green UI run on `shots`, a TestFlight build with everything, landing phone and Mac shots, store screenshots and iOS submit, Mac (20.2.0 is live on Mac, checked in App Store Connect on 2026-12-23), PR 161 merged to main.
+- [ ] 20.3.0 release, in order (full steps in `docs/LOOP-HANDOFF.md`): a green UI run on `shots`, a TestFlight build with everything, landing phone and Mac shots, store screenshots and iOS submit (20.2.0 is live on iPhone and iPad; 20.3.0 is not sent yet, checked in App Store Connect on 2026-12-23), Mac (20.2.0 is live on Mac, checked in App Store Connect on 2026-12-23), PR 161 merged to main.
 - [ ] Missing chapters, book by book, are in [docs/summary-gaps.md](docs/summary-gaps.md). Each needs its PDF or EPUB (issue 146).
 - [ ] (blocked: App Review, 20.0.1 iOS waiting and Mac in review 2026-11-01) French listing: Apple refused "Kernel" in fr-FR (taken). Use Noyau; the app info is locked while 19.0.0 is in review, so add it on the next version (`asc apps rename --locale fr-FR --name Noyau`).
 - [ ] Joshua's checks: Kernel's actions in the Shortcuts app (v35), Handoff between iPhone and Mac (v37), Spotlight results (v40), the signed-in Mac walk, Listen on a real phone with the screen locked, Goodreads in iOS dark mode, two devices merging highlights.
@@ -40,7 +40,7 @@ No paid Workers AI or ElevenLabs plan until Kernel Pro brings in money. The icon
 History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in [docs/SHIPPING.md](docs/SHIPPING.md).
 
 ## Ingested 2026-12-17
-- [ ] (Note "Kernel") Needs library integration: refresh what is checked out and until when. iCal integration etc.? Built on the web: a due date you set on a book, shown in the library, with a calendar file (issue 157). Open: the same in the apps, and reading loans from a library account.
+- [ ] (Note "Kernel") Needs library integration: refresh what is checked out and until when. iCal integration etc.? Built on the web: a due date you set on a book, shown in the library, with a calendar file (issue 157). The apps show that day in the library, and set it and make the calendar file from the collection menu on a book's page. Open: reading loans from a library account (needs a library's own service; not in this repo).
 
 ## Ingested 2026-12-19
 - [x] (Note "Kernel") Should be a feature showing partially uploaded or summarized books. We did not have it: mark a book "Some chapters are missing" and the Partly added filter lists it (issue 159).

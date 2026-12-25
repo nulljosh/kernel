@@ -69,7 +69,8 @@ final class DataStore {
     }
     private func writeCache() {
         try? FileManager.default.createDirectory(at: Self.cacheURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? JSONEncoder().encode(summaryIndex).write(to: Self.cacheURL, options: [.atomic, .completeFileProtection])
+        // Writable with the screen locked, like the session in API.keep, or a place reached while locked never lands here.
+        try? JSONEncoder().encode(summaryIndex).write(to: Self.cacheURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
     /// One fetch for the whole shelf. Twenty rows for one owner is small enough that
@@ -226,7 +227,7 @@ final class DataStore {
     static func shelf() -> [SummaryEntry] { CommandLine.flag("UITEST_SNAPSHOT") ? sampleShelf() : readCache() }
     /// The book you are partway through, from the rows kept on disk (or the screenshot shelf), for Continue my book.
     static func lastStarted() -> SummaryEntry? {
-        shelf().first(where: \.started)
+        shelf().going.first
     }
 
     /// Your collections, A to Z. Same as the web's.
