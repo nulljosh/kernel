@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 // Actions under a book's title, split out of SummaryDetailView.swift.
 
@@ -7,6 +8,7 @@ struct CollectionMenu: View {
     let store: DataStore, slug: String, current: String?
     @State private var naming = false
     @State private var newCollection = ""
+    @State private var dating = false
 
     var body: some View {
         Menu {
@@ -18,6 +20,8 @@ struct CollectionMenu: View {
             Divider()
             WholeBookButton(store: store, slug: slug)
             PartialButton(store: store, slug: slug)
+            Button("Due back", systemImage: "calendar") { dating = true }
+            if let ics = store.summary(for: slug)?.dueCalendar() { CalendarFileButton(ics: ics) }
         } label: {
             HStack(spacing: 4) { Image(systemName: "folder"); current.map(Text.init(verbatim:)) ?? Text("Add to a collection") }
         }
@@ -28,6 +32,67 @@ struct CollectionMenu: View {
             Button("Cancel", role: .cancel) {}
             Button("Add") { Task { await store.setCollection(newCollection, for: slug) } }
         }
+        .sheet(isPresented: $dating) { DueSheet(store: store, slug: slug, due: store.summary(for: slug)?.due) }
+    }
+}
+
+/// Borrowed from a library: the day it is due back, kept in the row's notes under "due" (same key as the web). Remove it when returned.
+struct DueSheet: View {
+    let store: DataStore, slug: String, due: Date?
+    @Environment(\.dismiss) private var dismiss
+    @State private var day: Date
+
+    init(store: DataStore, slug: String, due: Date?) {
+        self.store = store; self.slug = slug; self.due = due
+        _day = State(initialValue: due ?? .now)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                DatePicker("Due back", selection: $day, displayedComponents: .date)
+                if due != nil { Button("Remove", role: .destructive) { save("") } }
+            }
+            .formStyle(.grouped)
+            .navigationTitle("Due back")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Save") { save(SummaryEntry.dueDay.string(from: day)) } }
+            }
+        }
+        .presentationDetents([.medium])
+        #if os(macOS)
+        .frame(minWidth: 360, minHeight: 200)
+        #endif
+    }
+
+    private func save(_ v: String) {
+        Task { await store.setNote(v, key: "due", for: slug) }
+        dismiss()
+    }
+}
+
+/// The due date as a calendar file: opened in the calendar app on the Mac, handed to the share sheet elsewhere.
+struct CalendarFileButton: View {
+    let ics: String
+
+    var body: some View {
+        #if os(macOS)
+        Button("Calendar file", systemImage: "calendar.badge.plus") {
+            let file = FileManager.default.temporaryDirectory.appending(path: "due-back.ics")
+            if (try? ics.write(to: file, atomically: true, encoding: .utf8)) != nil { NSWorkspace.shared.open(file) }
+        }
+        #else
+        ShareLink(item: CalendarExport(text: ics), preview: SharePreview("due-back.ics")) { Label("Calendar file", systemImage: "calendar.badge.plus") }
+        #endif
+    }
+}
+
+struct CalendarExport: Transferable {
+    let text: String
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: UTType(filenameExtension: "ics") ?? .calendarEvent) { Data($0.text.utf8) }
+            .suggestedFileName("due-back.ics")
     }
 }
 

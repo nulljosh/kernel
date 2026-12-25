@@ -29,3 +29,20 @@ extension DataStore {
         return out
     }
 }
+
+extension SummaryEntry {
+    /// The due date as an iCalendar file: one all-day event, with a reminder at 9 the morning before. Same file as
+    /// dueCalendar in due.js; change both together. Nil if no day is set.
+    func dueCalendar(now: Date = .now) -> String? {
+        guard due != nil, let day = notes?["due"] else { return nil }
+        let name = title.replacingOccurrences(of: #"([\\;,])"#, with: #"\\$1"#, options: .regularExpression)
+            .replacingOccurrences(of: #"\s*\n\s*"#, with: #"\\n"#, options: .regularExpression)
+        let summary = "SUMMARY:Due back: \(name)".replacingOccurrences(of: ".{60}(?=.)", with: "$0\r\n ", options: .regularExpression)   // long lines are folded
+        let stamp = ISO8601DateFormatter().string(from: now).filter { $0 != "-" && $0 != ":" }
+        return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kernel//Due dates//EN", "BEGIN:VEVENT",
+                "UID:due-\(rowID ?? slug)@kernel.jaybulb.com", "DTSTAMP:\(stamp)",
+                "DTSTART;VALUE=DATE:\(day.filter { $0 != "-" })", summary, "TRANSP:TRANSPARENT",
+                "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Library book due tomorrow", "TRIGGER:-PT15H", "END:VALARM",
+                "END:VEVENT", "END:VCALENDAR", ""].joined(separator: "\r\n")
+    }
+}
