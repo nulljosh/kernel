@@ -320,6 +320,7 @@ final class LibraryWalk: XCTestCase {
 
     /// Account, signed in (mocked): profile, Listening, Goodreads, Notifications, Data, then credentials.
     func testAccountSections() {
+        executionTimeAllowance = 360   // five launches, each up to 40 seconds on a busy cloud Mac
         let app = XCUIApplication()
         app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_ACCOUNT", "UITEST_ERRORLOG", "-kernel.onboarded", "YES", "-kernel.tab", "library"]
         app.launch()
