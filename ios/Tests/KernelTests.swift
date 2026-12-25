@@ -101,6 +101,11 @@ final class KernelTests: XCTestCase {
         s.rebase(from: [a], to: [a, b])
         XCTAssertEqual(s.marks, [a, b])
         XCTAssertEqual(ListenState.merge(base: [a, b], local: s.marks, server: [a, b]), [a, b])
+        // A save sent with a and b comes back with d from another device, after c was marked here: all four stay.
+        let c = M(ch: 0, text: "c"), d = M(ch: 0, text: "d")
+        s.rebase(from: [], to: [c])
+        s.rebase(from: [a, b], to: [a, b, d])
+        XCTAssertEqual(s.marks, [a, b, c, d])
     }
 
     func testCatchUpLetsTheLaterPlaceWin() {
