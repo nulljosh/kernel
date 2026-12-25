@@ -137,6 +137,7 @@ final class KernelTests: XCTestCase {
         XCTAssertNil(reading.due)
         var dated = reading; dated.notes = ["due": "2027-01-05"]   // set on the web; the day, not the time
         XCTAssertEqual(Calendar.current.dateComponents([.month, .day], from: dated.due!).day, 5)
+        XCTAssertEqual(Topics.filters([dated, fresh]).map { "\($0.tag) \($0.count)" }, ["all 2", "started 1", "new 1", "due 1"])   // under Checked out
         let gr = ["How AI Thinks: A Guide", "Fiend"].map { DataStore.GoodreadsBook(title: $0, author: "", cover: nil, url: nil, readAt: nil, rating: nil) }
         XCTAssertEqual(DataStore.without(["How AI Thinks"], gr).map(\.title), ["Fiend"])
         XCTAssertEqual(DataStore.without([], gr).count, 2)

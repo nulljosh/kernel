@@ -3983,6 +3983,28 @@
         }
       }
     },
+    "Checked out": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empruntés"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En préstamo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgeliehen"
+          }
+        }
+      }
+    },
     "Due %@": {
       "localizations": {
         "fr": {

@@ -35,7 +35,7 @@ No paid Workers AI or ElevenLabs plan until Kernel Pro brings in money. The icon
 History is in [docs/CHANGELOG.md](docs/CHANGELOG.md) and git. How to ship is in [docs/SHIPPING.md](docs/SHIPPING.md).
 
 ## Ingested 2026-12-17
-- [ ] (Note "Kernel") Needs library integration: refresh what is checked out and until when. iCal integration etc.? Built on the web: a due date you set on a book, shown in the library, with a calendar file (issue 157). The apps show that day in the library, and set it and make the calendar file from the collection menu on a book's page. Open: reading loans from a library account (needs a library's own service; not in this repo).
+- [ ] (Note "Kernel") Needs library integration: refresh what is checked out and until when. iCal integration etc.? Built on the web: a due date you set on a book, shown in the library, with a calendar file (issue 157). The apps show that day in the library, and set it and make the calendar file from the collection menu on a book's page. A Checked out filter lists every book with a due date, in the apps and on the web. Open: reading loans from a library account (needs a library's own service; not in this repo).
 
 ## Ingested 2026-12-19
 
