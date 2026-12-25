@@ -142,6 +142,21 @@ final class KernelTests: XCTestCase {
         XCTAssertEqual(DataStore.without([], gr).count, 2)
     }
 
+    /// The same cases as due.test.js.
+    func testDueCalendar() {
+        func file(_ id: String, _ title: String, due: String?) -> String? {
+            SummaryEntry(rowID: id, slug: "s", title: title, content: "", updatedAt: "v", listen: nil, cover: nil, shareToken: nil, notes: due.map { ["due": $0] })
+                .dueCalendar(now: ISO8601DateFormatter().date(from: "2026-12-22T10:20:30Z")!)
+        }
+        XCTAssertNil(file("r1", "T", due: nil))
+        let lines = file("r1", "Sun, Moon; Stars", due: "2027-01-05")!.components(separatedBy: "\r\n")
+        XCTAssertEqual(lines.first, "BEGIN:VCALENDAR"); XCTAssertEqual(Array(lines.suffix(2)), ["END:VCALENDAR", ""])
+        for l in ["DTSTART;VALUE=DATE:20270105", "DTSTAMP:20261222T102030Z", "UID:due-r1@kernel.jaybulb.com", #"SUMMARY:Due back: Sun\, Moon\; Stars"#] { XCTAssertTrue(lines.contains(l), l) }
+        let title = String(repeating: "A very long book title ", count: 8).trimmingCharacters(in: .whitespaces), long = file("r2", title, due: "2027-01-05")!
+        XCTAssertTrue(long.components(separatedBy: "\r\n").allSatisfy { $0.count <= 75 })
+        XCTAssertTrue(long.replacingOccurrences(of: "\r\n ", with: "").contains("SUMMARY:Due back: \(title)\r\n"))
+    }
+
     func testKindleClippings() {
         let text = "The Book (Jane Doe)\r\n- Your Highlight on page 3 | Location 40-41\r\n\r\nA line worth keeping.\r\n==========\r\nThe Book (Jane Doe)\r\n- Your Note on page 4\r\n\r\nmy note\r\n==========\r\n"
         let books = Kindle.parse(text)
