@@ -235,11 +235,13 @@ final class LibraryWalk: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 15))
         sleep(1)
         saveTo("palette", XCUIScreen.main.screenshot())
-        field.tap(); field.typeText("data")
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Data Science'")).firstMatch.waitForExistence(timeout: 5))
+        field.tap()
+        _ = app.keyboards.firstMatch.waitForExistence(timeout: 10)   // CI's first keyboard is slow to come up; a Mac's own keyboard shows none, so not asserted
+        field.typeText("data")
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Data Science'")).firstMatch.waitForExistence(timeout: 15))
         saveTo("palette-typed", XCUIScreen.main.screenshot())
         field.typeText("zzq")
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Nothing matches'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Nothing matches'")).firstMatch.waitForExistence(timeout: 15))
         saveTo("palette-none", XCUIScreen.main.screenshot())
     }
 
