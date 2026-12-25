@@ -79,9 +79,9 @@ extension SummaryEntry {
     var finished: String? { notes?["finished"] }
     /// You said some of its chapters are missing.
     var partial: Bool { notes?["partial"] != nil }
-    /// The day a borrowed book is due back, set on the web (notes "due", YYYY-MM-DD). Nil if not set.
+    /// The day a borrowed book is due back (notes "due", YYYY-MM-DD; same key as the web). Nil if not set.
     var due: Date? { notes?["due"].flatMap { SummaryEntry.dueDay.date(from: $0) } }
-    private static let dueDay: DateFormatter = {
+    static let dueDay: DateFormatter = {
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX"); return f
     }()
     /// Partway through: begun and not marked finished. The one rule for the Continue card, Resume, Siri, CarPlay and
