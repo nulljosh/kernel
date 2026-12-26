@@ -2,7 +2,7 @@
 The major stays at 20. One version per App Store submission, no tags in between (see CLAUDE.md).
 
 - [ ] 20.3.0, the audiobook release: built and committed on the branch `audiobook` (PR 161, open, not merged). Not shipped. iOS 20.3.0 is PREPARE_FOR_SUBMISSION in App Store Connect, not submitted; its English, Spanish and German description and keywords are saved, with a new animated header and search video. Subtitle "PDF & EPUB to Audiobook" no longer has to wait: Mac 20.2.0 is live. TestFlight 202612212302 has the Settings tab fix but not the new Home, Library, splash or first run. The full UI test run 50987558552 on branch `shots` has not passed. Goodreads sign-in no longer jumps to the Goodreads app in that build; Joshua has not confirmed a real sign-in yet.
-- [ ] A better voice for whole books. The device voice is free and offline but plain until you download a better one. Try an open voice model that runs on the phone before paying for a hosted one.
+- [ ] A better voice for whole books. The device voice is free and offline but plain until you download a better one. Try an open voice model that runs on the phone before paying for a hosted one. Built for 20.3.0: the apps switch to a better copy of the voice you picked once it is downloaded. Open: the voice model itself (issue 163).
 - [ ] A PDF with no outline is cut every ten pages. Find its chapter headings instead.
 
 ### Audiobook gaps (Mobbin pass, 2026-12-21)
