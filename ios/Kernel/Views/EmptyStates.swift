@@ -52,3 +52,14 @@ struct SignInGate: View {
     }
 }
 #endif
+
+extension View {
+    /// A button in a Mac form reads as a row in the accent colour, like iPhone, not a grey push button.
+    @ViewBuilder func macRow() -> some View {
+        #if os(macOS)
+        buttonStyle(.plain).foregroundStyle(.tint)
+        #else
+        self
+        #endif
+    }
+}

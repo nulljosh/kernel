@@ -167,7 +167,7 @@ struct SummaryDetailView: View {
         if let f = findLine(store.summaryMarkdown(for: slug), find, full: entry?.full ?? false) {
             Section("Found") {
                 #if os(macOS)
-                foundRow(f).tag(f.ch)
+                Button { chapter?.wrappedValue = f.ch } label: { foundRow(f).contentShape(.rect) }.buttonStyle(.plain).selectionDisabled()
                 #else
                 NavigationLink { ChapterView(index: f.ch, store: store, jump: f.line) } label: { foundRow(f) }
                 #endif
@@ -195,7 +195,8 @@ struct SummaryDetailView: View {
             Section("Highlights") {
                 ForEach(speaker.marks, id: \.self) { m in
                     #if os(macOS)
-                    markRow(m).tag(m.ch)
+                    // A button, not a tag: a tag lit up every highlight of the open chapter.
+                    Button { chapter?.wrappedValue = m.ch } label: { markRow(m).contentShape(.rect) }.buttonStyle(.plain).selectionDisabled()
                     #else
                     NavigationLink { ChapterView(index: m.ch, store: store) } label: { markRow(m) }
                     #endif

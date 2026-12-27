@@ -35,7 +35,7 @@ extension AccountView {
             } else {
                 Text(usageChecked ? "Natural voice usage is unavailable right now." : "Checking natural voice usage").foregroundStyle(.secondary)
             }
-            Button { showPro = true } label: { Label("Kernel Pro", systemImage: "waveform") }
+            Button { showPro = true } label: { Label("Kernel Pro", systemImage: "waveform") }.macRow()
                 .sheet(isPresented: $showPro) { ProView() }
             Picker(selection: Binding(get: { Goal.shared.target }, set: { m in Task { await Goal.shared.set(m) } })) {
                 Text("Off").tag(0)
