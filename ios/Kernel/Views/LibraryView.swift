@@ -53,6 +53,12 @@ struct LibraryView: View {
             } detail: {
                 if let slug = selected, let ch = chapter {
                     ChapterView(index: ch, store: store).id("\(slug)/\(ch)")
+                } else if selected == nil && !store.summaryIndex.isEmpty {
+                    // Nothing picked yet: today's five highlights and your reading, instead of an empty pane.
+                    List(selection: $selected) {
+                        TodaysFive(store: store)
+                        ReadingStats(store: store).padding(.vertical, 8).listRowSeparator(.hidden).selectionDisabled()
+                    }.listStyle(.inset)
                 } else {
                     ContentUnavailableView("Pick a chapter", systemImage: "text.book.closed", description: Text("Read it here, or press play to listen."))
                 }
@@ -329,7 +335,6 @@ struct LibraryView: View {
         let cont = q.isEmpty ? shown.first(where: \.started) : nil
         if Goal.shared.target > 0 && q.isEmpty { GoalRow().listRowSeparator(.hidden) }
         if let cont { ContinueCard(entry: cont, store: store).tag(cont.slug) }
-        if q.isEmpty { TodaysFive(store: store) }
         #else
         let cont: SummaryEntry? = nil
         #endif
@@ -346,9 +351,6 @@ struct LibraryView: View {
         ForEach(shelves, id: \.0) { label, books in
             ShelfSection(label: label, books: books, open: openShelves.contains(label) || !q.isEmpty, store: store) { openShelves.formSymmetricDifference([label]) }
         }
-        #if os(macOS)
-        if q.isEmpty { ReadingStats(store: store).padding(.vertical, 8).listRowSeparator(.hidden) }
-        #endif
     }
 
     /// Covers or rows. A search is always rows: they show the line that matched.

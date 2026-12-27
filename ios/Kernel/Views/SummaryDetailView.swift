@@ -85,6 +85,9 @@ struct SummaryDetailView: View {
         .navigationTitle(entry?.title ?? "Summary")
         #endif
         .toolbar {
+            #if os(macOS)
+            if entry != nil && slug != "sample" { CollectionMenu(store: store, slug: slug, current: entry?.collection) }
+            #endif
             if entry?.full == true { EmptyView() }   // the book itself is yours alone: no public link
             else if let url = shareURL {
                 ShareLink(item: url) { Label("Share", systemImage: "square.and.arrow.up") }
@@ -129,7 +132,12 @@ struct SummaryDetailView: View {
                 }
             Text(entry?.title ?? "Summary").font(.kernel(.title2, weight: .bold)).multilineTextAlignment(.center).lineLimit(3)
             Text("\(speaker.chapters.count) chapters · \(duration(minutes(speaker.chapters.map(\.text).joined())))").font(.kernel(.footnote)).foregroundStyle(.secondary)
-            if speaker.hosted && slug != "sample" { offlineButton }
+            #if os(macOS)
+            // Everything else you can do with the book is in the toolbar's More menu.
+            if speaker.hosted && slug != "sample" && (speaker.downloading != nil || speaker.offline.contains(slug)) { OfflineButton(slug: slug) }
+            if entry?.finished != nil { Label("Finished", systemImage: "checkmark.circle.fill").font(.kernel(.footnote)).foregroundStyle(.secondary) }
+            #else
+            if speaker.hosted && slug != "sample" { OfflineButton(slug: slug) }
             if entry != nil && slug != "sample" {
                 // Side by side when both fit, else one above the other.
                 ViewThatFits(in: .horizontal) {
@@ -137,6 +145,7 @@ struct SummaryDetailView: View {
                     VStack(spacing: 6) { bookActions(entry) }
                 }
             }
+            #endif
         }
         .frame(maxWidth: .infinity)
         .padding(.bottom, 6)
@@ -164,6 +173,24 @@ struct SummaryDetailView: View {
                 #endif
             }
         }
+        #if os(iOS)
+        highlights
+        #endif
+        ForEach(speaker.chapters.indices, id: \.self) { i in
+            #if os(macOS)
+            chapterRow(i).tag(i)
+            #else
+            NavigationLink { ChapterView(index: i, store: store) } label: { chapterRow(i) }
+            #endif
+        }
+        #if os(macOS)
+        highlights
+        #endif
+        MissingChapters(names: entry?.missing ?? [])
+    }
+
+    @ViewBuilder
+    private var highlights: some View {
         if !speaker.marks.isEmpty {
             Section("Highlights") {
                 ForEach(speaker.marks, id: \.self) { m in
@@ -175,14 +202,6 @@ struct SummaryDetailView: View {
                 }
             }
         }
-        ForEach(speaker.chapters.indices, id: \.self) { i in
-            #if os(macOS)
-            chapterRow(i).tag(i)
-            #else
-            NavigationLink { ChapterView(index: i, store: store) } label: { chapterRow(i) }
-            #endif
-        }
-        MissingChapters(names: entry?.missing ?? [])
     }
 
     /// One big gold control for the book: Play, Continue where you left off, Pause, Resume.
@@ -197,24 +216,6 @@ struct SummaryDetailView: View {
         .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large)
         .tint(amber).modifier(OnAmber())
         .disabled(speaker.chapters.isEmpty)
-    }
-
-    /// Keep the book's voice on the device: Download, a progress ring while it saves, then a menu to remove it.
-    @ViewBuilder
-    private var offlineButton: some View {
-        if let p = speaker.downloading {
-            HStack(spacing: 4) { ProgressView(value: p).progressViewStyle(.circular).controlSize(.mini); Text("Saving \(Int(p * 100))%") }
-                .font(.kernel(.footnote)).foregroundStyle(.secondary)
-        } else if speaker.offline.contains(slug) {
-            Menu { Button("Remove download", systemImage: "trash", role: .destructive) { speaker.removeDownload() } } label: {
-                HStack(spacing: 4) { Image(systemName: "checkmark.circle.fill"); Text("On this device") }.font(.kernel(.footnote, weight: .semibold))
-            }
-            .menuStyle(.button).buttonStyle(.borderless).fixedSize()
-        } else {
-            Button { Task { await speaker.download() } } label: { HStack(spacing: 4) { Image(systemName: "arrow.down.circle"); Text("Download") } }
-                .accessibilityLabel("Download")
-                .font(.kernel(.footnote, weight: .semibold)).buttonStyle(.borderless)
-        }
     }
 
     private func markRow(_ m: ListenState.Mark) -> some View {

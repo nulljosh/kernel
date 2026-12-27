@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 
 // Actions under a book's title, split out of SummaryDetailView.swift.
 
-/// Which collection the book is in: pick one, make a new one, or none.
+/// Which collection the book is in: pick one, make a new one, or none. On the Mac this is the book's whole More menu, in the toolbar.
 struct CollectionMenu: View {
     let store: DataStore, slug: String, current: String?
     @State private var naming = false
@@ -12,27 +12,49 @@ struct CollectionMenu: View {
 
     var body: some View {
         Menu {
-            ForEach(store.collections, id: \.self) { n in
-                Button { Task { await store.setCollection(n, for: slug) } } label: { if n == current { Label(n, systemImage: "checkmark") } else { Text(n) } }
+            #if os(macOS)
+            let done = store.summary(for: slug)?.finished != nil, speaker = Speaker.shared
+            Button(done ? "Mark not finished" : "Mark finished", systemImage: "checkmark.circle") { Task { await store.setFinished(!done, for: slug) } }
+            if speaker.hosted && speaker.downloading == nil && !speaker.offline.contains(slug) {
+                Button("Download", systemImage: "arrow.down.circle") { Task { await speaker.download() } }
             }
-            Button("New collection…", systemImage: "plus") { newCollection = ""; naming = true }
-            if current != nil { Button("Remove from \(current!)", systemImage: "minus.circle", role: .destructive) { Task { await store.setCollection(nil, for: slug) } } }
+            Menu(current ?? String(localized: "Add to a collection"), systemImage: "folder") { collections }
+            #else
+            collections
+            #endif
             Divider()
             WholeBookButton(store: store, slug: slug)
             PartialButton(store: store, slug: slug)
             Button("Due back", systemImage: "calendar") { dating = true }
             if let ics = store.summary(for: slug)?.dueCalendar() { CalendarFileButton(ics: ics) }
         } label: {
+            #if os(macOS)
+            Label("More", systemImage: "ellipsis.circle")
+            #else
             HStack(spacing: 4) { Image(systemName: "folder"); current.map(Text.init(verbatim:)) ?? Text("Add to a collection") }
+            #endif
         }
+        #if os(macOS)
+        .menuIndicator(.hidden).help("More")
+        #else
         .font(.kernel(.footnote)).menuStyle(.button).buttonStyle(.borderless)
         .accessibilityLabel(current.map { "Collection, \($0)" } ?? "Add to a collection")
+        #endif
         .alert("New collection", isPresented: $naming) {
             TextField("Name", text: $newCollection)
             Button("Cancel", role: .cancel) {}
             Button("Add") { Task { await store.setCollection(newCollection, for: slug) } }
         }
         .sheet(isPresented: $dating) { DueSheet(store: store, slug: slug, due: store.summary(for: slug)?.due) }
+    }
+
+    @ViewBuilder
+    private var collections: some View {
+        ForEach(store.collections, id: \.self) { n in
+            Button { Task { await store.setCollection(n, for: slug) } } label: { if n == current { Label(n, systemImage: "checkmark") } else { Text(n) } }
+        }
+        Button("New collection…", systemImage: "plus") { newCollection = ""; naming = true }
+        if current != nil { Button("Remove from \(current!)", systemImage: "minus.circle", role: .destructive) { Task { await store.setCollection(nil, for: slug) } } }
     }
 }
 
@@ -151,6 +173,28 @@ struct MissingChapters: View {
             Section("Missing chapters") {
                 ForEach(names, id: \.self) { Text(verbatim: $0).foregroundStyle(.secondary).selectionDisabled() }
             }
+        }
+    }
+}
+
+/// Keep the book's voice on the device: Download, a progress ring while it saves, then a menu to remove it.
+struct OfflineButton: View {
+    let slug: String
+    var speaker = Speaker.shared
+
+    var body: some View {
+        if let p = speaker.downloading {
+            HStack(spacing: 4) { ProgressView(value: p).progressViewStyle(.circular).controlSize(.mini); Text("Saving \(Int(p * 100))%") }
+                .font(.kernel(.footnote)).foregroundStyle(.secondary)
+        } else if speaker.offline.contains(slug) {
+            Menu { Button("Remove download", systemImage: "trash", role: .destructive) { speaker.removeDownload() } } label: {
+                HStack(spacing: 4) { Image(systemName: "checkmark.circle.fill"); Text("On this device") }.font(.kernel(.footnote, weight: .semibold))
+            }
+            .menuStyle(.button).buttonStyle(.borderless).fixedSize()
+        } else {
+            Button { Task { await speaker.download() } } label: { HStack(spacing: 4) { Image(systemName: "arrow.down.circle"); Text("Download") } }
+                .accessibilityLabel("Download")
+                .font(.kernel(.footnote, weight: .semibold)).buttonStyle(.borderless)
         }
     }
 }
