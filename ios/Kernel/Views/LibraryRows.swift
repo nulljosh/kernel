@@ -195,16 +195,16 @@ struct SummaryRow: View {
     }
 }
 
-/// Covers three across, a list row at a time, so a shelf of hundreds only builds what is on screen.
-// ponytail: three across at every width; count columns from the width if the sidebar ever gets wide
+/// Covers three across (the Mac counts them from its window), a list row at a time, so a shelf of hundreds only builds what is on screen.
 struct CoverGrid: View {
     let books: [SummaryEntry]
     let store: DataStore
+    var across = 3
     let open: (String) -> Void
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
-        let n = type.isAccessibilitySize ? 2 : 3
+        let n = type.isAccessibilitySize ? 2 : across
         ForEach(Array(stride(from: 0, to: books.count, by: n)), id: \.self) { i in
             HStack(alignment: .top, spacing: 16) {
                 ForEach(i..<(i + n), id: \.self) { k in
