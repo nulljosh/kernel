@@ -26,13 +26,18 @@ final class LibraryWalk: XCTestCase {
         saveTo("search-jumped", XCUIScreen.main.screenshot())
     }
 
-    /// The end of Home clears the player bar, on iPhone and iPad.
+    /// The end of Home clears the player bar; on iPad, which has no Home, the library's own buttons do.
     func testPlayerRoom() {
         let app = XCUIApplication()
         app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_PLAYER", "-kernel.onboarded", "YES", "-kernel.tab", "home"]
         app.launch()
         let bar = app.buttons["Back 15 seconds"].firstMatch
         XCTAssertTrue(bar.waitForExistence(timeout: 15))
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            sleep(4); saveTo("player-room", XCUIScreen.main.screenshot())
+            XCTAssertLessThanOrEqual(app.buttons["Sort"].firstMatch.frame.maxY, bar.frame.minY, "the player covers the library's buttons")
+            return
+        }
         let last = app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH 'to listen'")).firstMatch   // in the card at the foot of Home
         for _ in 0..<12 where !(last.exists && last.frame.maxY < bar.frame.minY) { app.swipeUp() }
         saveTo("player-room", XCUIScreen.main.screenshot())
@@ -47,14 +52,15 @@ final class LibraryWalk: XCTestCase {
         app.launch()
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Data Science'")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 15)); row.tap()
+        let more = app.buttons["More"].firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 10)); more.tap()
         let menu = app.buttons["Add to a collection"].firstMatch
-        XCTAssertTrue(menu.waitForExistence(timeout: 10)); menu.tap()
+        XCTAssertTrue(menu.waitForExistence(timeout: 5)); menu.tap()
         app.buttons["New collection…"].firstMatch.tap()
         let name = app.textFields["Name"].firstMatch
         XCTAssertTrue(name.waitForExistence(timeout: 5)); name.typeText("Work")
         app.buttons["Add"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Collection, Work"].waitForExistence(timeout: 5))
-        sleep(1)
+        sleep(2)
         saveTo("collection-book", XCUIScreen.main.screenshot())
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Work"].waitForExistence(timeout: 5))
@@ -223,7 +229,7 @@ final class LibraryWalk: XCTestCase {
         app.launchArguments += ["UITEST_SNAPSHOT", "-kernel.onboarded", "YES", "-kernel.tab", "home", "UITEST_CONTINUE"]
         app.launch()
         XCTAssertTrue(app.staticTexts["The Art of War"].waitForExistence(timeout: 15))
-        XCTAssertTrue(app.buttons["Mark finished"].firstMatch.waitForExistence(timeout: 10), "opens the book itself, from any tab")
+        XCTAssertTrue(app.buttons["More"].firstMatch.waitForExistence(timeout: 10), "opens the book itself, from any tab")
         sleep(2)
         saveTo("continue-my-book", XCUIScreen.main.screenshot())
     }

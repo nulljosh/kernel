@@ -43,7 +43,7 @@ struct SignInGate: View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
             AccountView(auth: auth, store: store, inTab: true)
-            Button("Try a sample chapter", action: sample).buttonStyle(.link).tint(amber)
+            Button("Try a sample chapter", action: sample).macRow().fixedSize()
             Spacer(minLength: 0)
         }
         .padding(.bottom, 24)
@@ -52,3 +52,23 @@ struct SignInGate: View {
     }
 }
 #endif
+
+extension View {
+    /// A button in a Mac form reads as a row in the accent colour, like iPhone, not a grey push button.
+    @ViewBuilder func macRow() -> some View {
+        #if os(macOS)
+        buttonStyle(RowButton())
+        #else
+        self
+        #endif
+    }
+}
+
+struct RowButton: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+    func makeBody(configuration c: Configuration) -> some View {
+        c.label.foregroundStyle(!enabled ? AnyShapeStyle(.tertiary) : c.role == .destructive ? AnyShapeStyle(.red) : AnyShapeStyle(amber))
+            .opacity(c.isPressed ? 0.5 : 1)
+            .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+    }
+}

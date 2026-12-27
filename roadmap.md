@@ -22,12 +22,9 @@ Built rows are in `docs/roadmap-19.md`, `docs/roadmap-20.md` and `docs/roadmap-r
 
 ## Finish 20.3.0 (left 2026-12-21, late)
 - [ ] First: a green `shots` run on main (`gh workflow run shots.yml --ref main`). The one failure on 2026-12-22, `testHighlightsPage`, was the share sheet opening late on GitHub's Macs, not the app; the test no longer depends on it. Build 202612212339 on TestFlight is older than main.
-- [ ] Mac, before 20.3.0 goes in: the login is lost on restart. The keychain refuses Kernel's reads and saves with -34018 (no application-identifier), though codesign shows the entitlement; seen on a local Debug build, not checked on a store build. `KeychainHelper.save` also hides the error.
-- [ ] Mac: Command-comma opens Settings, and the profile button moves from the top of the sidebar to the bottom (Joshua, 2026-12-21).
 - [ ] Goodreads sign-in on a real account is still unconfirmed, iPhone and Mac.
 - [ ] New phone shots into the README, the landing (`#screens` is hidden until then), the trailer and the store.
 - [ ] Product Hunt: the pinned first comment still says Bookrank. New words are in `launch/producthunt.md`. The page itself is current.
-- [ ] The local Mac build shows the wrong version number (1.0). Check it before the Mac archive.
 - [ ] Add a Kernel Pro line to the store description, re-apply `docs/store/whats-new.json`, submit iOS 20.3.0. Subtitle and Mac 20.3.0 wait for Mac 20.2.0 to clear review.
 
 ## 20.4.0: free and Pro (Joshua, 2026-12-21)
