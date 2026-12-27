@@ -101,7 +101,13 @@ struct AccountView: View {
                     // as single truncated lines. Grouped scrolls and wraps, the way iOS already does.
                     .formStyle(.grouped)
                     #endif
-                    .navigationDestination(for: SettingsPage.self) { page($0) }
+                    .navigationDestination(for: SettingsPage.self) {
+                        #if os(macOS)
+                        page($0).navigationBarBackButtonHidden()   // the bottom bar has Back, with its shortcut
+                        #else
+                        page($0)
+                        #endif
+                    }
                     .navigationTitle("Settings")
                 } else {
                     authScreen

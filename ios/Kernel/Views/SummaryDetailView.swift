@@ -106,6 +106,12 @@ struct SummaryDetailView: View {
         }
     }
 
+    @ViewBuilder
+    private func bookActions(_ entry: SummaryEntry?) -> some View {
+        CollectionMenu(store: store, slug: slug, current: entry?.collection)
+        FinishedButton(store: store, slug: slug)
+    }
+
     /// The book up top (cover, title, how many chapters), then one row per chapter.
     @ViewBuilder
     private func rows(_ entry: SummaryEntry?) -> some View {
@@ -124,7 +130,13 @@ struct SummaryDetailView: View {
             Text(entry?.title ?? "Summary").font(.kernel(.title2, weight: .bold)).multilineTextAlignment(.center).lineLimit(3)
             Text("\(speaker.chapters.count) chapters · \(duration(minutes(speaker.chapters.map(\.text).joined())))").font(.kernel(.footnote)).foregroundStyle(.secondary)
             if speaker.hosted && slug != "sample" { offlineButton }
-            if entry != nil && slug != "sample" { HStack(spacing: 16) { CollectionMenu(store: store, slug: slug, current: entry?.collection); FinishedButton(store: store, slug: slug) } }
+            if entry != nil && slug != "sample" {
+                // Side by side when both fit; in the Mac's narrow column, or with large text, one above the other.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) { bookActions(entry) }
+                    VStack(spacing: 6) { bookActions(entry) }
+                }
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.bottom, 6)
