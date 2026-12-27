@@ -36,7 +36,8 @@ struct LibraryView: View {
         Group {
             #if os(macOS)
             // Mac: the books down the side, the chapters and their text fill the rest of the window.
-            NavigationSplitView {
+            // Signed out, the window is the sign-in page and nothing else.
+            if gated { SignInGate(auth: auth, store: store, sample: openSample) } else { NavigationSplitView {
                 list
                     .navigationSplitViewColumnWidth(min: 280, ideal: 340, max: 520)
                     .navigationTitle("Library")
@@ -56,7 +57,7 @@ struct LibraryView: View {
                     ContentUnavailableView("Pick a chapter", systemImage: "text.book.closed", description: Text("Read it here, or press play to listen."))
                 }
             }
-            .onChange(of: selected) { _, _ in chapter = nil }
+            .onChange(of: selected) { _, _ in chapter = nil } }
             #else
             if sizeClass == .regular {
                 // iPad: the books down the side, a picked book (and its chapters) in the detail column.
@@ -166,7 +167,19 @@ struct LibraryView: View {
         if let at = Goodreads.shared.data?.at, at.timeIntervalSinceNow < -3600 || CommandLine.flag("GOODREADS_SYNC"), await Goodreads.shared.sync() { await store.loadGoodreads(id) }
     }
 
+    #if os(macOS)
+    private var gated: Bool { !auth.isSignedIn && selected == nil && !CommandLine.flag("UITEST_PLAYER") }
+    #endif
     private var firstRun: Bool { !onboarded && !auth.isSignedIn && !CommandLine.flag("UITEST_SNAPSHOT") && !CommandLine.flag("UITEST_ACCOUNT") }
+
+    private func openSample() {
+        store.loadSample()
+        #if os(macOS)
+        selected = "sample"
+        #else
+        tab = "library"; showSample = true
+        #endif
+    }
 
     /// The pages leave, then what was picked on the last one opens.
     private func leaveOnboarding(_ choice: OnboardingChoice) {
@@ -179,12 +192,7 @@ struct LibraryView: View {
         case .goodreads: Task { await store.loadGoodreads(nil) }
         case .sample:
             guard !auth.isSignedIn else { break }   // the sample replaces the shelf; an account already has one
-            store.loadSample()
-            #if os(macOS)
-            selected = "sample"
-            #else
-            tab = "library"; showSample = true
-            #endif
+            openSample()
         }
     }
 
@@ -267,22 +275,7 @@ struct LibraryView: View {
     @ViewBuilder
     private var list: some View {
         if !auth.isSignedIn {
-            ContentUnavailableView {
-                Label("Your books, read to you", systemImage: "headphones")
-            } description: {
-                Text("Sign in, add a PDF or EPUB you own, and press play.")
-            } actions: {
-                Button("Sign in") { showAccount = true }
-                    .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).controlSize(.large).tint(amber).modifier(OnAmber())
-                Button("Try a sample chapter") {
-                    store.loadSample()
-                    #if os(macOS)
-                    selected = "sample"
-                    #else
-                    tab = "library"; showSample = true
-                    #endif
-                }
-            }
+            SignedOut(signIn: { showAccount = true }, sample: openSample)
         } else if store.summaryError != nil {
             LoadFailed { await store.loadSummaries() }
         } else if store.summaryIndex.isEmpty {

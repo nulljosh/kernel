@@ -116,13 +116,15 @@ final class LibraryWalk: XCTestCase {
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Gephi'")).firstMatch.waitForExistence(timeout: 5))
         sleep(1)
         saveTo("highlights", XCUIScreen.main.screenshot())
+        let sheet = app.otherElements["ActivityListView"].firstMatch   // slow to open on GitHub's Macs
         app.buttons["Export"].firstMatch.tap()
-        sleep(3)
+        _ = sheet.waitForExistence(timeout: 20)
         saveTo("highlights-export", XCUIScreen.main.screenshot())
-        app.swipeDown(velocity: .fast)   // close the share sheet
-        sleep(1)
-        app.buttons["Share as a card"].firstMatch.tap()
-        sleep(3)
+        app.launch()   // a fresh start, not a swipe: a sheet that opened late used to cover the next button
+        XCTAssertTrue(open.waitForExistence(timeout: 15)); open.tap()
+        let card = app.buttons["Share as a card"].firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 15)); card.tap()
+        _ = sheet.waitForExistence(timeout: 20)
         saveTo("highlight-share", XCUIScreen.main.screenshot())
     }
 

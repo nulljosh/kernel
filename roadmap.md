@@ -20,6 +20,22 @@ Against Audible, Apple Books, Speechify, ElevenReader, Libby, BookPlayer, Bound 
 
 Built rows are in `docs/roadmap-19.md`, `docs/roadmap-20.md` and `docs/roadmap-rows-built.md`.
 
+## Finish 20.3.0 (left 2026-12-21, late)
+- [ ] First: a green `shots` run on main (`gh workflow run shots.yml --ref main`). The one failure on 2026-12-22, `testHighlightsPage`, was the share sheet opening late on GitHub's Macs, not the app; the test no longer depends on it. Build 202612212339 on TestFlight is older than main.
+- [ ] Mac, before 20.3.0 goes in: the login is lost on restart. The keychain refuses Kernel's reads and saves with -34018 (no application-identifier), though codesign shows the entitlement; seen on a local Debug build, not checked on a store build. `KeychainHelper.save` also hides the error.
+- [ ] Mac: Command-comma opens Settings, and the profile button moves from the top of the sidebar to the bottom (Joshua, 2026-12-21).
+- [ ] Goodreads sign-in on a real account is still unconfirmed, iPhone and Mac.
+- [ ] New phone shots into the README, the landing (`#screens` is hidden until then), the trailer and the store.
+- [ ] Product Hunt: the pinned first comment still says Bookrank. New words are in `launch/producthunt.md`. The page itself is current.
+- [ ] The local Mac build shows the wrong version number (1.0). Check it before the Mac archive.
+- [ ] Add a Kernel Pro line to the store description, re-apply `docs/store/whats-new.json`, submit iOS 20.3.0. Subtitle and Mac 20.3.0 wait for Mac 20.2.0 to clear review.
+
+## 20.4.0: free and Pro (Joshua, 2026-12-21)
+- [ ] Supabase out of `functions/api/speak.js` and `narrate.js` (Joshua, 2026-12-21; the folder is gone). It is the only way builds up to 1.2.1, which people paid for, get natural voices, so confirm nobody still runs one first. Then clear the last comments and docs, and retire the old project.
+- [ ] Free is 3 books in the device voice, with highlights, notes, search, Goodreads, sync and export. Pro is unlimited everything: books, natural voices, summaries, Ask a chapter. Whoever already has more than 3 books keeps them.
+- [ ] Apple's payment in the apps (the Mac needs Pro too), a matching Stripe subscription on the web instead of the $1 unlock.
+- [ ] RevenueCat, so one account has Pro everywhere. The account, Apple key, both plans and the `pro` entitlement are set up (project 292c1cce); the app does not use it yet. The privacy label and policy have to name it.
+
 ## Open outside the table
 - [ ] 20.3.0 release, in order (full steps in `docs/LOOP-HANDOFF.md`): a green UI run on `shots`, a TestFlight build with everything, landing phone and Mac shots, store screenshots and iOS submit (20.2.0 is live on iPhone and iPad; 20.3.0 is not sent yet, checked in App Store Connect on 2026-12-23), Mac (20.2.0 is live on Mac, checked in App Store Connect on 2026-12-23), PR 161 merged to main.
 - [ ] Missing chapters, book by book, are in [docs/summary-gaps.md](docs/summary-gaps.md). Each needs its PDF or EPUB (issue 146).
