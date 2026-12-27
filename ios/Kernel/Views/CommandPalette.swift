@@ -24,6 +24,7 @@ struct ListenCommands: Commands {
 struct CommandPalette: View {
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
+    @State private var shelf = DataStore.shelf()   // read once as it opens: it is every book's text off the disk, too slow for each key
     var speaker = Speaker.shared
 
     private struct Item: Identifiable { let id: String; let title: String; let detail: String; let icon: String; let run: () -> Void }
@@ -34,7 +35,7 @@ struct CommandPalette: View {
             Item(id: "next", title: "Next chapter", detail: "⌘]", icon: "forward.end") { speaker.skip(1) },
             Item(id: "prev", title: "Previous chapter", detail: "⌘[", icon: "backward.end") { speaker.skip(-1) },
             Item(id: "stop", title: "Stop", detail: "⌘.", icon: "stop") { speaker.stop() }]
-        let books = DataStore.shelf().map { e in Item(id: e.slug, title: e.title, detail: "Open", icon: "book.closed") { NoteTap.shared.slug = e.slug } }
+        let books = shelf.map { e in Item(id: e.slug, title: e.title, detail: "Open", icon: "book.closed") { NoteTap.shared.slug = e.slug } }
         let q = query.trimmingCharacters(in: .whitespaces)
         let all = (speaker.slug == nil ? [] : actions) + books
         return q.isEmpty ? all : all.filter { $0.title.localizedCaseInsensitiveContains(q) }
