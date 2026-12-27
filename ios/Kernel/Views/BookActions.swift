@@ -142,3 +142,15 @@ extension DataStore {
         await setNote(on ? "1" : "", key: "full", for: slug)
     }
 }
+
+/// The chapters a partly added book lacks, under the ones it has.
+struct MissingChapters: View {
+    let names: [String]
+    var body: some View {
+        if !names.isEmpty {
+            Section("Missing chapters") {
+                ForEach(names, id: \.self) { Text(verbatim: $0).foregroundStyle(.secondary).selectionDisabled() }
+            }
+        }
+    }
+}

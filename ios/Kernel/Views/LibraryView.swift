@@ -41,7 +41,7 @@ struct LibraryView: View {
                 list
                     .navigationSplitViewColumnWidth(min: 280, ideal: 340, max: 520)
                     .navigationTitle("Library")
-                    .toolbar { accountButton }.highlights(store)
+                    .safeAreaInset(edge: .bottom, spacing: 0) { SidebarBar(auth: auth, store: store, account: $showAccount, add: $showAddPages) }
             } content: {
                 if let slug = selected {
                     SummaryDetailView(slug: slug, store: store, chapter: $chapter, find: query).id(slug)
@@ -95,6 +95,13 @@ struct LibraryView: View {
             if tab == "settings" { tab = "home" }
             #endif
         }
+        #if os(macOS)
+        .onChange(of: NoteTap.shared.settings) { _, open in   // Command-comma
+            guard open else { return }
+            NoteTap.shared.settings = false
+            if !gated { showAccount = true }
+        }
+        #endif
         .task(id: NoteTap.shared.slug) {   // a tapped reminder: open its book
             guard let s = NoteTap.shared.slug else { return }
             NoteTap.shared.slug = nil
@@ -221,6 +228,7 @@ struct LibraryView: View {
     }
     #endif
 
+    #if os(iOS)
     @ToolbarContentBuilder
     private var addButton: some ToolbarContent {
         if auth.isSignedIn {
@@ -235,30 +243,17 @@ struct LibraryView: View {
         addButton
         if store.summaryIndex.count > 1 {
             ToolbarItem(placement: .automatic) {
-                Menu {
-                    Picker("Sort", selection: $sort) {
-                        Text("Recently edited").tag("recent"); Text("Title").tag("title"); Text("Progress").tag("progress"); Text("Shortest first").tag("short")
-                    }
-                    #if os(iOS)
-                    Picker("View", selection: $covers) { Label("Covers", systemImage: "square.grid.3x2").tag(true); Label("List", systemImage: "list.bullet").tag(false) }
-                    #endif
-                } label: { Image(systemName: "arrow.up.arrow.down") }
-                .accessibilityLabel("Sort")
+                SortMenu()
             }
         }
-        #if os(iOS)
-        if !tabbed { accountItem }   // iPhone: the Settings tab
-        #else
-        accountItem
-        #endif
-    }
-
-    private var accountItem: some ToolbarContent {
-        ToolbarItem(placement: .automatic) {
-            Button { showAccount = true } label: { Image(systemName: auth.isSignedIn ? "person.crop.circle.fill" : "person.crop.circle") }
-                .accessibilityLabel(auth.isSignedIn ? "Account" : "Sign in")
+        if !tabbed {   // iPhone: the Settings tab
+            ToolbarItem(placement: .automatic) {
+                Button { showAccount = true } label: { Image(systemName: auth.isSignedIn ? "person.crop.circle.fill" : "person.crop.circle") }
+                    .accessibilityLabel(auth.isSignedIn ? "Account" : "Sign in")
+            }
         }
     }
+    #endif
 
     #if os(iOS)
     private var iosList: some View {

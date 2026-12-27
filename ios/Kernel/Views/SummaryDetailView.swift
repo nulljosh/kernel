@@ -131,7 +131,7 @@ struct SummaryDetailView: View {
             Text("\(speaker.chapters.count) chapters · \(duration(minutes(speaker.chapters.map(\.text).joined())))").font(.kernel(.footnote)).foregroundStyle(.secondary)
             if speaker.hosted && slug != "sample" { offlineButton }
             if entry != nil && slug != "sample" {
-                // Side by side when both fit; in the Mac's narrow column, or with large text, one above the other.
+                // Side by side when both fit, else one above the other.
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 16) { bookActions(entry) }
                     VStack(spacing: 6) { bookActions(entry) }
@@ -182,6 +182,7 @@ struct SummaryDetailView: View {
             NavigationLink { ChapterView(index: i, store: store) } label: { chapterRow(i) }
             #endif
         }
+        MissingChapters(names: entry?.missing ?? [])
     }
 
     /// One big gold control for the book: Play, Continue where you left off, Pause, Resume.

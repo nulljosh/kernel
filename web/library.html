@@ -102,6 +102,7 @@
     <dialog id="onePage" class="onepage"><h3>One-page summary</h3><div></div><button type="button" id="onePageClose" autofocus>Done</button></dialog>
     <datalist id="collections"></datalist>
     <div id="listen"></div>
+    <div class="ideas hide" id="missing"><h4>Missing chapters</h4><ul></ul></div>
     <div class="chend hide" id="chend"><h4>In short</h4><div id="recap"></div><button type="button" id="quizBtn">Quiz me</button><div id="quizBox"></div></div>
     <label class="note hide" id="noteWrap"><span id="noteLabel">Your note</span><textarea id="note" rows="3" maxlength="4000" placeholder="What you want to remember from this chapter"></textarea></label>
     <form id="ask" class="ask hide"><input id="askQ" maxlength="500" placeholder="Ask this chapter a question" aria-label="Ask this chapter a question"><button class="primary">Ask</button></form>
@@ -123,7 +124,7 @@ installKeys();
 import { mount, shareUrl, chapters } from './listen.js';
 import { findLine } from './search.js';
 import { thumbs } from './thumbs.js';
-import { shelfFilters, inProgress, keeps } from './topics.js';
+import { shelfFilters, inProgress, keeps, missingChapters } from './topics.js';
 import { lines as meaningLines, closest, related } from './meaning.js';
 import { card, yearCard } from './card.js';
 import { parseExport } from './goodreads-export.js';
@@ -346,7 +347,12 @@ $('finish').onclick = async () => {
   if (error) $('editMsg').textContent = 'Could not save.';
 };
 // Partly added: you say some chapters are missing, kept in the book's notes under "partial". Same as the apps.
-const drawPartial = () => { $('partial').textContent = current?.notes?.partial ? 'All chapters are here' : 'Some chapters are missing'; };
+const drawPartial = () => {
+  $('partial').textContent = current?.notes?.partial ? 'All chapters are here' : 'Some chapters are missing';
+  const gone = missingChapters(current);
+  $('missing').classList.toggle('hide', !gone.length);
+  $('missing').querySelector('ul').replaceChildren(...gone.map(t => Object.assign(document.createElement('li'), { textContent: t })));
+};
 $('partial').onclick = async () => {
   const row = current; if (!row) return;
   row.notes = { ...row.notes }; if (row.notes.partial) delete row.notes.partial; else row.notes.partial = '1';
