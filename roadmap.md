@@ -1,7 +1,7 @@
-## Next: 20.2.0 in the stores
+## Next: 20.3.0 through review
 The major stays at 20. One version per App Store submission, no tags in between (see CLAUDE.md).
 
-- [ ] 20.3.0, the audiobook release: merged to main on 2026-12-22 (PR 161). Not shipped. iOS 20.3.0 is PREPARE_FOR_SUBMISSION in App Store Connect, not submitted; its English, Spanish and German description and keywords are saved, with a new animated header and search video. Subtitle "PDF & EPUB to Audiobook" no longer has to wait: Mac 20.2.0 is live. TestFlight 202612212302 has the Settings tab fix but not the new Home, Library, splash or first run. The full UI test run 50987558552 on branch `shots` has not passed. Goodreads sign-in no longer jumps to the Goodreads app in that build; Joshua has not confirmed a real sign-in yet.
+- [ ] 20.3.0, the audiobook release: submitted for iPhone, iPad and Mac on 2026-12-27, waiting for review (build 202612271046). It goes live by itself once Apple approves it.
 - [ ] A better voice for whole books. The device voice is free and offline but plain until you download a better one. Try an open voice model that runs on the phone before paying for a hosted one. Built for 20.3.0: the apps switch to a better copy of the voice you picked once it is downloaded. Open: the voice model itself (issue 163).
 - [ ] A PDF with no outline is cut every ten pages. Find its chapter headings instead.
 
@@ -20,12 +20,10 @@ Against Audible, Apple Books, Speechify, ElevenReader, Libby, BookPlayer, Bound 
 
 Built rows are in `docs/roadmap-19.md`, `docs/roadmap-20.md` and `docs/roadmap-rows-built.md`.
 
-## Finish 20.3.0 (left 2026-12-21, late)
-- [ ] First: a green `shots` run on main (`gh workflow run shots.yml --ref main`). The one failure on 2026-12-22, `testHighlightsPage`, was the share sheet opening late on GitHub's Macs, not the app; the test no longer depends on it. Build 202612212339 on TestFlight is older than main.
+## Left from 20.3.0
 - [ ] Goodreads sign-in on a real account is still unconfirmed, iPhone and Mac.
-- [ ] New phone shots into the README, the landing (`#screens` is hidden until then), the trailer and the store.
+- [ ] The trailer still shows the old look. Re-render it with `ad/trailer.py` from the new screens.
 - [ ] Product Hunt: the pinned first comment still says Bookrank. New words are in `launch/producthunt.md`. The page itself is current.
-- [ ] Add a Kernel Pro line to the store description, re-apply `docs/store/whats-new.json`, submit iOS 20.3.0. Subtitle and Mac 20.3.0 wait for Mac 20.2.0 to clear review.
 
 ## 20.4.0: free and Pro (Joshua, 2026-12-21)
 - [ ] Supabase out of `functions/api/speak.js` and `narrate.js` (Joshua, 2026-12-21; the folder is gone). It is the only way builds up to 1.2.1, which people paid for, get natural voices, so confirm nobody still runs one first. Then clear the last comments and docs, and retire the old project.
@@ -34,7 +32,6 @@ Built rows are in `docs/roadmap-19.md`, `docs/roadmap-20.md` and `docs/roadmap-r
 - [ ] RevenueCat, so one account has Pro everywhere. The account, Apple key, both plans and the `pro` entitlement are set up (project 292c1cce); the app does not use it yet. The privacy label and policy have to name it.
 
 ## Open outside the table
-- [ ] 20.3.0 release, in order (full steps in `docs/LOOP-HANDOFF.md`): a green UI run on `shots`, a TestFlight build with everything, landing phone and Mac shots, store screenshots and iOS submit (20.2.0 is live on iPhone and iPad; 20.3.0 is not sent yet, checked in App Store Connect on 2026-12-23), Mac (20.2.0 is live on Mac, checked in App Store Connect on 2026-12-23), PR 161 merged to main.
 - [ ] Missing chapters, book by book, are in [docs/summary-gaps.md](docs/summary-gaps.md). Each needs its PDF or EPUB (issue 146).
 - [ ] (blocked: App Review, 20.0.1 iOS waiting and Mac in review 2026-11-01) French listing: Apple refused "Kernel" in fr-FR (taken). Use Noyau; the app info is locked while 19.0.0 is in review, so add it on the next version (`asc apps rename --locale fr-FR --name Noyau`).
 - [ ] Joshua's checks: Kernel's actions in the Shortcuts app (v35), Handoff between iPhone and Mac (v37), Spotlight results (v40), the signed-in Mac walk, Listen on a real phone with the screen locked, Goodreads in iOS dark mode, two devices merging highlights.
