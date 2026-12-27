@@ -13,6 +13,7 @@ The loop works on Kernel itself: the open rows in `roadmap.md`, the 20.3.0 relea
 - TestFlight build 202612212302 has the Settings tab fix but not the new Home, Library, splash or first run.
 - Goodreads sign-in no longer jumps to the Goodreads app in that build. Joshua has not confirmed a real sign-in yet.
 - The web landing is live. Its phone screenshots section is hidden until new shots exist.
+- Mac: Kernel Pro is hidden in 20.2.0 until Apple approves the two Pro products (as of 2026-12-23).
 
 ## Next, in order
 
