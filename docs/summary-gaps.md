@@ -22,6 +22,8 @@ The one list of what is missing (GitHub issue 146). Checked chapter by chapter a
 | Math for Security | Introduction, 1, 2 | 3 on |
 | Software Project Management For Dummies | Introduction, 1 | 2 on |
 
+Each of these books carries its missing chapters by name in its Kernel notes (`partial` and `missing`), added 2026-12-27, so the app shows them on the book page. When a chapter comes in, take its line out; when the last one does, choose "All chapters are here". The titles of iOS Development at Scale 8, 14, 16 and 17 come from one search result, so check them against the book.
+
 ## Thin chapters
 
 - TI-89 Graphing Calculator For Dummies: 12 chapters under 150 words. The PDF is in iCloud Books.
