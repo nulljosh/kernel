@@ -26,13 +26,18 @@ final class LibraryWalk: XCTestCase {
         saveTo("search-jumped", XCUIScreen.main.screenshot())
     }
 
-    /// The end of Home clears the player bar, on iPhone and iPad.
+    /// The end of Home clears the player bar; on iPad, which has no Home, the library's own buttons do.
     func testPlayerRoom() {
         let app = XCUIApplication()
         app.launchArguments += ["UITEST_SNAPSHOT", "UITEST_PLAYER", "-kernel.onboarded", "YES", "-kernel.tab", "home"]
         app.launch()
         let bar = app.buttons["Back 15 seconds"].firstMatch
         XCTAssertTrue(bar.waitForExistence(timeout: 15))
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            sleep(4); saveTo("player-room", XCUIScreen.main.screenshot())
+            XCTAssertLessThanOrEqual(app.buttons["Sort"].firstMatch.frame.maxY, bar.frame.minY, "the player covers the library's buttons")
+            return
+        }
         let last = app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH 'to listen'")).firstMatch   // in the card at the foot of Home
         for _ in 0..<12 where !(last.exists && last.frame.maxY < bar.frame.minY) { app.swipeUp() }
         saveTo("player-room", XCUIScreen.main.screenshot())

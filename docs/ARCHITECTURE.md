@@ -39,7 +39,7 @@ One SwiftUI codebase builds `Kernel` (iPhone and iPad) and `KernelMac` from `ios
 
 | File | What it owns |
 |---|---|
-| `Views/LibraryView.swift` | The library: Continue card, search, Goodreads shelves; split view on iPad, three columns on the Mac |
+| `Views/LibraryView.swift` | The library: Continue card, search, Goodreads shelves; covers fill the iPad and Mac window until a book is picked, then two columns on iPad, three on the Mac |
 | `Views/SummaryDetailView.swift` | A book's chapters and the chapter reader with the word that follows the voice |
 | `Views/PlayerBar.swift`, `Views/NowPlaying.swift` | The mini player and the full player sheet |
 | `Views/AddPagesView.swift`, `Views/AskView.swift` | Import a PDF or EPUB (summarized or word for word), or type a chapter; one question to a chapter |

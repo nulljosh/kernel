@@ -83,12 +83,11 @@ extension View {
 
 struct HighlightsButton: ViewModifier {
     let store: DataStore
-    var on = true
     @State private var open = false
     func body(content: Content) -> some View {
         content
             .toolbar {
-                if on && store.summaryIndex.contains(where: { !($0.listen?.marks ?? []).isEmpty }) {
+                if store.summaryIndex.contains(where: { !($0.listen?.marks ?? []).isEmpty }) {
                     ToolbarItem(placement: .automatic) { Button("Highlights", systemImage: "highlighter") { open = true } }
                 }
             }

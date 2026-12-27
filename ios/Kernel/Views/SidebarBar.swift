@@ -18,8 +18,7 @@ struct SortMenu: View {
     }
 }
 
-#if os(macOS)
-/// The Mac's sidebar buttons, along the bottom: your profile (Settings), then highlights, sort and add.
+/// The Mac's and iPad's library buttons, along the bottom: your profile (Settings), then highlights, sort and add.
 struct SidebarBar: View {
     let auth: AuthStore
     let store: DataStore
@@ -51,4 +50,3 @@ struct SidebarBar: View {
         .sheet(isPresented: $highlights) { HighlightsView(store: store) }
     }
 }
-#endif

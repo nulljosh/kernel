@@ -217,3 +217,14 @@ struct CoverGrid: View {
         }
     }
 }
+
+/// iPad: a row that opens its book beside the list, tinted while that book is open.
+struct PickRow<Row: View>: View {
+    let slug: String
+    @Binding var picked: String?
+    @ViewBuilder let row: Row
+    var body: some View {
+        Button { picked = slug } label: { row.frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }.buttonStyle(.plain)
+            .listRowBackground(slug == picked ? amber.opacity(0.14) : Color.clear).accessibilityAddTraits(slug == picked ? .isSelected : [])
+    }
+}

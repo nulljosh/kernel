@@ -17,7 +17,7 @@ struct LibraryView: View {
     @State private var showSample = false
     @State private var selected: String?   // Mac: the book in the chapters column
     @State private var chapter: Int?        // Mac: the chapter in the text column
-    @State private var across = 6           // Mac: covers in a row, from the window's width
+    @State private var across = 6           // Mac and iPad: covers in a row, from the window's width
     @AppStorage("kernel.onboarded") private var onboarded = false
     @State private var showOnboarding = false
     @State private var addNext = false   // picked Add your own book on the first run: open it once signed in
@@ -29,6 +29,7 @@ struct LibraryView: View {
     @State private var tab = UserDefaults.standard.string(forKey: "kernel.tab") ?? "home"   // `-kernel.tab library` for the UI tests
     /// iPhone: Home, Library and Settings as tabs. iPad and Mac show the books down the side.
     private var tabbed: Bool { sizeClass == .compact }
+    private var picked: String? { openSlug ?? (showSample ? "sample" : nil) }   // iPad: the book beside the list
     #else
     private let tabbed = false
     #endif
@@ -59,12 +60,18 @@ struct LibraryView: View {
             } }
             #else
             if sizeClass == .regular {
-                // iPad: the books down the side, a picked book (and its chapters) in the detail column.
-                // ponytail: two columns, not three; the chapter pushes inside the book column.
-                NavigationSplitView {
-                    iosList.navigationSplitViewColumnWidth(min: 300, ideal: 360, max: 460)
-                } detail: {
-                    NavigationStack { home }
+                // iPad: like the Mac, covers until you pick a book. ponytail: two columns; the chapter pushes in the book's.
+                if let slug = picked {
+                    NavigationSplitView {
+                        iosList.navigationSplitViewColumnWidth(min: 300, ideal: 340, max: 460).toolbar {
+                            ToolbarItem(placement: .topBarLeading) { Button("All books", systemImage: "square.grid.2x2") { openSlug = nil; showSample = false }.keyboardShortcut("l") }
+                        }
+                    } detail: {
+                        NavigationStack { SummaryDetailView(slug: slug, store: store, find: query) }.id(slug)
+                    }
+                    .navigationSplitViewStyle(.balanced)
+                } else {
+                    NavigationStack { iosList }.onGeometryChange(for: Int.self) { max(3, Int($0.size.width / 180)) } action: { across = $0 }
                 }
             } else {
                 TabView(selection: $tab) {
@@ -214,17 +221,12 @@ struct LibraryView: View {
         content().safeAreaInset(edge: .bottom) { if tab == name { player } }.tag(name)
     }
 
-    private var homeShelves: some View {
-        HomeView(store: store) { filter in show = filter; tab = "library" }.navigationTitle("Home").roomForPlayer()
-    }
-
-    /// Home once there are books. Until then the iPhone shows what Library does, the iPad a hint.
+    /// Home once there are books. Until then it shows what Library does.
     @ViewBuilder
     private var home: some View {
         if auth.isSignedIn && store.summaryError == nil && !store.summaryIndex.isEmpty {
-            homeShelves
-        } else if tabbed { list }
-        else { ContentUnavailableView("Pick a book", systemImage: "books.vertical", description: Text("Its chapters open here.")) }
+            HomeView(store: store) { filter in show = filter; tab = "library" }.navigationTitle("Home").roomForPlayer()
+        } else { list }
     }
     #endif
 
@@ -239,17 +241,11 @@ struct LibraryView: View {
     }
 
     @ToolbarContentBuilder
-    private var accountButton: some ToolbarContent {
+    private var libraryButtons: some ToolbarContent {
         addButton
         if store.summaryIndex.count > 1 {
             ToolbarItem(placement: .automatic) {
                 SortMenu()
-            }
-        }
-        if !tabbed {   // iPhone: the Settings tab
-            ToolbarItem(placement: .automatic) {
-                Button { showAccount = true } label: { Image(systemName: auth.isSignedIn ? "person.crop.circle.fill" : "person.crop.circle") }
-                    .accessibilityLabel(auth.isSignedIn ? "Account" : "Sign in")
             }
         }
     }
@@ -258,11 +254,12 @@ struct LibraryView: View {
     #if os(iOS)
     private var iosList: some View {
         list
-            .navigationDestination(isPresented: $showSample) { SummaryDetailView(slug: "sample", store: store) }
-            .navigationDestination(item: $openSlug) { SummaryDetailView(slug: $0, store: store) }
+            .navigationDestination(isPresented: tabbed ? $showSample : .constant(false)) { SummaryDetailView(slug: "sample", store: store) }
+            .navigationDestination(item: tabbed ? $openSlug : .constant(nil)) { SummaryDetailView(slug: $0, store: store) }
             .navigationTitle("Library")
             .navigationBarTitleDisplayMode(sizeClass == .regular ? .inline : .automatic)
-            .toolbar { accountButton }.modifier(HighlightsButton(store: store, on: !tabbed))   // iPhone: on Home, beside today's five
+            .toolbar { if tabbed { libraryButtons } }
+            .safeAreaInset(edge: .bottom, spacing: 0) { if !tabbed { SidebarBar(auth: auth, store: store, account: $showAccount, add: $showAddPages) } }
             .roomForPlayer()
     }
     #endif
@@ -305,10 +302,7 @@ struct LibraryView: View {
                 let rows = List(selection: $selected) { filterRow(filters, now); listRows(shown, shelves, q) }
                 if selected == nil { rows.listStyle(.inset) } else { rows.listStyle(.sidebar) }
                 #else
-                List {
-                    if !tabbed && q.isEmpty { NavigationLink { homeShelves } label: { Label("Home", systemImage: "house") } }   // iPad: back to where it opened
-                    filterRow(filters, now); listRows(shown, shelves, q)
-                }.frame(maxWidth: 680).frame(maxWidth: .infinity).listStyle(.plain)
+                List { filterRow(filters, now); listRows(shown, shelves, q) }.listStyle(.plain)
                 #endif
             }
             #if os(iOS)
@@ -332,14 +326,16 @@ struct LibraryView: View {
 
     @ViewBuilder
     private func listRows(_ shown: [SummaryEntry], _ shelves: [(String, [DataStore.GoodreadsBook])], _ q: String) -> some View {
-        // The Mac has no Home: its top rows sit here, and the book you are partway through leaves the plain rows.
-        #if os(macOS)
-        let cont = q.isEmpty ? shown.first(where: \.started) : nil
-        if Goal.shared.target > 0 && q.isEmpty { GoalRow().listRowSeparator(.hidden) }
-        if let cont { ContinueCard(entry: cont, store: store).tag(cont.slug) }
-        #else
-        let cont: SummaryEntry? = nil
-        #endif
+        // Mac and iPad have no Home: its top rows sit here, and the book you are partway through leaves the plain rows.
+        let cont = q.isEmpty && !tabbed ? shown.first(where: \.started) : nil
+        if Goal.shared.target > 0 && q.isEmpty && !tabbed { GoalRow().frame(maxWidth: 560, alignment: .leading).listRowSeparator(.hidden) }
+        if let cont {
+            #if os(macOS)
+            ContinueCard(entry: cont, store: store).tag(cont.slug)
+            #else
+            PickRow(slug: cont.slug, picked: $openSlug) { ContinueCard(entry: cont, store: store) }.listRowSeparator(.hidden)
+            #endif
+        }
         // Your collections, A to Z, then the books in none. A search shows one plain list.
         let plain = shown.filter { $0.slug != cont?.slug }
         let names = q.isEmpty ? store.collections.filter { n in plain.contains { $0.collection == n } } : []
@@ -359,7 +355,7 @@ struct LibraryView: View {
     @ViewBuilder
     private func books(_ all: [SummaryEntry], _ q: String) -> some View {
         #if os(iOS)
-        if covers && q.isEmpty { CoverGrid(books: all, store: store) { openSlug = $0 } } else { ForEach(all) { bookLink($0) } }
+        if covers && q.isEmpty && (tabbed || picked == nil) { CoverGrid(books: all, store: store, across: tabbed ? 3 : across) { openSlug = $0 } } else { ForEach(all) { bookLink($0) } }
         #else
         if selected == nil && q.isEmpty { CoverGrid(books: all, store: store, across: across) { selected = $0 } } else { ForEach(all) { bookLink($0) } }
         #endif
@@ -370,7 +366,8 @@ struct LibraryView: View {
         #if os(macOS)
         SummaryRow(entry: entry, store: store, query: query).tag(entry.slug).contextMenu { Button("Open in New Window") { openWindow(id: "book", value: entry.slug) } }
         #else
-        NavigationLink { SummaryDetailView(slug: entry.slug, store: store, find: query) } label: { SummaryRow(entry: entry, store: store, query: query) }
+        if tabbed { NavigationLink { SummaryDetailView(slug: entry.slug, store: store, find: query) } label: { SummaryRow(entry: entry, store: store, query: query) } }
+        else { PickRow(slug: entry.slug, picked: $openSlug) { SummaryRow(entry: entry, store: store, query: query) } }
         #endif
     }
 }
