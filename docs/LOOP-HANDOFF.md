@@ -20,7 +20,7 @@ The loop works on Kernel itself: the open rows in `roadmap.md`, the 20.3.0 relea
 ## Next, in order
 
 1. Ingest the missing book files as they land, starting with the list in `docs/summary-gaps.md`. Check each summary against its chapter and read it back from the server.
-2. Read the last UI test run on branch `shots` with `gh run view`. Fix failures and push `main:shots` again until it is green. Never force-push `shots` or cancel its runs.
+2. Read the last UI test run on branch `shots` with `gh run view`. Fix failures then merge main into `shots` (the two have diverged) and push `shots` until it is green. Never force-push `shots` or cancel its runs.
 3. Make a TestFlight build with everything in it: Home, Library, splash, first run, Settings.
 4. Replace the landing phone and Mac shots in `web/screens`, unhide `#screens`, re-render the trailer with `ad/trailer.py`, and deploy the web.
 5. Upload the store screenshots, attach the build, run `asc validate`, and submit iOS 20.3.0. Joshua said on 2026-12-21 to submit once these steps are done; that yes covers only this submit.
