@@ -27,7 +27,11 @@ struct HighlightsView: View {
                 }
                 .contextMenu { Button("Connections", systemImage: "point.3.connected.trianglepath.dotted") { connect = Connect(text: m.text, slug: e.slug) } }
             }
+            #if os(macOS)
+            .listStyle(.inset)
+            #else
             .listStyle(.plain)
+            #endif
             .sheet(item: $connect) { c in ConnectionsView(text: c.text, slug: c.slug, store: store) }
             .overlay { if marks.isEmpty { ContentUnavailableView("No highlights yet", systemImage: "highlighter", description: Text("Hold a line in any chapter and choose Highlight. It shows up here.")) } }
             .navigationTitle("Highlights")

@@ -15,5 +15,9 @@ import SwiftUI
 #Preview("Settings account") { let _ = shelf(["UITEST_PAGE": "Account"]); AccountView(auth: AuthStore(), store: DataStore.shared) }
 #Preview("Add a book") { let _ = shelf(); AddPagesView(store: DataStore.shared) }
 #Preview("Sign in") { SignInGate(auth: AuthStore(), store: DataStore.shared, sample: {}).frame(width: 1300, height: 850) }
+#Preview("Highlights") { let _ = shelf(); HighlightsView(store: DataStore.shared).tint(amber) }
+#Preview("Pro") { ProView().tint(amber) }
+#Preview("Full player") { let _ = shelf(["UITEST_PLAYER": true]); NowPlaying(store: DataStore.shared).tint(amber) }
+#Preview("One page") { let _ = shelf(); OnePage(markdown: DataStore.shared.summaryMarkdown(for: "data-science")).tint(amber) }
 #Preview("Welcome") { OnboardingView(finish: { _ in }) }
 #endif
