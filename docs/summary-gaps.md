@@ -26,6 +26,8 @@ The one list of what is missing (GitHub issue 146). Checked chapter by chapter a
 
 - TI-89 Graphing Calculator For Dummies: 12 chapters under 150 words. The PDF is in iCloud Books.
 - Writing a C Compiler: 6 chapters under 150 words (6, 7, 8, 11, 12, 18). The PDF is in iCloud Books.
+- Apple, about 150 to 200 words each: 2 and 3 (one shared summary), 18 to 20, 22 to 24, 31, 37, 48. Joshua owns the book, so page photos will do.
+- Brothers: chapters are summarized three at a time, some in under 150 words.
 - AI in Business: 11 to 14. Good Feng Shui: 3, 4, 15, 17 to 19. Calculus: 1 to 3. No source left for these.
 
 ## No file yet
@@ -35,3 +37,7 @@ Zero to One (bought on Apple Books, which locks the file, so it needs another co
 ## Restored
 
 The Optimist 11 to 14 and its epilogue, and Exercise Science 1 and 2, came back from an older copy on 2026-12-13. A one-way sync had dropped them, so check `git diff --stat` or a backup before overwriting a summary.
+
+## Checked 2026-12-27
+
+All 50 books, for missing chapters, repeats and headings. No new gaps. Apple held chapters 1 to 13 twice and Adult Autism held two versions of 3 and 4 on the server. Ten books had chapters at mixed heading levels, so the app joined several into one; IBS showed 3 entries instead of 24. The server also still had an old Fiend with the wrong plot, because the import skips a file that shrinks by more than a fifth: use `FORCE=1` for a rewrite, then read it back.
