@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 
 // Actions under a book's title, split out of SummaryDetailView.swift.
 
-/// Which collection the book is in: pick one, make a new one, or none. On the Mac this is the book's whole More menu, in the toolbar.
+/// Which collection the book is in: pick one, make a new one, or none. The book's whole More menu, in the toolbar.
 struct CollectionMenu: View {
     let store: DataStore, slug: String, current: String?
     @State private var naming = false
@@ -12,34 +12,21 @@ struct CollectionMenu: View {
 
     var body: some View {
         Menu {
-            #if os(macOS)
             let done = store.summary(for: slug)?.finished != nil, speaker = Speaker.shared
             Button(done ? "Mark not finished" : "Mark finished", systemImage: "checkmark.circle") { Task { await store.setFinished(!done, for: slug) } }
             if speaker.hosted && speaker.downloading == nil && !speaker.offline.contains(slug) {
                 Button("Download", systemImage: "arrow.down.circle") { Task { await speaker.download() } }
             }
             Menu(current ?? String(localized: "Add to a collection"), systemImage: "folder") { collections }
-            #else
-            collections
-            #endif
             Divider()
             WholeBookButton(store: store, slug: slug)
             PartialButton(store: store, slug: slug)
             Button("Due back", systemImage: "calendar") { dating = true }
             if let ics = store.summary(for: slug)?.dueCalendar() { CalendarFileButton(ics: ics) }
         } label: {
-            #if os(macOS)
             Label("More", systemImage: "ellipsis.circle")
-            #else
-            HStack(spacing: 4) { Image(systemName: "folder"); current.map(Text.init(verbatim:)) ?? Text("Add to a collection") }
-            #endif
         }
-        #if os(macOS)
         .menuIndicator(.hidden).help("More")
-        #else
-        .font(.kernel(.footnote)).menuStyle(.button).buttonStyle(.borderless)
-        .accessibilityLabel(current.map { "Collection, \($0)" } ?? "Add to a collection")
-        #endif
         .alert("New collection", isPresented: $naming) {
             TextField("Name", text: $newCollection)
             Button("Cancel", role: .cancel) {}
@@ -118,20 +105,6 @@ struct CalendarExport: Transferable {
     }
 }
 
-/// Finished: mark the book done, or not. The day is kept in the row's notes under "finished" (DataStore.setFinished).
-struct FinishedButton: View {
-    let store: DataStore, slug: String
-
-    var body: some View {
-        let done = store.summary(for: slug)?.finished != nil
-        Button { Task { await store.setFinished(!done, for: slug) } } label: {
-            HStack(spacing: 4) { Image(systemName: done ? "checkmark.circle.fill" : "checkmark.circle"); Text(done ? "Finished" : "Mark finished") }
-        }
-        .font(.kernel(.footnote)).buttonStyle(.borderless)
-        .accessibilityLabel(done ? "Finished. Tap to mark not finished." : "Mark finished")
-    }
-}
-
 /// The book itself or a summary of it. New imports are marked; a book added word for word before 20.3 is not, so you can say so.
 struct WholeBookButton: View {
     let store: DataStore, slug: String
@@ -177,7 +150,7 @@ struct MissingChapters: View {
     }
 }
 
-/// Keep the book's voice on the device: Download, a progress ring while it saves, then a menu to remove it.
+/// The book's voice on the device: a progress ring while it saves, then a menu to remove it. Download itself is in the More menu.
 struct OfflineButton: View {
     let slug: String
     var speaker = Speaker.shared
@@ -191,10 +164,6 @@ struct OfflineButton: View {
                 HStack(spacing: 4) { Image(systemName: "checkmark.circle.fill"); Text("On this device") }.font(.kernel(.footnote, weight: .semibold))
             }
             .menuStyle(.button).buttonStyle(.borderless).fixedSize()
-        } else {
-            Button { Task { await speaker.download() } } label: { HStack(spacing: 4) { Image(systemName: "arrow.down.circle"); Text("Download") } }
-                .accessibilityLabel("Download")
-                .font(.kernel(.footnote, weight: .semibold)).buttonStyle(.borderless)
         }
     }
 }

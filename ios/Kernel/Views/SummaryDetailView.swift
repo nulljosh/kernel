@@ -64,8 +64,6 @@ struct SummaryDetailView: View {
     var find = ""                       // the library search that opened this book, if any
     var speaker = Speaker.shared
     @State private var shareURL: URL?
-    #if os(iOS)
-    #endif
 
     var body: some View {
         let entry = store.summary(for: slug)
@@ -85,9 +83,7 @@ struct SummaryDetailView: View {
         .navigationTitle(entry?.title ?? "Summary")
         #endif
         .toolbar {
-            #if os(macOS)
             if entry != nil && slug != "sample" { CollectionMenu(store: store, slug: slug, current: entry?.collection) }
-            #endif
             if entry?.full == true { EmptyView() }   // the book itself is yours alone: no public link
             else if let url = shareURL {
                 ShareLink(item: url) { Label("Share", systemImage: "square.and.arrow.up") }
@@ -109,12 +105,6 @@ struct SummaryDetailView: View {
         }
     }
 
-    @ViewBuilder
-    private func bookActions(_ entry: SummaryEntry?) -> some View {
-        CollectionMenu(store: store, slug: slug, current: entry?.collection)
-        FinishedButton(store: store, slug: slug)
-    }
-
     /// The book up top (cover, title, how many chapters), then one row per chapter.
     @ViewBuilder
     private func rows(_ entry: SummaryEntry?) -> some View {
@@ -132,20 +122,9 @@ struct SummaryDetailView: View {
                 }
             Text(entry?.title ?? "Summary").font(.kernel(.title2, weight: .bold)).multilineTextAlignment(.center).lineLimit(3)
             Text("\(speaker.chapters.count) chapters · \(duration(minutes(speaker.chapters.map(\.text).joined())))").font(.kernel(.footnote)).foregroundStyle(.secondary)
-            #if os(macOS)
             // Everything else you can do with the book is in the toolbar's More menu.
             if speaker.hosted && slug != "sample" && (speaker.downloading != nil || speaker.offline.contains(slug)) { OfflineButton(slug: slug) }
             if entry?.finished != nil { Label("Finished", systemImage: "checkmark.circle.fill").font(.kernel(.footnote)).foregroundStyle(.secondary) }
-            #else
-            if speaker.hosted && slug != "sample" { OfflineButton(slug: slug) }
-            if entry != nil && slug != "sample" {
-                // Side by side when both fit, else one above the other.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 16) { bookActions(entry) }
-                    VStack(spacing: 6) { bookActions(entry) }
-                }
-            }
-            #endif
         }
         .frame(maxWidth: .infinity)
         .padding(.bottom, 6)
@@ -173,9 +152,6 @@ struct SummaryDetailView: View {
                 #endif
             }
         }
-        #if os(iOS)
-        highlights
-        #endif
         ForEach(speaker.chapters.indices, id: \.self) { i in
             #if os(macOS)
             chapterRow(i).tag(i)
@@ -183,9 +159,7 @@ struct SummaryDetailView: View {
             NavigationLink { ChapterView(index: i, store: store) } label: { chapterRow(i) }
             #endif
         }
-        #if os(macOS)
         highlights
-        #endif
         MissingChapters(names: entry?.missing ?? [])
     }
 

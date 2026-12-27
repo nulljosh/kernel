@@ -15,7 +15,6 @@ The one list of what is missing (GitHub issue 146). Checked chapter by chapter a
 | Computer Science from Scratch | Introduction, 1 | 2 to 8 |
 | Cybersecurity for Small Networks | Introduction, 1 | 2 to 11 |
 | Learning Modern C++ for Finance | Preface, 1 | 2 to 10 |
-| The Linux Command Line | Introduction | 1 to 36 |
 | Spooky Canada | Introduction, 1, 2 | 3 on |
 | Dive Into Algorithms | Introduction, 1 to 5 | 6 on |
 | Math for Programming | Introduction, 1 to 3 | 4 on |

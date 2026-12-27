@@ -78,7 +78,7 @@ extension AccountView {
             }
         }
         #if os(macOS)
-        .formStyle(.grouped)
+        .formStyle(.grouped).macRow()
         #else
         .navigationBarTitleDisplayMode(.inline)
         #endif
