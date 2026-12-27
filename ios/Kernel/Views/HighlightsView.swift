@@ -130,36 +130,12 @@ func dailyFive<T>(_ items: [T], text: (T) -> String, day: String, n: Int = 5) ->
     return Array(items.sorted { (h(day + text($0)), text($0)) < (h(day + text($1)), text($1)) }.prefix(n))
 }
 
-/// Highlights come back a few at a time at the top of the library. Done hides them until tomorrow.
-/// The Mac's sidebar; Home has FiveCards.
-struct TodaysFive: View {
-    let store: DataStore
-    @AppStorage("kernel.reviewed") private var reviewed = ""
-
-    var body: some View {
-        let (day, five) = Self.pick(store)
-        if !five.isEmpty && reviewed != day {
-            Section {
-                ForEach(five, id: \.1.text) { e, m in
-                    line(e, m).tag(e.slug)
-                }
-                Button("Done for today") { withAnimation { reviewed = day } }.font(.kernel(.footnote)).foregroundStyle(.tint)
-            } header: { Text("Today's five") }
-        }
-    }
-
+/// Highlights come back a few at a time on Home, as FiveCards. Done hides them until tomorrow.
+@MainActor enum TodaysFive {
     /// Today, and its five lines. Home on iPhone and iPad shows the same five as cards.
     static func pick(_ store: DataStore) -> (day: String, five: [(SummaryEntry, ListenState.Mark)]) {
         let day = Date.now.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())   // local day, like the web
         return (day, dailyFive(store.summaryIndex.flatMap { e in (e.listen?.marks ?? []).map { (e, $0) } }, text: { $0.1.text }, day: day))
-    }
-
-    private func line(_ e: SummaryEntry, _ m: ListenState.Mark) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(m.text).font(.kernelItalic(.body)).lineLimit(4)
-            Text("\(e.title) · Ch \(m.ch + 1)").font(.kernel(.footnote)).foregroundStyle(.secondary).lineLimit(1)
-        }
-        .padding(.vertical, 2)
     }
 }
 

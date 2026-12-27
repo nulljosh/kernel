@@ -47,18 +47,13 @@ struct LibraryView: View {
                     SummaryDetailView(slug: slug, store: store, chapter: $chapter, find: query).id(slug)
                         .navigationSplitViewColumnWidth(min: 280, ideal: 360, max: 560)
                 } else {
-                    ContentUnavailableView("Pick a book", systemImage: "books.vertical", description: Text("Its chapters open here."))
-                        .navigationTitle("Library")
+                    Color.clear.navigationTitle("")
                 }
             } detail: {
                 if let slug = selected, let ch = chapter {
                     ChapterView(index: ch, store: store).id("\(slug)/\(ch)")
-                } else if selected == nil && !store.summaryIndex.isEmpty {
-                    // Nothing picked yet: today's five highlights and your reading, instead of an empty pane.
-                    List(selection: $selected) {
-                        TodaysFive(store: store)
-                        ReadingStats(store: store).padding(.vertical, 8).listRowSeparator(.hidden).selectionDisabled()
-                    }.listStyle(.inset)
+                } else if selected == nil {
+                    Color.clear   // nothing picked: the window is just your books
                 } else {
                     ContentUnavailableView("Pick a chapter", systemImage: "text.book.closed", description: Text("Read it here, or press play to listen."))
                 }
