@@ -36,6 +36,20 @@ test('a jump drops the lines that were waiting', async () => {
   assert.ok((await x).url);
 });
 
+test('slow once three lines take longer to make than to play, whatever one odd line did', () => {
+  const { w, voice } = fake();
+  const made = (text, took) => { voice.speak(text); w.onmessage({ data: { wav: new Blob(['x']), seconds: 2, took } }); };
+  made('a', 900); made('b', 1.2);
+  assert.equal(voice.slow(), false, 'too early to say');
+  made('c', 1.2);
+  assert.equal(voice.slow(), false, 'one line held up does not count');
+  assert.equal(voice.slow(2), true, 'at double speed it cannot keep up');
+  made('d', 5); made('e', 5);
+  assert.equal(voice.slow(), true);
+  voice.retry();
+  assert.equal(voice.slow(), false);
+});
+
 test('a failed line is null, and is tried again when asked for', async () => {
   const { w, voice } = fake();
   const a = voice.speak('a');

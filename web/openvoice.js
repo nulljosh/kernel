@@ -8,7 +8,12 @@ export const wordTimes = (text, seconds) => [...text.matchAll(/\S+/g)].map(m => 
 export function createOpenVoice(makeWorker) {
   const clips = new Map();   // text -> Promise<{ url, words } | null>
   let worker = null, busy = null, waiting = [];
+  let paces = [];            // the last five lines: seconds to make one second of speech
   const v = { onProgress: null };
+  // True once this device makes speech slower than it plays at `rate`. The middle of the last few, so one line held up
+  // by a locked phone does not count. Never before three lines.
+  v.slow = (rate = 1) => paces.length > 2 && [...paces].sort((a, b) => a - b)[paces.length >> 1] * rate > 1;
+  v.retry = () => { paces = []; };
   const finish = clip => {
     const job = busy; busy = null;
     if (job) { if (!clip) clips.delete(job.text); job.done(clip); }   // a failed line is tried again next time
@@ -17,6 +22,7 @@ export function createOpenVoice(makeWorker) {
   function start() {
     worker = makeWorker();
     worker.onmessage = ({ data }) => {
+      if (data.took && data.seconds) paces = [...paces, data.took / data.seconds].slice(-5);
       if (data.progress != null) v.onProgress?.(data.progress);
       else finish(data.wav ? { url: URL.createObjectURL(data.wav), words: wordTimes(busy.text, data.seconds) } : null);
     };
