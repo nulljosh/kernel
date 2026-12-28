@@ -13,15 +13,18 @@ struct AddSummaryIntent: AppIntent {
         let body = text.trimmingCharacters(in: .whitespacesAndNewlines), name = bookTitle.trimmingCharacters(in: .whitespaces)
         guard !body.isEmpty, !name.isEmpty else { return .result(dialog: "Give it a title and some text.") }
         let slug = name.lowercased().replacing(/[^a-z0-9]+/, with: "-").trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+        guard await DataStore.shared.hasRoom() else { return .result(dialog: "The free plan holds 3 books. Kernel Pro has no limit.") }
         do {
             _ = try await API.call("POST", "/rest/bookrank_summaries", json: ["slug": slug.isEmpty ? "untitled" : slug, "title": name,
                                                                            "content": "## Summary\n\n\(body)\n", "updated_at": Date().formatted(.iso8601)])
         } catch { return .result(dialog: "Sign in to Kernel first, then try again.") }
+        await DataStore.shared.loadSummaries()   // so the next one is counted against a shelf that holds this one
         return .result(dialog: "Saved \(name) to Kernel.")
     }
 }
 
-struct PlayPauseIntent: AppIntent {
+/// An audio playback intent, like the Control Center one: a plain intent may not start sound with the app in the background.
+struct PlayPauseIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Play or pause"
     static let description = IntentDescription("Plays or pauses the book open in Kernel.")
 
@@ -34,7 +37,7 @@ struct PlayPauseIntent: AppIntent {
     }
 }
 
-struct NextChapterIntent: AppIntent {
+struct NextChapterIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Next chapter"
     static let description = IntentDescription("Skips to the next chapter of the book open in Kernel.")
 

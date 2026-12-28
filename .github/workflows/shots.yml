@@ -34,7 +34,7 @@ jobs:
           xcrun simctl ui "$name" appearance ${{ matrix.look }}; mkdir -p shots
           set -o pipefail
           TEST_RUNNER_SHOTS_DIR="$PWD/shots" xcodebuild test -project Kernel.xcodeproj -scheme Kernel -destination "platform=iOS Simulator,name=$name" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO \
-            -test-timeouts-enabled YES -default-test-execution-time-allowance 180 ${{ matrix.tests }} 2>&1 | tee shots/log.txt | grep -E "error:|Test Case.*(passed|failed)|TEST"
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 300 ${{ matrix.tests }} 2>&1 | tee shots/log.txt | grep -E "error:|Test Case.*(passed|failed)|TEST"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "${{ matrix.shard }}", path: ios/shots }

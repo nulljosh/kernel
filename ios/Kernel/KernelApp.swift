@@ -36,6 +36,7 @@ struct KernelApp: App {
     @State private var showSplash = !CommandLine.flag("UITEST_SNAPSHOT")
     @AppStorage("spine-theme") private var theme: String = "system"
     @State private var palette = CommandLine.flag("UITEST_PALETTE")
+    @State private var offer = ProOffer.shared   // here, not on the player bar: a shared page can need it with nothing playing
 
     var body: some Scene {
         WindowGroup {
@@ -71,6 +72,7 @@ struct KernelApp: App {
             .font(.kernel(.body))
             .modifier(CalmMotion())
             .sheet(isPresented: $palette) { CommandPalette().tint(amber) }
+            .sheet(isPresented: $offer.show) { ProView() }
         }
         .commands { ListenCommands(palette: $palette) }
         #if os(macOS)

@@ -4,7 +4,11 @@ How Kernel makes money. The company plan is `REVENUE.md` in the Code root; the l
 
 ## Price and rail
 
-Free to download on iPhone, iPad and Mac (ASC 6792376485) since 2026-12-21. Kernel Pro is $4.99 a month or $39.99 a year after 3 free days, through StoreKit; Apple keeps 15%, so $4.24 or $33.99 is left. It adds natural voices for summaries. Reading, whole books and the device voice are free. Whoever bought Kernel before it went free keeps the natural voices (`KERNEL_FREE_SINCE`). On the web, natural voices are a one-time $1 through Stripe (`STRIPE_PAYMENT_LINK` is set).
+Free on iPhone, iPad and Mac since 2026-12-21 (ASC 6792376485), with Kernel Pro for the natural voices: a monthly and a yearly subscription, both approved. Pro is in the Mac app from 20.3.0. Everyone who bought the app keeps the natural voices: `KERNEL_FREE_SINCE` on the Pages project (2026-12-23T08:00Z) is the cutoff the server checks. The web is free to read; its natural voices are a one-time $1 through Stripe.
+
+A web subscription is built but off. To switch it on: make a Stripe subscription Payment Link matching the Apple plans, turn on the customer portal, set `STRIPE_PRO_LINK` and `STRIPE_PORTAL_LINK` on the Pages project, send the webhook `checkout.session.completed` and `customer.subscription.created`, `updated` and `deleted`, and update the privacy policy, which still describes only the $1. Past $1 buyers keep their voices.
+
+From 20.4.0 the apps hold three books for free, in the device voice. Pro is unlimited books, natural voices, summaries and Ask. Books already on a shelf stay, and a copy bought before the cutoff counts as Pro (`API.isPro`). The web has no such limit until it sells Pro.
 
 The plans open once someone without Pro has heard a chapter of a summary to its end, at most once a day (`ProOffer.swift`). Settings, the voice menu and Download lead there too.
 
@@ -18,7 +22,24 @@ A reader who would rather hear a chapter summary in a natural voice than in the 
 
 ## Cost to serve
 
-ElevenLabs reads through `/api/speak`. The caps in the code: a monthly character budget for the whole app (default 50,000) and a daily budget per account (default 8,000), sized for the $5 ElevenLabs plan. Past those, the line goes to Cloudflare Aura-2 with its own caps (default 2,000,000 characters a month, 60,000 a day per account, and 2,500 a day for the whole app, `TTS_AURA_APP_DAILY_CHARS`). That last cap exists because Aura costs ~2,727 neurons per 1,000 characters and the Workers free plan gives the whole Cloudflare account 10,000 neurons a day, shared with Turing; raise it on Workers Paid. Past those, the device voice. Every line is stored once, so a repeat costs nothing. `/api/ask` runs on Workers AI with its own caps (defaults 150,000 characters a day and 5,000,000 a month). The worst case is those caps. Lower `ASK_MONTHLY_CHARS` if the Ask bill matters.
+ElevenLabs reads through `/api/speak`. The caps in the code: a monthly character budget for the whole app (default 50,000) and a daily budget per account (default 8,000), sized for the $5 ElevenLabs plan. Past those, the line goes to Cloudflare Aura-2 with its own caps (default 2,000,000 characters a month, 60,000 a day per account, and 2,500 a day for the whole app, `TTS_AURA_APP_DAILY_CHARS`). That last cap exists because Aura costs ~2,727 neurons per 1,000 characters and the Workers free plan gives the whole Cloudflare account 10,000 neurons a day, shared with Turing. The account has been on Workers Paid since 2026-11-21, and the cap stays for listeners who don't pay. Past those, the device voice. Every line is stored once, so a repeat costs nothing. `/api/ask` runs on Workers AI with its own caps (defaults 150,000 characters a day and 5,000,000 a month). The worst case is those caps. Lower `ASK_MONTHLY_CHARS` if the Ask bill matters.
+
+### What a subscriber gets
+
+Each Kernel Pro subscription has its own count, so one listener can't use up what another paid for. A chapter is about 2,500 characters and Aura costs $0.03 per 1,000.
+
+| | Characters | Chapters | Most it can cost | Setting |
+|---|---|---|---|---|
+| Paying | 60,000 a calendar month (UTC) | 24 | US$1.80 | `TTS_PRO_CHARS` |
+| Free trial | 15,000 in all | 6 | US$0.45 | `TTS_PRO_TRIAL_CHARS` |
+| All subscribers together | 1,600,000 a month | 640 | US$48 | `TTS_PRO_TOTAL_CHARS` |
+
+- The count belongs to the original transaction id in Apple's signed transaction, kept as a hash. Renewing, Restore, a second device or another account on the same subscription all share it. Characters used on the trial don't come out of the first paid month.
+- Lines already stored are free. A line neither service could read is given back.
+- ElevenLabs keeps its own 50,000 a month for everyone; a subscriber's line goes to Aura past that, skipping the shared Aura caps.
+- At the ceiling, or when a count can't be saved, the device voice reads. The ceiling logs `VOICE CEILING` and leaves the time in KV as `alert:voice-ceiling:<month>`, because Pages keeps no logs. It is reached by 27 people who each use a whole plan, so raise it before then.
+- Early buyers, the $1 web unlock and Apple's sandbox (TestFlight, App Review) stay on the shared pool and its caps. The $1 is a one-time payment, not a subscription, so there is no Stripe customer to count by yet.
+- `/api/usage` shows a subscriber's own plan from their first new line on. Before that it shows the shared pool.
 
 ## Where we are
 

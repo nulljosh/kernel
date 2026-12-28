@@ -25,7 +25,7 @@ final class PaywallTests: XCTestCase {
         let screen = waitFor("39\\.99")
         sleep(5)   // the plans fade in, and a sheet in the wrong place closes itself
         picture("paywall")
-        for (what, pattern) in [("title", "Kernel Pro"), ("what it is", "read your summaries"), ("the limit", "daily and a monthly limit"),
+        for (what, pattern) in [("title", "Kernel Pro"), ("what it is", "natural voices, summaries and Ask"), ("the limit", "daily and a monthly limit"),
                                 ("yearly price", "39\\.99"), ("monthly price", "[^0-9]4\\.99"), ("3-day trial", "(3|three)[ -]?days?"),
                                 ("renewal", "renews until you cancel"), ("restore", "restore"), ("terms", "terms"), ("privacy", "privacy")] {
             XCTAssertNotNil(screen.range(of: pattern, options: [.regularExpression, .caseInsensitive]), "\(what) missing from: \(screen)")

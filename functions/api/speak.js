@@ -11,20 +11,25 @@
 //  - chapter one of a book gets the better model (TTS_MODEL_BEST); the rest use the cheap one
 // Natural voices are what the $1 buys. The App Store apps are paid upfront, so they say so with an
 // X-Bookrank-App header; on the web a signed-in account needs a paid flag in KV (set by the Stripe
-// webhook). Unpaid gets 402 and the player uses the device voice. Share links stay open. The header is
+// webhook), or a live Stripe subscription once STRIPE_PRO_LINK and STRIPE_PORTAL_LINK are set. Unpaid gets 402 and the player uses the device voice. Share links stay open. The header is
 // not proof, only the cheap check; the gate stays off until STRIPE_PAYMENT_LINK is set, so nothing breaks before checkout exists; the character caps below bound the cost either way.
-// Env (all optional): ELEVENLABS_API_KEY, TTS_KV (binding), TTS_MODEL, TTS_MODEL_BEST, TTS_VOICE_A,
+// Someone paying for Kernel Pro has an allowance of their own (see charge below) and never touches the shared Aura caps.
+// Env (all optional): TTS_PRO_CHARS (default 60000), TTS_PRO_TRIAL_CHARS (15000), TTS_PRO_TOTAL_CHARS (1600000), ELEVENLABS_API_KEY, TTS_KV (binding), TTS_MODEL, TTS_MODEL_BEST, TTS_VOICE_A,
 // TTS_VOICE_B, TTS_MONTHLY_CHARS (default 50000), TTS_DAILY_CHARS (default 8000), AI (binding),
 // TTS_AURA_VOICE (default thalia), TTS_AURA_MONTHLY_CHARS (default 2000000), TTS_AURA_DAILY_CHARS (default 60000).
 import { isSignedIn, isShared } from "./narrate.js";
 import { appProof, subProof } from "./apple.js";
+import { linkPro, proOf } from "./revenuecat.js";
 
 const API = "https://api.jaybulb.com";
 const BUNDLE = "com.heyitsmejosh.spine";
 export const DEFAULTS = { A: "Xb7hH8MSUJpSbSDYk0k2", B: "JBFqnCBsd6RMkjVDRZzb" }; // Alice, George: voices the free plan can use
 const MAX = 600;
 
-export async function onRequest({ request, env }) {
+export const onRequest = ctx => speak(ctx);
+
+/** `prove` and `now` are only for the tests; Pages calls onRequest, so a request can never set them. */
+export async function speak({ request, env, waitUntil }, { prove = subProof, now = new Date() } = {}) {
   if (request.method !== "POST") return json({ error: "POST only" }, 405);
   if (!env.ELEVENLABS_API_KEY) return json({ error: "Natural voices are off." }, 503);
   const body = await request.json().catch(() => ({}));
@@ -36,8 +41,17 @@ export async function onRequest({ request, env }) {
   if (!(token ? await isShared(token) : await isSignedIn(auth, request.headers.get("apikey")))) return json({ error: "Sign in required." }, 401);
 
   const uid = token ? null : await userOf(auth, request.headers.get("apikey"));
-  if (env.STRIPE_PAYMENT_LINK && !token && !(await boughtApp(request, auth, env) || (uid && env.TTS_KV && await env.TTS_KV.get(`paid:${uid}`)))) {
-    return json({ error: "Natural voices are $1.", pay: true }, 402);
+  const proof = request.headers.get("x-kernel-sub");
+  const sub = !token && proof ? await prove(proof, { bundleId: BUNDLE }) : null, paying = await planOf(sub);
+  if (paying && uid) {
+    const job = linkPro(env, uid, paying, proof, now);   // so this account has Pro on the web too; the voice does not wait for it
+    if (waitUntil) waitUntil(job); else await job;
+  }
+  // No Apple proof in the request: the web's own Stripe subscription, or else Pro bought in an app (RevenueCat).
+  const plan = paying || await webPlan(env.TTS_KV, uid, now) || (uid && !sub ? await proOf(env, uid, now) : null);
+  const pro = !!proLink(env);
+  if ((pro || env.STRIPE_PAYMENT_LINK) && !token && !sub && !plan && !(await boughtApp(request, auth, env) || (uid && env.TTS_KV && await env.TTS_KV.get(`paid:${uid}`)))) {
+    return json({ error: pro ? "Natural voices need Kernel Pro." : "Natural voices are $1.", pay: true, pro }, 402);
   }
 
   const voice = (host === "B" ? env.TTS_VOICE_B : env.TTS_VOICE_A) || DEFAULTS[host];
@@ -50,8 +64,17 @@ export async function onRequest({ request, env }) {
     if (hit) return new Response(hit, { headers: { ...hdr, "X-Tts-Cache": "hit" } });
   }
 
+  // A subscriber's own count comes first. Whatever is stored already, in either voice, is free.
+  if (plan) {
+    const hit = await auraHit(env, text, hdr);
+    if (hit) return hit;
+    const no = await charge(env.TTS_KV, plan, text.length, proCaps(env), now);
+    if (no) return json({ error: `${PRO_STOPS[no]} Using the device voice.` }, 429);
+    if (uid) await remember(env.TTS_KV, uid, plan);
+  }
+
   const who = token ? `t:${token.slice(0, 12)}` : `u:${uid || "x"}`;
-  const over = await spend(env.TTS_KV, who, text.length, capsOf(env), new Date());
+  const over = await spend(env.TTS_KV, who, text.length, capsOf(env), now);
 
   // ElevenLabs while its budget lasts; past it, or when its plan runs dry, Cloudflare's own
   // Aura voice, so Listen keeps a natural voice instead of dropping to the device one.
@@ -66,7 +89,10 @@ export async function onRequest({ request, env }) {
     if (env.TTS_KV) await env.TTS_KV.put(key, payload).catch(() => {});  // the line is paid for, so send it even if the store is full
     return new Response(payload, { headers: { ...hdr, "X-Tts-Cache": "miss" } });
   }
-  return aura(env, text, who, hdr, over);
+  if (!plan) return aura(env, text, who, hdr, over);
+  const res = await aura(env, text, who, hdr, null, true);
+  if (!res.ok) await charge(env.TTS_KV, plan, -text.length, proCaps(env), now);   // nothing was read, so nothing is used
+  return res;
 }
 
 /** Cloudflare Workers AI's Aura-2 voice: $0.03 per 1,000 characters, no monthly wall. Stored for
@@ -78,16 +104,20 @@ export async function onRequest({ request, env }) {
 // the rest of the account keeps ~3,000. Raise TTS_AURA_APP_DAILY_CHARS on the Workers Paid plan.
 const AURA_APP_DAY = 2500;
 
-async function aura(env, text, who, hdr, why) {
+const auraKey = async (env, text) => `a:${await sha(`aura-2|${env.TTS_AURA_VOICE || "thalia"}|${text}`)}`;
+async function auraHit(env, text, hdr) {
+  const hit = env.TTS_KV && await env.TTS_KV.get(await auraKey(env, text));
+  return hit ? new Response(hit, { headers: { ...hdr, "X-Tts-Cache": "hit", "X-Tts-Voice": "aura" } }) : null;
+}
+
+/** `paid`: the line is already counted on the listener's own plan, so the shared caps don't apply. */
+async function aura(env, text, who, hdr, why, paid) {
   const fail = json({ error: why ? `Voice limit reached (${why}). Using the device voice.` : "The voice service did not answer." }, why ? 429 : 502);
   if (!env.AI) return fail;
   const speaker = env.TTS_AURA_VOICE || "thalia";
-  const key = `a:${await sha(`aura-2|${speaker}|${text}`)}`;
-  if (env.TTS_KV) {
-    const hit = await env.TTS_KV.get(key);
-    if (hit) return new Response(hit, { headers: { ...hdr, "X-Tts-Cache": "hit", "X-Tts-Voice": "aura" } });
-  }
-  const over = await spend(env.TTS_KV, who, text.length, { month: +env.TTS_AURA_MONTHLY_CHARS || 2000000, day: +env.TTS_AURA_DAILY_CHARS || 60000, all: +env.TTS_AURA_APP_DAILY_CHARS || AURA_APP_DAY }, new Date(), "aura:");
+  const key = await auraKey(env, text), hit = await auraHit(env, text, hdr);
+  if (hit) return hit;
+  const over = paid ? null : await spend(env.TTS_KV, who, text.length, { month: +env.TTS_AURA_MONTHLY_CHARS || 2000000, day: +env.TTS_AURA_DAILY_CHARS || 60000, all: +env.TTS_AURA_APP_DAILY_CHARS || AURA_APP_DAY }, new Date(), "aura:");
   if (over) return json({ error: `Voice limit reached (${over}). Using the device voice.` }, 429);
   let mp3;
   try {
@@ -139,6 +169,87 @@ export async function spend(kv, who, chars, caps, now, pre = "") {
   return null;
 }
 
+// ---- Kernel Pro: an allowance for each subscription ----
+// Aura costs $0.03 per 1,000 characters, so 60,000 is at most $1.80 of the $4.24 a monthly plan brings in. The ceiling is
+// for all subscribers together (about $48), a guard against abuse or a bug, not a budget anyone should meet.
+export const proCaps = env => ({ month: +env.TTS_PRO_CHARS || 60000, trial: +env.TTS_PRO_TRIAL_CHARS || 15000, all: +env.TTS_PRO_TOTAL_CHARS || 1600000 });
+const PRO_STOPS = {
+  plan: "This month's natural voice is used up. It starts again on the 1st.",
+  trial: "The free trial's natural voice is used up.",
+  all: "Natural voices are resting until the 1st.",
+  store: "The voice service could not keep count.",
+};
+
+/** Who a subscription counts as, from Apple's signed and already checked transaction. The original transaction id stays
+ *  the same through renewals, Restore, a second device and coming back after a lapse. It is kept only as a hash.
+ *  Null without a subscription, and for Apple's sandbox (TestFlight, App Review), where nobody pays: the shared pool. */
+export async function planOf(sub) {
+  if (!sub?.originalTransactionId || (sub.environment && sub.environment !== "Production")) return null;
+  const trial = sub.offerType === 1 || sub.offerDiscountType === "FREE_TRIAL";   // the first one is our only introductory offer
+  return { id: (await sha(`sub|${sub.originalTransactionId}`)).slice(0, 32), trial, until: sub.expiresDate };
+}
+
+/** The web's subscription link. Off unless subscribers also have somewhere to cancel (Stripe's customer portal). */
+export const proLink = env => env.STRIPE_PORTAL_LINK && env.STRIPE_PRO_LINK;
+
+/** An account's live Stripe subscription, from what the webhook wrote, with the same allowance as Apple's. A day's
+ *  grace past the period end, for a renewal Stripe has not told us about yet. */
+export async function webPlan(kv, uid, now) {
+  const id = uid && kv && await kv.get(`stripe:${uid}`);
+  const s = id && JSON.parse(await kv.get(`stripesub:${id}`) || "null");
+  if (!s || !["active", "trialing"].includes(s.status) || !(s.until + 864e5 > +now)) return null;
+  return { id: (await sha(`stripe|${id}`)).slice(0, 32), trial: s.status === "trialing", until: s.until };
+}
+
+const monthOf = (now, back = 0) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, 1)).toISOString().slice(0, 7);
+const planKey = (plan, month) => `pro:${month}:${plan.id}${plan.trial ? ":t" : ""}`;
+
+/** Characters used: this calendar month on a plan, all of it on a trial (three days, so two months at most). */
+export async function planUsed(kv, plan, now) {
+  const n = await Promise.all((plan.trial ? [0, 1] : [0]).map(back => kv.get(planKey(plan, monthOf(now, back)))));
+  return { now: +n[0] || 0, all: n.reduce((a, b) => a + (+b || 0), 0) };
+}
+
+/** Count a line on a subscription. Null, or why not: "plan", "trial", "all" (the ceiling) or "store" (no way to count).
+ *  Each count is also its key's metadata, so the ceiling is a listing of the month and no key is shared: KV takes one
+ *  write a second per key, and a shared one would push paying listeners to the device voice.
+ *  ponytail: KV has no locks, so two devices at the same instant can miss a line of each other's. Durable Objects would not. */
+export async function charge(kv, plan, chars, caps, now) {
+  if (!kv) return "store";
+  const month = monthOf(now);
+  try {
+    const used = await planUsed(kv, plan, now);
+    if (used.all + chars > (plan.trial ? caps.trial : caps.month)) return plan.trial ? "trial" : "plan";
+    let total = 0, cursor;
+    do {
+      const page = await kv.list({ prefix: `pro:${month}:`, cursor });
+      for (const k of page.keys) total += k.metadata?.n || 0;
+      cursor = page.list_complete ? null : page.cursor;
+    } while (cursor);
+    if (total + chars > caps.all) {
+      console.error(`VOICE CEILING: subscribers used ${total} of ${caps.all} characters in ${month}; natural voices are off for them until the 1st.`);
+      const mark = `alert:voice-ceiling:${month}`;   // Pages keeps no logs, so the first time is written down
+      if (!await kv.get(mark)) await kv.put(mark, now.toISOString()).catch(() => {});
+      return "all";
+    }
+    const n = used.now + chars, save = () => kv.put(planKey(plan, month), String(n), { metadata: { n }, expirationTtl: 70 * 86400 });
+    await save().catch(async () => { await new Promise(r => setTimeout(r, 1100)); await save(); });   // one write a second per key
+    return null;
+  } catch (e) {
+    console.error(`VOICE COUNT not saved: ${e?.message || e}`);
+    return "store";
+  }
+}
+
+/** Which plan an account listens on, so /api/usage can show its count: the apps send that route no proof. Never used to
+ *  unlock or to charge. Written only when it changes, gone when the plan runs out or the account is deleted. */
+async function remember(kv, uid, plan) {
+  try {
+    const key = `plan:${uid}`, value = JSON.stringify(plan);
+    if (await kv.get(key) !== value) await kv.put(key, value, { expiration: Math.ceil(plan.until / 1000) + 60 });
+  } catch {}
+}
+
 /** ElevenLabs gives a start time per character; the player wants one per word. */
 export function words(text, al) {
   if (!al?.characters?.length) return [];
@@ -151,8 +262,8 @@ export function words(text, al) {
   return list;
 }
 
-// The installed apps still sign in through Supabase and send its anon key as `apikey`; a token
-// spark-api does not know is looked up there so their daily cap and usage meter work. Drop when they move over.
+// App builds up to 1.2.1 sign in through Supabase and send its anon key as `apikey`; a token
+// jaybulb-api does not know is looked up there so their daily cap and usage meter work. Drop once nobody runs those builds.
 export async function userOf(auth, apikey = null) {
   if (!auth.startsWith("Bearer ")) return null;
   const r = await fetch(`${API}/auth/user`, { headers: { authorization: auth } });
@@ -162,18 +273,14 @@ export async function userOf(auth, apikey = null) {
   return sb.ok ? (await sb.json()).id || null : null;
 }
 
-// The header alone let any signed-in web user skip the $1, so it only counts for a session the
-// installed apps hold: a Supabase token that spark-api does not know.
-// ponytail: someone who signs up on Supabase directly can still pass this; App Store proof
-// (StoreKit AppTransaction JWS, verified here) closes it when the apps move to jaybulb-api.
+// The header alone let any signed-in web user skip the $1, so it only counts for a session that
+// app builds up to 1.2.1 hold: a Supabase token that jaybulb-api does not know.
+// ponytail: someone who signs up on Supabase directly can still pass this; dropping the old header closes it.
 // The App Store price pays for the voices: a signed AppTransaction from a bought copy (new builds),
-// or the old header from a build that still signs in through Supabase.
-// Natural voices open for a live Pro subscription (X-Kernel-Sub), or for a copy bought before the app
-// went free. KERNEL_FREE_SINCE is that cutoff (an ISO date); unset, every bought copy still counts, so
+// or the old header from a build up to 1.2.1.
+// Without a subscription, natural voices also open for a copy bought before the app went free, on the shared pool. KERNEL_FREE_SINCE is that cutoff (an ISO date); unset, every bought copy still counts, so
 // nothing changes until the App Store price does.
 async function boughtApp(request, auth, env = {}) {
-  const sub = request.headers.get("x-kernel-sub");
-  if (sub && await subProof(sub, { bundleId: BUNDLE })) return true;
   const proof = request.headers.get("x-kernel-receipt");
   if (proof) {
     const app = await appProof(proof, { bundleId: BUNDLE });

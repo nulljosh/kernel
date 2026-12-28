@@ -70,16 +70,22 @@ extension Speaker {
         return r.location == NSNotFound ? 0 : r.location + 1
     }
 
-    /// Voices on this device in your language, best first, joke voices left out.
+    /// "Samantha (Enhanced)" is the better download of "Samantha": the name without the quality the system adds.
+    static func voiceName(_ s: String) -> String { s.components(separatedBy: " (")[0] }
+    private static func sameVoice(_ a: AVSpeechSynthesisVoice, _ b: AVSpeechSynthesisVoice) -> Bool {
+        a.language == b.language && voiceName(a.name) == voiceName(b.name)
+    }
+    /// Voices on this device in your language, best first, joke voices left out, only the best copy of each.
     static func deviceVoices() -> [AVSpeechSynthesisVoice] {
         let here = Locale.current.identifier.replacingOccurrences(of: "_", with: "-"), lang = here.prefix(2)
         return AVSpeechSynthesisVoice.speechVoices()
             .filter { $0.language.hasPrefix(lang) && !$0.voiceTraits.contains(.isNoveltyVoice) && !$0.identifier.contains("eloquence") }
             .sorted { ($0.quality.rawValue, $0.language == here ? 1 : 0, $1.name) > ($1.quality.rawValue, $1.language == here ? 1 : 0, $0.name) }
+            .reduce(into: [AVSpeechSynthesisVoice]()) { out, v in if !out.contains(where: { sameVoice($0, v) }) { out.append(v) } }
     }
-    /// The voice you picked, else a downloaded Premium or Enhanced one, else the system's own choice.
+    /// The voice you picked (its better copy, once downloaded), else a Premium or Enhanced one, else the system's own choice.
     static func deviceVoice(_ id: String) -> AVSpeechSynthesisVoice? {
-        if let v = AVSpeechSynthesisVoice(identifier: id) { return v }
+        if let v = AVSpeechSynthesisVoice(identifier: id) { return deviceVoices().first { sameVoice($0, v) } ?? v }
         if let best = deviceVoices().first, best.quality != .default { return best }
         return AVSpeechSynthesisVoice(language: Locale.current.identifier) ?? AVSpeechSynthesisVoice(language: "en-US")
     }
@@ -141,6 +147,19 @@ private struct Paper: ViewModifier {
             content.background(Color(red: 0.957, green: 0.925, blue: 0.847).ignoresSafeArea())
                 .foregroundStyle(Color(red: 0.231, green: 0.184, blue: 0.125))
         } else { content }
+    }
+}
+
+extension DataStore {
+    static let freeBooks = 3
+    /// Only a new book is ever refused: whoever already has more than the free plan holds keeps them all.
+    static func fits(_ count: Int, pro: Bool) -> Bool { pro || count < freeBooks }
+    /// Room for one more book on your account. Rows with no id (the sample) are not yours, so they don't count.
+    func hasRoom() async -> Bool {
+        if summaryIndex.isEmpty { await loadSummaries() }   // a new device, or Siri with the app closed: count the real shelf
+        let count = summaryIndex.filter { $0.rowID != nil }.count
+        if Self.fits(count, pro: false) { return true }
+        return Self.fits(count, pro: await API.isPro())
     }
 }
 

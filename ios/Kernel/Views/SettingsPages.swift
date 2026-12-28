@@ -42,7 +42,7 @@ extension AccountView {
                 LabeledContent { Text(subscribed ? "On" : "Natural voices") } label: { Label("Kernel Pro", systemImage: "waveform") }
                     .accessibilityElement(children: .combine)
             }
-            .accessibilityIdentifier("kernel-pro")
+            .accessibilityIdentifier("kernel-pro").macRow()
             .sheet(isPresented: $showPro) { ProView() }
             .task(id: showPro) { subscribed = await API.subscription() != nil }
             Picker(selection: Binding(get: { Goal.shared.target }, set: { m in Task { await Goal.shared.set(m) } })) {
@@ -86,7 +86,7 @@ extension AccountView {
             }
         }
         #if os(macOS)
-        .formStyle(.grouped)
+        .formStyle(.grouped).macRow()
         #else
         .navigationBarTitleDisplayMode(.inline)
         #endif

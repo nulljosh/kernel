@@ -30,9 +30,23 @@ import StoreKit
         show = true
     }
 
+    /// Thrown when a new book would be one more than the free plan holds.
+    struct Needed: LocalizedError {
+        var message: String { String(localized: "The free plan holds 3 books. Kernel Pro has no limit.") }
+        var errorDescription: String? { message }
+    }
+
+    /// A page was shared in with no room left. Shares the once-a-day limit with chapterHeard.
+    func ask(now: Date = .now) {
+        guard now.timeIntervalSince1970 - defaults.double(forKey: Self.askedKey) > 86_400 else { return }
+        defaults.set(now.timeIntervalSince1970, forKey: Self.askedKey)
+        show = true
+    }
+
     /// A subscription is live: close the offer and move what is playing to the natural voice.
     func bought() {
         show = false
+        Task { await Inbox.importAll(into: DataStore.shared) }   // shared pages that were waiting for room
         guard unlocked != true else { return }   // a renewal changes nothing
         set(true)
         Speaker.shared.natural = true   // its didSet replays the current line, now with the subscription header

@@ -115,6 +115,7 @@ dl.profile dt { color:var(--text3); }
     <h2 style="font-family:var(--font-display);font-size:1rem;margin-bottom:0.35rem">Your data</h2>
     <p class="sub" style="margin-bottom:0.9rem">One zip: every book as Markdown with its notes, your highlights, a JSON copy of everything, and your Goodreads shelves. Yours to keep.</p>
     <div class="row" style="margin-bottom:0.5rem"><button type="button" id="export">Export everything</button></div>
+    <p class="sub" id="managePro" hidden><a href="">Manage or cancel Kernel Pro</a>. Deleting your account does not cancel it.</p>
     <hr style="border:none;border-top:1px solid var(--border2);margin:2rem 0 1.25rem">
     <h2 style="font-family:var(--font-display);font-size:1rem;margin-bottom:0.35rem">Delete account</h2>
     <p class="sub" style="margin-bottom:0.9rem">Deletes your account and every summary in it, immediately and permanently. There is no undo. Export first if you want a copy.</p>
@@ -309,6 +310,12 @@ else {
     return new Blob([...parts, cd, new Uint8Array(end)], { type: 'application/zip' });
   }
   $('signout').onclick = async () => { await db.auth.signOut(); location.href = 'library.html'; };
+  // Only someone with a web subscription gets the link to Stripe's customer portal.
+  db.auth.getSession().then(async ({ data: { session } }) => {
+    if (!session) return;
+    const { manage } = await (await fetch('/api/pay', { headers: { authorization: `Bearer ${session.access_token}` } })).json();
+    if (manage) { $('managePro').querySelector('a').href = manage; $('managePro').hidden = false; }
+  }).catch(() => {});
   $('pReset').onclick = async () => {
     const { error } = await db.auth.resetPasswordForEmail(user.email, { redirectTo: location.origin + '/library.html' });
     $('profileMsg').textContent = error ? error.message : 'Reset link sent to ' + user.email + '.';

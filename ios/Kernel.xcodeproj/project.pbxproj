@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		012B570A79FF2EEF40F9EA8A /* DataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6492F0C39C7AD9CB08FFE5B4 /* DataStore.swift */; };
 		049B37AB275EC2710668AB3D /* PaywallTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D51417EFE662C14087BB00C /* PaywallTests.swift */; };
+		03ED9E07CC75933F08197D08 /* MacPreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E664F8FCE5504D1F04B2E9C8 /* MacPreviews.swift */; };
 		04FCB7CF76BA206D10B511AF /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB58A46E3C7CDBCBF3C08A1 /* KeychainHelper.swift */; };
 		05ADAEDE19F4DD01678D264E /* Kindle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F93033291FD3C083A496ECC0 /* Kindle.swift */; };
 		07BCA7F041CF6853B5EE8106 /* MenuBarPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC601E6CE08B974D79782AEA /* MenuBarPlayer.swift */; };
@@ -39,6 +40,7 @@
 		2E7C473755BE443C32332247 /* books.json in Resources */ = {isa = PBXBuildFile; fileRef = AAB8DB870805E0D468BF923B /* books.json */; };
 		2F0EFA5B971F40F98A5AE0CD /* CommandPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30E89FDE042DF5AF90F2C756 /* CommandPalette.swift */; };
 		3025C9C80485FAEC4CDD8690 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB58A46E3C7CDBCBF3C08A1 /* KeychainHelper.swift */; };
+		31407060E314102C3DF49C09 /* SidebarBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AB3202D7E015E1E2AB8134C /* SidebarBar.swift */; };
 		31F0C0E04C40C7F67518F78D /* WatchSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 640F6C819D393938A8ED5317 /* WatchSync.swift */; };
 		36DE38F92D235CDF83C7C8B6 /* Export.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67431B1D26A68A4341C3EF29 /* Export.swift */; };
 		373DEB81E21E2ABA17514E00 /* Narrator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8457AA46B272289E03D54157 /* Narrator.swift */; };
@@ -104,6 +106,7 @@
 		803B548EAA4AA4A95EB1F49F /* CarPlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E70696310B093DF4DB71E8 /* CarPlay.swift */; };
 		805FF35AAE6AD4D55C52EBF6 /* TabWalk.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA3B441A35BB8E2FFFD729A6 /* TabWalk.swift */; };
 		80BD2E4062F6A2D29CAF6B1C /* PlayerBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 706C79B39012060E094ED3A4 /* PlayerBar.swift */; };
+		85B015B9C43D7B1BB499CF6A /* MacPreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E664F8FCE5504D1F04B2E9C8 /* MacPreviews.swift */; };
 		863034F528681FE93A473676 /* LockScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = C512BFD81292C563D1B92E00 /* LockScreen.swift */; };
 		8E33AED043BBD3DBFA30CA5D /* AppearanceTiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE9F476AA382215C97760528 /* AppearanceTiles.swift */; };
 		8E75FC793BD18971D83EDBA2 /* SettingsPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78EB47863F3B2EB8E0350C2D /* SettingsPages.swift */; };
@@ -175,6 +178,7 @@
 		E85722548B49FF03D8B1BC51 /* shelf-summary.md in Resources */ = {isa = PBXBuildFile; fileRef = 583621C3303EA1D30862E653 /* shelf-summary.md */; };
 		E90F69E6EB381994DD5078B2 /* AppearanceTiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE9F476AA382215C97760528 /* AppearanceTiles.swift */; };
 		E94B7E59D5B46FB3B5538706 /* ProView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91A7E48293234207435593E0 /* ProView.swift */; };
+		EC29CC07E113CEC5DF61AB81 /* SidebarBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AB3202D7E015E1E2AB8134C /* SidebarBar.swift */; };
 		EF1CA0C4F6AD8AC3C98EB22F /* Lines.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DB7556DD94ED3DCD7AE92DF /* Lines.swift */; };
 		EFA8080E2FCBE4FD400A59E9 /* KernelMacWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 602CD0B69C3E5F3906997C20 /* KernelMacWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F0DE6DDC6394AD486ACA75F2 /* Avatar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C92A38277AA23177C5BBF4A /* Avatar.swift */; };
@@ -293,6 +297,7 @@
 		65D4C50C9872E0E46384D1D7 /* Mac-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Mac-Info.plist"; sourceTree = "<group>"; };
 		67431B1D26A68A4341C3EF29 /* Export.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Export.swift; sourceTree = "<group>"; };
 		68D42622E422604FB14F1EF9 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
+		6AB3202D7E015E1E2AB8134C /* SidebarBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarBar.swift; sourceTree = "<group>"; };
 		6CD7AD5D25771852E47A0989 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		6D51417EFE662C14087BB00C /* PaywallTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallTests.swift; sourceTree = "<group>"; };
 		6F2C295ADDE4B8387B9ABF88 /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
@@ -346,7 +351,9 @@
 		E2296F31EB47281BF6AF3961 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		E41287D31C5C414AD2BBE865 /* KernelWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = KernelWidgets.entitlements; sourceTree = "<group>"; };
 		E4D1C8308572FB76ACF005C1 /* WidgetFeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetFeed.swift; sourceTree = "<group>"; };
+		E664F8FCE5504D1F04B2E9C8 /* MacPreviews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacPreviews.swift; sourceTree = "<group>"; };
 		E7033956A451A6A740DBEDBF /* Ebook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ebook.swift; sourceTree = "<group>"; };
+		E8E4410CB4CFC8DFCEEBF996 /* KernelMacDebug.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = KernelMacDebug.entitlements; sourceTree = "<group>"; };
 		EADD79E8481EC276F89FE4B1 /* KernelUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = KernelUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		EAF6ED721719C6E428CD266C /* ListenActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenActivity.swift; sourceTree = "<group>"; };
 		ED27DE465914D0C6444A386E /* StatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsView.swift; sourceTree = "<group>"; };
@@ -502,12 +509,14 @@
 				7C7746B57EB09E1F4265A7DE /* HomeView.swift */,
 				65460514EB8626984BC4A7C2 /* LibraryRows.swift */,
 				6F2C295ADDE4B8387B9ABF88 /* LibraryView.swift */,
+				E664F8FCE5504D1F04B2E9C8 /* MacPreviews.swift */,
 				FC601E6CE08B974D79782AEA /* MenuBarPlayer.swift */,
 				39AB081ED5D2B0F3ABE43AB8 /* NowPlaying.swift */,
 				E2296F31EB47281BF6AF3961 /* OnboardingView.swift */,
 				706C79B39012060E094ED3A4 /* PlayerBar.swift */,
 				91A7E48293234207435593E0 /* ProView.swift */,
 				78EB47863F3B2EB8E0350C2D /* SettingsPages.swift */,
+				6AB3202D7E015E1E2AB8134C /* SidebarBar.swift */,
 				AC09FD4ED364C42FF01AB264 /* SignInScreen.swift */,
 				68D42622E422604FB14F1EF9 /* SplashView.swift */,
 				ED27DE465914D0C6444A386E /* StatsView.swift */,
@@ -574,6 +583,7 @@
 				7B5D7D7D8E4B96BA7A8ED69B /* Kernel.entitlements */,
 				EF805AA6C2148C3ABD263FF3 /* KernelApp.swift */,
 				44143EBB20DFD72FEE93B4B2 /* KernelMac.entitlements */,
+				E8E4410CB4CFC8DFCEEBF996 /* KernelMacDebug.entitlements */,
 				E21D9EB6A3F3D7AD9ADF6D8E /* Localizable.xcstrings */,
 				8880599E6CAD5AF3B050787B /* Models */,
 				2CCA063270FC224D0BE2A4CF /* Resources */,
@@ -978,6 +988,7 @@
 				D565C3A78EC5B90DC5167013 /* LiveListen.swift in Sources */,
 				3A447D6A2A312D3D86BBA73D /* LocalData.swift in Sources */,
 				863034F528681FE93A473676 /* LockScreen.swift in Sources */,
+				85B015B9C43D7B1BB499CF6A /* MacPreviews.swift in Sources */,
 				A83E380572B1C456801F1DDD /* Meaning.swift in Sources */,
 				E24C6EDA6BF53702DA17FFD3 /* MenuBarPlayer.swift in Sources */,
 				7699430312B7D04FC801034C /* Narrator.swift in Sources */,
@@ -992,6 +1003,7 @@
 				ADAC3091BB380871DA2A244D /* ProView.swift in Sources */,
 				DE7457370CE7AC14C7A1C403 /* SettingsPages.swift in Sources */,
 				0E810C6D01FFBA5F1AD33884 /* ShareView.swift in Sources */,
+				EC29CC07E113CEC5DF61AB81 /* SidebarBar.swift in Sources */,
 				6C76ADE4B1902D49C889B671 /* SignInScreen.swift in Sources */,
 				E8033AB753A9B789DBE63EC3 /* Speaker.swift in Sources */,
 				A8CB625B3301A3A4194CAE1A /* SpeakerExtras.swift in Sources */,
@@ -1076,6 +1088,7 @@
 				BF3BAC35EDC0D9CA7FD394A3 /* LiveListen.swift in Sources */,
 				E1571319D10CEC3C668E3AB9 /* LocalData.swift in Sources */,
 				47110FECAA6F9C2BC306DBC5 /* LockScreen.swift in Sources */,
+				03ED9E07CC75933F08197D08 /* MacPreviews.swift in Sources */,
 				255D8A8DD3FFFFDAE50C15D1 /* Meaning.swift in Sources */,
 				07BCA7F041CF6853B5EE8106 /* MenuBarPlayer.swift in Sources */,
 				373DEB81E21E2ABA17514E00 /* Narrator.swift in Sources */,
@@ -1089,6 +1102,7 @@
 				7F2D21750BB48AFFFA466B81 /* ProOffer.swift in Sources */,
 				E94B7E59D5B46FB3B5538706 /* ProView.swift in Sources */,
 				8E75FC793BD18971D83EDBA2 /* SettingsPages.swift in Sources */,
+				31407060E314102C3DF49C09 /* SidebarBar.swift in Sources */,
 				CCC357F46E6C691799A5188A /* SignInScreen.swift in Sources */,
 				C5A43D757F591D5877D8B1FA /* Speaker.swift in Sources */,
 				79E669144557DF0527A5B485 /* SpeakerExtras.swift in Sources */,
@@ -1268,6 +1282,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = Kernel;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Kernel/KernelMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -1509,7 +1524,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = Kernel;
-				CODE_SIGN_ENTITLEMENTS = Kernel/KernelMac.entitlements;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Kernel/KernelMacDebug.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 202612230100;

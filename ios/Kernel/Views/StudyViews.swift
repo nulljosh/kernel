@@ -16,7 +16,7 @@ struct KeyIdeas: View {
                     }
                     .selectionDisabled()
                 }
-                Button("One-page summary", systemImage: "doc.plaintext") { onePage = true }
+                Button("One-page summary", systemImage: "doc.plaintext") { onePage = true }.macRow().selectionDisabled()
             }
             .sheet(isPresented: $onePage) { OnePage(markdown: markdown) }
         }
@@ -56,11 +56,11 @@ struct ChapterEnd: View {
         let chs = parseChapters(store.summaryMarkdown(for: slug))
         let text = chs.indices.contains(ch) ? chs[ch].text : ""
         let book = store.summary(for: slug)?.full == true   // recaps and quizzes are made for summaries
-        let lines = book ? [] : Study.recap(text), qs = book ? [] : Study.quiz(text, book: store.summaryMarkdown(for: slug))
+        let lines = book || !Study.takeaways(text).isEmpty ? [] : Study.recap(text), qs = book ? [] : Study.quiz(text, book: store.summaryMarkdown(for: slug))
         VStack(alignment: .leading, spacing: 12) {
             if !lines.isEmpty || !qs.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("In short").font(.kernel(.caption, weight: .medium)).textCase(.uppercase).foregroundStyle(.secondary)
+                    if !lines.isEmpty { Text("In short").font(.kernel(.caption, weight: .medium)).textCase(.uppercase).foregroundStyle(.secondary) }
                     ForEach(lines, id: \.self) { Text($0).font(.kernel(.body)) }
                     if !qs.isEmpty && !quizzing { Button("Quiz me") { quizzing = true }.buttonStyle(.bordered).padding(.top, 4) }
                     if quizzing {
@@ -70,9 +70,9 @@ struct ChapterEnd: View {
                         }
                     }
                 }
-                .padding(16)
+                .padding(lines.isEmpty && !quizzing ? 10 : 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .background(.quaternary.opacity(lines.isEmpty && !quizzing ? 0 : 0.5), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             }
             ChapterNote(store: store, slug: slug, ch: ch)
         }

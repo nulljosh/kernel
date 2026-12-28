@@ -258,15 +258,17 @@ final class DataStore {
     func saveListen(_ state: ListenState, for slug: String) async -> [ListenState.Mark] {
         var state = state
         let local = state.marks ?? []
-        guard let id = summary(for: slug)?.rowID else { return local }
+        guard let entry = summary(for: slug), let id = entry.rowID else { return local }
+        let base = entry.listen?.marks ?? []   // read before the fetch: another save can land while it is out
         struct Row: Decodable { let listen: ListenState? }
         if let data = try? await API.call("GET", "/rest/bookrank_summaries?id=eq.\(id)&select=listen"),
            let row = try? JSONDecoder().decode([Row].self, from: data).first {
-            let base = summary(for: slug)?.listen?.marks ?? []
             state.marks = ListenState.merge(base: base, local: local, server: row.listen?.marks ?? [])
         }
         guard let i = summaryIndex.firstIndex(where: { $0.slug == slug }) else { return state.marks ?? local }
         summaryIndex[i].listen = state
+        // The player takes the merged list in the same step, keeping any highlight changed since this save began.
+        if Speaker.shared.slug == slug { Speaker.shared.rebase(from: local, to: state.marks ?? []) }
         writeCache()
         if let json = try? JSONSerialization.jsonObject(with: JSONEncoder().encode(state)) { _ = try? await patch(id, ["listen": json]) }
         return state.marks ?? local

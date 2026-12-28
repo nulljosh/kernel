@@ -54,7 +54,7 @@ struct ContinueCard: View {
                 Text("Continue").font(.kernel(.footnote, weight: .semibold)).foregroundStyle(amber)
                 Text(entry.title).font(.kernel(.headline)).lineLimit(2)
                 Text("Chapter \(ch + 1) of \(max(chapters.count, 1)) · \(duration(left)) left").font(.kernel(.footnote)).foregroundStyle(.secondary)
-                ProgressView(value: Double(ch), total: Double(max(chapters.count, 1))).tint(amber).padding(.top, 4)
+                ProgressView(value: Double(ch), total: Double(max(chapters.count, 1))).tint(amber).frame(maxWidth: 480).padding(.top, 4)
             }
         }
         .padding(.vertical, 8)
@@ -155,8 +155,8 @@ struct BookTile: View {
                 .overlay { GeometryReader { g in Thumb(url: store.cover(for: entry), width: g.size.width, title: entry.title) } }
                 .overlay { RoundedRectangle(cornerRadius: 3).strokeBorder(.primary.opacity(0.08), lineWidth: 1) }   // a white cover on a white page
                 .shadow(color: .black.opacity(0.16), radius: 5, y: 3)
+                .overlay(alignment: .bottom) { if entry.started { BookProgress(entry: entry).padding(8).background(.regularMaterial) } }   // on the cover, so titles line up
                 .padding(.bottom, 6)
-            if entry.started { BookProgress(entry: entry).padding(.bottom, 2) }
             Text(entry.title).font(.kernel(.footnote, weight: .semibold)).lineLimit(2).multilineTextAlignment(.leading)
             BookLine(entry: entry).labelStyle(TightLabel()).font(.kernel(.caption)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
         }
@@ -195,16 +195,16 @@ struct SummaryRow: View {
     }
 }
 
-/// Covers three across, a list row at a time, so a shelf of hundreds only builds what is on screen.
-// ponytail: three across at every width; count columns from the width if the sidebar ever gets wide
+/// Covers three across (the Mac counts them from its window), a list row at a time, so a shelf of hundreds only builds what is on screen.
 struct CoverGrid: View {
     let books: [SummaryEntry]
     let store: DataStore
+    var across = 3
     let open: (String) -> Void
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
-        let n = type.isAccessibilitySize ? 2 : 3
+        let n = type.isAccessibilitySize ? 2 : across
         ForEach(Array(stride(from: 0, to: books.count, by: n)), id: \.self) { i in
             HStack(alignment: .top, spacing: 16) {
                 ForEach(i..<(i + n), id: \.self) { k in
@@ -215,5 +215,16 @@ struct CoverGrid: View {
             }
             .padding(.vertical, 4).listRowSeparator(.hidden)
         }
+    }
+}
+
+/// iPad: a row that opens its book beside the list, tinted while that book is open.
+struct PickRow<Row: View>: View {
+    let slug: String
+    @Binding var picked: String?
+    @ViewBuilder let row: Row
+    var body: some View {
+        Button { picked = slug } label: { row.frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }.buttonStyle(.plain)
+            .listRowBackground(slug == picked ? amber.opacity(0.14) : Color.clear).accessibilityAddTraits(slug == picked ? .isSelected : [])
     }
 }

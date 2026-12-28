@@ -2,7 +2,7 @@ import SwiftUI
 import Charts
 import UniformTypeIdentifiers
 
-/// Your reading in numbers, on Home and at the foot of the Mac's sidebar: the same counts as readingStats in goal.js,
+/// Your reading in numbers, on Home: the same counts as readingStats in goal.js,
 /// plus, with Goodreads signed in, the books you finished each year and your average rating.
 struct ReadingStats: View {
     let store: DataStore

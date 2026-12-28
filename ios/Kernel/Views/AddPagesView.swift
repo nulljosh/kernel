@@ -19,18 +19,19 @@ struct AddPagesView: View {
     @State private var ebook = false
     @State private var importing: String?
     @State private var kindleDone: String?
+    @State private var showPro = false
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    Button { ebook = true } label: { Label(importing ?? "Import a PDF or EPUB you own", systemImage: "doc.richtext") }.disabled(importing != nil)
+                    Button { ebook = true } label: { Label(importing ?? "Import a PDF or EPUB you own", systemImage: "doc.richtext") }.macRow().disabled(importing != nil)
                         .fileImporter(isPresented: $ebook, allowedContentTypes: [.pdf, .epub]) { r in   // its own view: two importers on one view clash
                             guard case .success(let url) = r else { return }
                             Task { await importBook(url) }
                         }
                     Toggle("Summarize it instead", isOn: $summarize)
-                    Button { kindle = true } label: { Label(importing ?? "Import Kindle or Readwise highlights", systemImage: "book.pages") }.disabled(importing != nil)
+                    Button { kindle = true } label: { Label(importing ?? "Import Kindle or Readwise highlights", systemImage: "book.pages") }.macRow().disabled(importing != nil)
                 } footer: {
                     kindleDone.map(Text.init(verbatim:)) ?? Text(summarize ? "A PDF or EPUB without DRM becomes a short summary of each chapter. Only the summaries are kept. For highlights, choose My Clippings.txt or a Readwise CSV export." : "A PDF or EPUB without DRM becomes an audiobook, read to you word for word. Only you can see it. For highlights, choose My Clippings.txt or a Readwise CSV export.")
                 }
@@ -66,13 +67,16 @@ struct AddPagesView: View {
                 }
             }
         }
+        .sheet(isPresented: $showPro) { ProView() }
     }
 
     private func importBook(_ url: URL) async {
         importing = "Reading \(url.lastPathComponent)…"; kindleDone = nil
         let short = summarize   // the toggle can move while a long book is read
         defer { importing = nil }
+        if short { guard await API.isPro() else { showPro = true; return } }
         do {
+            guard await store.hasRoom() else { throw ProOffer.Needed() }   // asked before a long read, not after it
             let ok = url.startAccessingSecurityScopedResource(); defer { if ok { url.stopAccessingSecurityScopedResource() } }
             var b = try await Task.detached(priority: .userInitiated) { try Ebook.markdown(url) }.value   // a scanned book takes a minute
             if short { b.markdown = try await Ebook.summarized(b.markdown) { i, n in importing = "Summarizing \(i) of \(n)…" } }
@@ -80,6 +84,8 @@ struct AddPagesView: View {
             importing = "Adding \(title)…"
             try await store.addBook(title: title, markdown: b.markdown, full: !short)
             kindleDone = "Added \(title)."; newTitle = ""   // the next file has a title of its own
+        } catch let e as ProOffer.Needed {
+            kindleDone = e.message; showPro = true
         } catch {
             kindleDone = (error as? Ebook.Failure)?.message ?? (error as? API.Failure)?.message ?? "Could not add that book."
         }
@@ -90,6 +96,8 @@ struct AddPagesView: View {
         do {
             try await store.addChapter(to: book.isEmpty ? nil : book, title: newTitle, chapter: chapter, text: text)
             dismiss()
+        } catch let e as ProOffer.Needed {
+            error = e.message; showPro = true
         } catch { self.error = (error as? API.Failure)?.message ?? "Could not save." }
     }
 }
@@ -106,6 +114,7 @@ extension DataStore {
             _ = try await API.call("PATCH", "/rest/bookrank_summaries?id=eq.\(id)", json: ["content": content])
         } else {
             guard slug == nil else { throw API.Failure(message: "That book cannot take new chapters here. Add them on the web.") }
+            guard await hasRoom() else { throw ProOffer.Needed() }
             let slug = title.lowercased().replacing(/[^a-z0-9]+/, with: "-").trimmingCharacters(in: CharacterSet(charactersIn: "-"))
             _ = try await API.call("POST", "/rest/bookrank_summaries", json: [
                 "slug": slug.isEmpty ? "untitled" : slug, "title": title, "content": "## \(chapter)\n\n\(body)\n",

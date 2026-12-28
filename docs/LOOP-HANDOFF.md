@@ -1,34 +1,29 @@
-# Kernel loop handoff (2026-12-21, evening)
+# Kernel loop handoff (2026-12-27, afternoon)
 
 ## What the loop is
 
-The loop works on Kernel itself: the open rows in `roadmap.md`, the 20.3.0 release, and the screenshots and trailer that go with it. Kernel reads whole books aloud now, word for word from a PDF or EPUB, and summaries are the second choice. Each step reports back in plain English.
+The loop works on Kernel itself: the open rows in `roadmap.md`, the missing book chapters in `docs/summary-gaps.md`, and what a release needs. Kernel reads whole books aloud, word for word from a PDF or EPUB, and summaries are the second choice. Each step reports back in plain English.
 
 ## Where things stand
 
-- Kernel 20.3.0 is built and committed on the branch `audiobook` (latest commit 90384db). PR 161 is open against main, not merged.
-- Not shipped. iOS 20.3.0 is PREPARE_FOR_SUBMISSION in App Store Connect and not submitted. Its English, Spanish and German description and keywords are saved, with a new animated header and search video attached. The new subtitle "PDF & EPUB to Audiobook" no longer has to wait: Mac 20.2.0 has cleared review.
-- iPhone and Mac 20.2.0 are both live, checked in App Store Connect on 2026-12-23.
-- TestFlight build 202612212302 has the Settings tab fix. It does not have the new Home, Library, splash or first run.
-- Goodreads sign-in used to jump to the Goodreads app. The fix is in the TestFlight build. Joshua has not confirmed a real sign-in yet.
-- UI test run 50987558552 on GitHub, branch `shots`, is queued. It has not passed.
-- The web landing is live. Its phone screenshots section is hidden until new shots exist.
-- Mac: Kernel Pro is hidden in 20.2.0 until Apple approves the two Pro products.
+- Kernel 20.3.0 went to App Review for iPhone, iPad and Mac on 2026-12-27 (build 202612271046). It is live on iPhone and iPad; the Mac still waits for review, with 20.2.0 live there. `asc versions list --app 6792376485` has the live status. The Mac version releases itself on approval.
+- The code is on main (PRs 209 and 210) and the website is deployed. PR 212 puts the new screens on the website, in the README and in the saved store sets.
+- The Mac and the iPad open on a full window of covers. A picked book moves the list to the side. Every screen on iPhone, iPad and Mac was looked at for this release; the `/ui` loop found nothing left to fix except three Settings labels on the Mac that sit a few points out of line.
+- The Linux Command Line is whole, from the author's free PDF. The other 14 incomplete books are in `docs/summary-gaps.md` (issue 146). No free legal copy turned up for 13 of them; *Spooky Canada* can be borrowed on archive.org. Joshua gets books from the library, the loop looks for free legal copies online.
+- GitHub often has no free Mac. A job that waits about 15 minutes is cancelled with "not acquired by Runner of type hosted". That is not a failure: `gh run rerun <id> --failed`.
+- Goodreads sign-in on a real account is still unconfirmed.
 
 ## Next, in order
 
-1. Read run 50987558552 with `gh run view`. Fix the failures and push `audiobook:shots` again until the run is green. Never force-push `shots` or cancel its runs.
-2. Make a TestFlight build with everything in it: Home, Library, splash, first run, Settings.
-3. Replace the landing phone and Mac shots in `web/screens`, unhide `#screens` and restore its nav link, re-render the trailer with `ad/trailer.py`, and deploy the web.
-4. Upload the new store screenshots, attach the build, run `asc validate`, and submit iOS 20.3.0. Joshua has already said to submit once this is done.
-5. Mac 20.3.0 and the new subtitle. Mac 20.2.0 is live, so review no longer holds this up.
-6. PR 161 green, then merge to main.
-7. Ingest the remaining photographed book chapters as they land. Track them in `roadmap.md` under "Ingested".
+1. Watch the Mac review. If Apple rejects it, read the message and fix that before sending it again.
+2. Ingest books and page photos as they land. Check each summary against its chapter and read it back from the server.
+3. Re-render the trailer with `ad/trailer.py`; it still shows the old look.
+4. 20.4.0: three free books, Pro for everything, Stripe on the web, RevenueCat (`roadmap.md`).
 
-Use the `asc` CLI, never the App Store Connect dashboard. Do not submit anything without Joshua's yes, except the iOS 20.3.0 submit he has already approved.
+Use the `asc` CLI, never the App Store Connect dashboard. Do not submit anything without Joshua's yes. Summaries are private: never commit or publish anything from `summaries/`.
 
 ## Restart prompt
 
 ```
-/loop QA all the features in Kernel, /ui /mobbin until A+.
+/loop search for free legal copies of the incomplete books in docs/summary-gaps.md, ingest what lands, and watch the 20.3.0 review.
 ```

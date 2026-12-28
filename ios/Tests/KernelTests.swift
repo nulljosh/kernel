@@ -83,6 +83,13 @@ final class KernelTests: XCTestCase {
         XCTAssertEqual(Speaker.wordStart("one two three", 6), 4)
     }
 
+    /// A picked voice moves to its better download, matched by the name without the quality.
+    func testVoiceNameDropsTheQuality() {
+        XCTAssertEqual(["Samantha", "Samantha (Enhanced)", "Ava (Premium)"].map(Speaker.voiceName), ["Samantha", "Samantha", "Ava"])
+        let voices = Speaker.deviceVoices()
+        XCTAssertEqual(Set(voices.map { "\($0.language) \(Speaker.voiceName($0.name))" }).count, voices.count)   // one copy of each
+    }
+
     func testMarksMergeKeepsBothSidesAndHonoursRemovals() {
         typealias M = ListenState.Mark
         let base = [M(ch: 0, text: "a")], local = [M(ch: 0, text: "a"), M(ch: 1, text: "b")], server = [M(ch: 2, text: "c")]
@@ -101,6 +108,11 @@ final class KernelTests: XCTestCase {
         s.rebase(from: [a], to: [a, b])
         XCTAssertEqual(s.marks, [a, b])
         XCTAssertEqual(ListenState.merge(base: [a, b], local: s.marks, server: [a, b]), [a, b])
+        // A save sent with a and b comes back with d from another device, after c was marked here: all four stay.
+        let c = M(ch: 0, text: "c"), d = M(ch: 0, text: "d")
+        s.rebase(from: [], to: [c])
+        s.rebase(from: [a, b], to: [a, b, d])
+        XCTAssertEqual(s.marks, [a, b, c, d])
     }
 
     func testCatchUpLetsTheLaterPlaceWin() {
@@ -131,12 +143,15 @@ final class KernelTests: XCTestCase {
         XCTAssertEqual(kept("started"), ["A"]); XCTAssertEqual(kept("new"), ["C"]); XCTAssertEqual(kept("finished"), ["B", "D"]); XCTAssertEqual(kept("all").count, 4)
         XCTAssertEqual(Topics.filters(all).map { "\($0.tag) \($0.count)" }, ["all 4", "started 1", "new 1", "finished 2"])
         XCTAssertEqual(Topics.filters([fresh]).map(\.tag), ["all"])   // "Not started" would be the whole shelf, so it is not offered
+        var some = reading; some.notes = ["partial": "1", "missing": "Chapter 2: Two\n\n Chapter 3 "]
+        XCTAssertEqual(some.missing, ["Chapter 2: Two", "Chapter 3"]); some.notes?["partial"] = nil; XCTAssertEqual(some.missing, [])
         var gappy = reading; gappy.notes = ["partial": "1"]   // chapters missing: under Partly added, and still In progress
         XCTAssertEqual(Topics.filters([gappy, fresh]).map { "\($0.tag) \($0.count)" }, ["all 2", "started 1", "new 1", "partial 1"])
         XCTAssertEqual(all.sorted(by: "title").first?.title, "A")
         XCTAssertNil(reading.due)
         var dated = reading; dated.notes = ["due": "2027-01-05"]   // set on the web; the day, not the time
         XCTAssertEqual(Calendar.current.dateComponents([.month, .day], from: dated.due!).day, 5)
+        XCTAssertEqual(Topics.filters([dated, fresh]).map { "\($0.tag) \($0.count)" }, ["all 2", "started 1", "new 1", "due 1"])   // under Checked out
         let gr = ["How AI Thinks: A Guide", "Fiend"].map { DataStore.GoodreadsBook(title: $0, author: "", cover: nil, url: nil, readAt: nil, rating: nil) }
         XCTAssertEqual(DataStore.without(["How AI Thinks"], gr).map(\.title), ["Fiend"])
         XCTAssertEqual(DataStore.without([], gr).count, 2)
@@ -163,6 +178,11 @@ final class KernelTests: XCTestCase {
         XCTAssertEqual(books.first?.title, "The Book")
         XCTAssertEqual(books.first?.author, "Jane Doe")
         XCTAssertTrue(books.first?.lines.contains("A line worth keeping.") ?? false)
+    }
+
+    @MainActor func testFreePlanHoldsThreeBooks() {
+        XCTAssertTrue(DataStore.fits(2, pro: false)); XCTAssertFalse(DataStore.fits(3, pro: false))
+        XCTAssertFalse(DataStore.fits(40, pro: false)); XCTAssertTrue(DataStore.fits(40, pro: true))   // a bigger shelf stays, it just stops growing
     }
 
     func testDailyFiveIsStableForADay() {

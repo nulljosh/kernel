@@ -7,6 +7,7 @@ struct AskView: View {
     @State private var question = ""
     @State private var answer: String?
     @State private var asking = false
+    @State private var showPro = false
 
     var body: some View {
         NavigationStack {
@@ -37,12 +38,14 @@ struct AskView: View {
                 }
             }
         }
+        .sheet(isPresented: $showPro) { ProView() }
     }
 
     private func ask() async {
         let q = question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty, !asking else { return }
         asking = true; defer { asking = false }
+        guard await API.isPro() else { showPro = true; return }   // the question stays typed
         struct Out: Decodable { let answer: String?; let error: String? }
         do {
             let data = try await API.call("POST", "https://kernel.jaybulb.com/api/ask",

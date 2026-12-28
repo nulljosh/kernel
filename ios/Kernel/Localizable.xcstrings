@@ -3235,6 +3235,50 @@
         }
       }
     },
+    "As many books as you like, natural voices, summaries and Ask. Three books in the device voice are free.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autant de livres que vous voulez, des voix naturelles, des résumés et des questions sur un chapitre. Trois livres avec la voix de l'appareil sont gratuits."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los libros que quieras, voces naturales, resúmenes y preguntas sobre un capítulo. Tres libros con la voz del dispositivo son gratis."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So viele Bücher, wie du willst, natürliche Stimmen, Zusammenfassungen und Fragen zu einem Kapitel. Drei Bücher mit der Gerätestimme sind kostenlos."
+          }
+        }
+      }
+    },
+    "The free plan holds 3 books. Kernel Pro has no limit.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La version gratuite contient 3 livres. Kernel Pro est sans limite."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La versión gratuita admite 3 libros. Kernel Pro no tiene límite."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die kostenlose Version fasst 3 Bücher. Kernel Pro hat keine Grenze."
+          }
+        }
+      }
+    },
     "New book": {
       "localizations": {
         "fr": {
@@ -3957,6 +4001,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Teilweise hinzugefügt"
+          }
+        }
+      }
+    },
+    "Checked out": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empruntés"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En préstamo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgeliehen"
           }
         }
       }
@@ -7151,24 +7217,68 @@
         }
       }
     },
-    "Natural voices read your summaries. Reading, whole books and your device's own voice stay free.": {
+    "Missing chapters": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Des voix naturelles lisent vos résumés. La lecture, les livres entiers et la voix de votre appareil restent gratuits."
+            "value": "Chapitres manquants"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voces naturales leen tus resúmenes. La lectura, los libros enteros y la voz de tu dispositivo siguen siendo gratis."
+            "value": "Capítulos que faltan"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Natürliche Stimmen lesen deine Zusammenfassungen. Lesen, ganze Bücher und die Stimme deines Geräts bleiben kostenlos."
+            "value": "Fehlende Kapitel"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen …"
+          }
+        }
+      }
+    },
+    "Mark not finished": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquer comme non terminé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcar como no terminado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als nicht beendet markieren"
           }
         }
       }
