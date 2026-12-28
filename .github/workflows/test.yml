@@ -46,7 +46,7 @@ jobs:
     # screenshots and local walks use (17 Pro Max), so a narrower phone's toolbar does not change what they find.
     needs: changes
     if: needs.changes.outputs.app == 'true'
-    runs-on: macos-26
+    runs-on: macos-26-intel   # Intel: on 2026-12-28 jobs waited 90 minutes for an Apple silicon Mac and were cancelled unstarted
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
