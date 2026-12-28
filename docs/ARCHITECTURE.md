@@ -26,6 +26,7 @@ All of it is in `web/`, except the brand kit in `brand/`. `scripts/build-site.sh
 | `outbox.js` | Saves made offline, sent when the connection returns |
 | `search.js`, `meaning.js` | Search inside chapters; search by meaning over an on-device index |
 | `voices.js`, `card.js` | Narrator choice; highlight and year share cards |
+| `openvoice.js`, `openvoice-worker.js` | The open voice for whole books: Kokoro, run in the browser |
 | `kindle.js`, `epub.js`, `goodreads-export.js` | Imports: Kindle clippings and Readwise, EPUB, a Goodreads export CSV |
 | `i18n.js`, `i18n/` | French, Spanish and German for the fixed text, by the browser's language |
 | `public-profile.js` | Someone's public profile, and your switches for yours |
