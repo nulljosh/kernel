@@ -119,6 +119,7 @@ struct LibraryView: View {
             #endif
         }
         .sheet(isPresented: $showAddPages) { AddPagesView(store: store) }
+        .sheet(isPresented: Bindable(ProOffer.shared).waiting) { ProView() }
         .onAppear {
             if CommandLine.flag("UITEST_ACCOUNT") { showAccount = true }   // screenshots of the Account sheet
             if CommandLine.flag("UITEST_PLAYER") {   // screenshots of the player bar, silent

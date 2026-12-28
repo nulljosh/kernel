@@ -3235,24 +3235,46 @@
         }
       }
     },
-    "Natural voices for every chapter. Reading and the device voice stay free.": {
+    "No limit on books, plus chapter summaries, natural voices for them, and Ask a chapter. Three books in your device's voice are free.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Des voix naturelles pour chaque chapitre. La lecture et la voix de l'appareil restent gratuites."
+            "value": "Autant de livres que vous voulez, des résumés de chapitres lus par des voix naturelles, et des questions sur un chapitre. Trois livres avec la voix de votre appareil sont gratuits."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voces naturales para cada capítulo. La lectura y la voz del dispositivo siguen siendo gratis."
+            "value": "Libros sin límite, resúmenes de capítulos con voces naturales y preguntas sobre un capítulo. Tres libros con la voz de tu dispositivo son gratis."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Natürliche Stimmen für jedes Kapitel. Lesen und die Gerätestimme bleiben kostenlos."
+            "value": "Beliebig viele Bücher, Kapitelzusammenfassungen mit natürlichen Stimmen und Fragen zu einem Kapitel. Drei Bücher mit der Stimme deines Geräts sind kostenlos."
+          }
+        }
+      }
+    },
+    "Three books are free. Kernel Pro has no limit.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trois livres sont gratuits. Kernel Pro n'a pas de limite."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tres libros son gratis. Kernel Pro no tiene límite."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drei Bücher sind kostenlos. Kernel Pro hat keine Grenze."
           }
         }
       }

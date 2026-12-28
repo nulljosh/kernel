@@ -116,7 +116,19 @@ enum API {
         return nil
     }
 
-    /// The two Kernel Pro subscriptions: one group in App Store Connect, natural voices behind it.
+    /// When the app went free, the same cutoff as KERNEL_FREE_SINCE on the server.
+    private static let freeSince = try! Date("2026-12-23T08:00:00Z", strategy: .iso8601)
+
+    /// Kernel Pro: a live subscription, or a copy bought before the app went free. Apple's sandbox gives every
+    /// copy an old purchase date, so there only a subscription counts.
+    static func pro() async -> Bool {
+        if CommandLine.flag("UITEST_SNAPSHOT") { return true }   // screenshots: nothing is locked
+        if await subscription() != nil { return true }
+        guard case .verified(let app)? = try? await AppTransaction.shared, app.environment == .production else { return false }
+        return app.originalPurchaseDate < freeSince
+    }
+
+    /// The two Kernel Pro subscriptions: one group in App Store Connect.
     static let subIDs = ["com.heyitsmejosh.spine.pro.monthly", "com.heyitsmejosh.spine.pro.yearly"]
 
     /// Apple's signed proof of a live Kernel Pro subscription, or nil. The server checks it against

@@ -5,6 +5,7 @@ extension Inbox {
     /// paragraphs with a link back. Anything that cannot be saved yet (signed out, offline) waits for next time.
     @MainActor static func importAll(into store: DataStore) async {
         for item in take() {
+            do { try await store.needRoom() } catch { add(item); ProOffer.shared.askForRoom(); continue }   // kept until there is room
             var paras = item.text.isEmpty ? [] : item.text.components(separatedBy: "\n\n")
             if paras.isEmpty, let s = item.url, let u = URL(string: s),
                let (data, _) = try? await URLSession.shared.data(from: u), let html = String(data: data, encoding: .utf8) {

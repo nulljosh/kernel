@@ -231,6 +231,7 @@ struct ChapterView: View {
     var speaker = Speaker.shared
     @AppStorage("kernel.textSize") private var textSize = 1
     @State private var asking = false
+    @State private var showPro = false   // Ask is part of Kernel Pro
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -279,10 +280,11 @@ struct ChapterView: View {
         #endif
         .toolbar {
             if speaker.slug != "sample" && speaker.chapters.indices.contains(speaker.ch) {
-                Button("Ask", systemImage: "bubble.left.and.text.bubble.right") { asking = true }
+                Button("Ask", systemImage: "bubble.left.and.text.bubble.right") { Task { if await API.pro() { asking = true } else { showPro = true } } }
             }
             ListenControls()
         }
+        .sheet(isPresented: $showPro) { ProView() }
         .sheet(isPresented: $asking) { AskView(chapter: speaker.chapters[speaker.ch]).presentationDetents([.medium, .large]) }
         .task { if let jump { speaker.showNotes(index, at: jump) } else if speaker.ch != index { speaker.open(index) } }
     }

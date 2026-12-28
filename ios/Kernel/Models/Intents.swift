@@ -14,8 +14,11 @@ struct AddSummaryIntent: AppIntent {
         guard !body.isEmpty, !name.isEmpty else { return .result(dialog: "Give it a title and some text.") }
         let slug = name.lowercased().replacing(/[^a-z0-9]+/, with: "-").trimmingCharacters(in: CharacterSet(charactersIn: "-"))
         do {
+            try await DataStore.shared.needRoom()
             _ = try await API.call("POST", "/rest/bookrank_summaries", json: ["slug": slug.isEmpty ? "untitled" : slug, "title": name,
                                                                            "content": "## Summary\n\n\(body)\n", "updated_at": Date().formatted(.iso8601)])
+            await DataStore.shared.loadSummaries()   // so the next one is counted against the shelf as it is now
+        } catch is NeedsPro { return .result(dialog: "Three books are free. Kernel Pro has no limit.")
         } catch { return .result(dialog: "Sign in to Kernel first, then try again.") }
         return .result(dialog: "Saved \(name) to Kernel.")
     }

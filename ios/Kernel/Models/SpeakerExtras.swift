@@ -154,21 +154,43 @@ private struct Paper: ViewModifier {
 @MainActor @Observable final class ProOffer {
     static let shared = ProOffer()
     var show = false
+    /// The same offer over the library: something shared to Kernel is waiting for room.
+    var waiting = false
 
     /// At most once a day, so Listen never nags. The device voice keeps playing meanwhile.
-    func ask() {
-        let key = "kernel.proAsked", now = Date.now.timeIntervalSince1970
-        guard now - UserDefaults.standard.double(forKey: key) > 86_400 else { return }
+    func ask() { if due("kernel.proAsked") { show = true } }
+    func askForRoom() { if due("kernel.proAskedRoom") { waiting = true } }
+    private func due(_ key: String) -> Bool {
+        let now = Date.now.timeIntervalSince1970
+        guard now - UserDefaults.standard.double(forKey: key) > 86_400 else { return false }
         UserDefaults.standard.set(now, forKey: key)
-        show = true
+        return true
     }
 
-    /// A subscription just went through: close the offer and move this chapter to the natural voice.
+    /// A subscription just went through: close the offer, add what was waiting and move this chapter to the natural voice.
     func bought() {
-        show = false
+        show = false; waiting = false
+        Task { await Inbox.importAll(into: DataStore.shared) }
         // Setting natural re-plays the current line (its didSet), now with the subscription header.
         let s = Speaker.shared
         if s.playing { s.natural = s.natural }
+    }
+}
+
+/// Thrown when a new book would go past the free ones.
+struct NeedsPro: LocalizedError {
+    var errorDescription: String? { String(localized: "Three books are free. Kernel Pro has no limit.") }
+}
+
+extension DataStore {
+    static let freeBooks = 3
+    static func hasRoom(_ count: Int, pro: Bool) -> Bool { pro || count < freeBooks }
+
+    /// Asked before a new book is saved. Only adding is held back: whoever has more than three already keeps them all.
+    func needRoom() async throws {
+        if await API.pro() { return }
+        if summaryIndex.isEmpty { await loadSummaries() }   // a new device, or Siri with the app closed
+        guard Self.hasRoom(summaryIndex.count, pro: false) else { throw NeedsPro() }
     }
 }
 

@@ -1,7 +1,7 @@
 import StoreKit
 import SwiftUI
 
-/// Kernel Pro: natural voices. Reading, summaries and the device voice stay free. StoreKit draws the
+/// Kernel Pro: any number of books, natural voices, summaries and Ask. Three books in the device voice are free. StoreKit draws the
 /// plans, the trial line, Restore and the terms; the server checks Apple's signed proof of the purchase.
 struct ProView: View {
     @Environment(\.dismiss) private var dismiss
@@ -11,7 +11,7 @@ struct ProView: View {
             VStack(spacing: 10) {
                 Image(systemName: "waveform").font(.system(size: 44)).foregroundStyle(amber).accessibilityHidden(true)
                 Text("Kernel Pro").font(.kernel(.largeTitle, weight: .bold))
-                Text("Natural voices for every chapter. Reading and the device voice stay free.")
+                Text("No limit on books, plus chapter summaries, natural voices for them, and Ask a chapter. Three books in your device's voice are free.")
                     .multilineTextAlignment(.center).foregroundStyle(.secondary)
             }
             .padding(.top, 24).padding(.horizontal, 24)

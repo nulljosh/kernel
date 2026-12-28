@@ -19,12 +19,13 @@ struct AddPagesView: View {
     @State private var ebook = false
     @State private var importing: String?
     @State private var kindleDone: String?
+    @State private var showPro = false
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    Button { ebook = true } label: { Label(importing ?? "Import a PDF or EPUB you own", systemImage: "doc.richtext") }.macRow().disabled(importing != nil)
+                    Button { Task { await pickBook() } } label: { Label(importing ?? "Import a PDF or EPUB you own", systemImage: "doc.richtext") }.macRow().disabled(importing != nil)
                         .fileImporter(isPresented: $ebook, allowedContentTypes: [.pdf, .epub]) { r in   // its own view: two importers on one view clash
                             guard case .success(let url) = r else { return }
                             Task { await importBook(url) }
@@ -66,6 +67,13 @@ struct AddPagesView: View {
                 }
             }
         }
+        .sheet(isPresented: $showPro) { ProView() }
+    }
+
+    /// Summaries are Pro, and so is a fourth book: say so before a file is picked, not after a long book is read.
+    private func pickBook() async {
+        if summarize { if await API.pro() { ebook = true } else { showPro = true }; return }
+        do { try await store.needRoom(); ebook = true } catch { showPro = true }
     }
 
     private func importBook(_ url: URL) async {
@@ -80,8 +88,9 @@ struct AddPagesView: View {
             importing = "Adding \(title)…"
             try await store.addBook(title: title, markdown: b.markdown, full: !short)
             kindleDone = "Added \(title)."; newTitle = ""   // the next file has a title of its own
+        } catch is NeedsPro { showPro = true
         } catch {
-            kindleDone = (error as? Ebook.Failure)?.message ?? (error as? API.Failure)?.message ?? "Could not add that book."
+            kindleDone =(error as? Ebook.Failure)?.message ?? (error as? API.Failure)?.message ?? "Could not add that book."
         }
     }
 
@@ -90,6 +99,7 @@ struct AddPagesView: View {
         do {
             try await store.addChapter(to: book.isEmpty ? nil : book, title: newTitle, chapter: chapter, text: text)
             dismiss()
+        } catch is NeedsPro { showPro = true
         } catch { self.error = (error as? API.Failure)?.message ?? "Could not save." }
     }
 }
@@ -106,6 +116,7 @@ extension DataStore {
             _ = try await API.call("PATCH", "/rest/bookrank_summaries?id=eq.\(id)", json: ["content": content])
         } else {
             guard slug == nil else { throw API.Failure(message: "That book cannot take new chapters here. Add them on the web.") }
+            try await needRoom()
             let slug = title.lowercased().replacing(/[^a-z0-9]+/, with: "-").trimmingCharacters(in: CharacterSet(charactersIn: "-"))
             _ = try await API.call("POST", "/rest/bookrank_summaries", json: [
                 "slug": slug.isEmpty ? "untitled" : slug, "title": title, "content": "## \(chapter)\n\n\(body)\n",
