@@ -90,7 +90,7 @@ struct AddPagesView: View {
             kindleDone = "Added \(title)."; newTitle = ""   // the next file has a title of its own
         } catch is NeedsPro { showPro = true
         } catch {
-            kindleDone =(error as? Ebook.Failure)?.message ?? (error as? API.Failure)?.message ?? "Could not add that book."
+            kindleDone = (error as? Ebook.Failure)?.message ?? (error as? API.Failure)?.message ?? "Could not add that book."
         }
     }
 
