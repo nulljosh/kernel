@@ -103,6 +103,7 @@ The web numbers come from a headless walk with mocked data; the iPhone ones from
 | `src/lib/quota.js` | The hourly cap per person on every model and Goodreads route |
 | `functions/api/goodreads.js` | The public Currently Reading box; everything else needs the sign-in on the device |
 | `functions/api/apple.js` | Checks StoreKit's AppTransaction (`X-Kernel-Receipt`) to prove an app was bought |
+| `functions/api/revenuecat.js` | Files an app's subscription under the account at RevenueCat, so the web has Pro too. Off until `REVENUECAT_APPLE_KEY` and `REVENUECAT_SECRET_KEY` are both set |
 | `functions/api/pay.js`, `functions/api/stripe-webhook.js` | The $1 web unlock and the webhook that flags the account |
 | `functions/api/usage.js` | How much voice you and the app have used |
 | `functions/api/[[route]].js`, `functions/mcp.js`, `src/lib/tools.js` | The public read-only /api and /mcp over `books.json` |

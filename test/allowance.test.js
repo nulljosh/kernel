@@ -2,6 +2,7 @@
 // Apple chain in fixtures, a KV that lists with metadata in pages, and ElevenLabs and Aura faked.
 import { speak, proCaps, planOf, charge } from '../functions/api/speak.js';
 import { onRequest as usage } from '../functions/api/usage.js';
+import { onRequestPost as forget } from '../functions/api/forget.js';
 import { subProof } from '../functions/api/apple.js';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -148,6 +149,51 @@ test('people without a subscription stay on the shared pool and its caps', async
   assert.equal((await w.say('ann', await proof('1'))).status, 200);   // and can't touch a subscriber's
   assert.ok(![...w.m.keys()].some(k => k.startsWith('plan:early')));
   assert.equal((await w.left('early')).caps.day, 8000);
+});
+
+// RevenueCat faked: it files what the app sends and answers with the `pro` entitlement.
+function cat(w, ends = +NOW + 40 * day) {
+  const c = { calls: [], who: new Set(), ends }, next = globalThis.fetch;
+  globalThis.fetch = async (url, o = {}) => {
+    if (!String(url).startsWith('https://api.revenuecat.com/')) return next(url, o);
+    const method = o.method || 'GET', id = String(url).split('/').pop(), key = new Headers(o.headers).get('authorization');
+    c.calls.push(`${method} ${key}`);
+    if (method === 'POST') { c.who.add(JSON.parse(o.body).app_user_id); return Response.json({}); }
+    if (method === 'DELETE') { c.who.delete(id); return Response.json({}); }
+    const product_identifier = 'com.heyitsmejosh.spine.pro.monthly';
+    return Response.json({ subscriber: { entitlements: c.who.has(id) ? { pro: { expires_date: new Date(c.ends).toISOString(), product_identifier } } : {}, subscriptions: { [product_identifier]: { period_type: 'normal' } } } });
+  };
+  return c;
+}
+const RC = { REVENUECAT_APPLE_KEY: 'pub', REVENUECAT_SECRET_KEY: 'sec' };
+
+test('Pro bought in an app opens the web on the same account, on one count', async () => {
+  const w = world({ ...RC, TTS_PRO_CHARS: '300' }), c = cat(w), a = await proof('1');
+  assert.equal((await w.say('ann', null)).status, 402);
+  assert.equal(c.calls.length, 0);   // an account that never subscribed is not sent
+  assert.equal((await w.say('ann', a)).status, 200);
+  assert.equal((await w.say('ann', a)).status, 200);
+  assert.deepEqual(c.calls, ['POST Bearer pub']);   // filed once, not on every line
+  assert.equal((await w.say('ann', null)).status, 200);
+  assert.equal((await w.say('ann', null)).status, 429);
+  assert.equal((await w.say('bob', null)).status, 402);
+  c.ends = +NOW - 1;
+  assert.equal((await w.say('ann', null)).status, 402);   // lapsed
+});
+
+test('deleting the account deletes it at RevenueCat too', async () => {
+  const w = world(RC), c = cat(w);
+  await w.say('ann', await proof('1'));
+  await forget({ request: new Request('https://k/api/forget', { method: 'POST', headers: { authorization: 'Bearer ann' } }), env: { ...w.env, TTS_KV: { ...w.kv, delete: async k => w.m.delete(k) } } });
+  assert.equal(c.calls.at(-1), 'DELETE Bearer sec');
+  assert.ok(!c.who.has('ann') && !w.m.has('rc:ann'));
+});
+
+test('RevenueCat is never called until both keys are set', async () => {
+  const w = world({ REVENUECAT_APPLE_KEY: 'pub' }), c = cat(w);
+  assert.equal((await w.say('ann', await proof('1'))).status, 200);
+  assert.equal((await w.say('ann', null)).status, 402);
+  assert.equal(c.calls.length, 0);
 });
 
 test("Apple's sandbox gets natural voices from the shared pool", async () => {

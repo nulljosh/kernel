@@ -19,6 +19,7 @@
 // TTS_AURA_VOICE (default thalia), TTS_AURA_MONTHLY_CHARS (default 2000000), TTS_AURA_DAILY_CHARS (default 60000).
 import { isSignedIn, isShared } from "./narrate.js";
 import { appProof, subProof } from "./apple.js";
+import { link, linkedPlan } from "./revenuecat.js";
 
 const API = "https://api.jaybulb.com";
 const BUNDLE = "com.heyitsmejosh.spine";
@@ -41,8 +42,10 @@ export async function speak({ request, env }, { prove = subProof, now = new Date
 
   const uid = token ? null : await userOf(auth, request.headers.get("apikey"));
   const proof = request.headers.get("x-kernel-sub");
-  const sub = !token && proof ? await prove(proof, { bundleId: BUNDLE }) : null, plan = await planOf(sub);
-  if (env.STRIPE_PAYMENT_LINK && !token && !sub && !(await boughtApp(request, auth, env) || (uid && env.TTS_KV && await env.TTS_KV.get(`paid:${uid}`)))) {
+  const sub = !token && proof ? await prove(proof, { bundleId: BUNDLE }) : null;
+  const plan = sub || !uid ? await planOf(sub) : await linkedPlan(env, uid, now);   // no proof: the account may have Pro from an app
+  if (sub && plan && uid) await link(env, uid, plan, proof);
+  if (env.STRIPE_PAYMENT_LINK && !token && !sub && !plan && !(await boughtApp(request, auth, env) || (uid && env.TTS_KV && await env.TTS_KV.get(`paid:${uid}`)))) {
     return json({ error: "Natural voices are $1.", pay: true }, 402);
   }
 
@@ -62,7 +65,7 @@ export async function speak({ request, env }, { prove = subProof, now = new Date
     if (hit) return hit;
     const no = await charge(env.TTS_KV, plan, text.length, proCaps(env), now);
     if (no) return json({ error: `${PRO_STOPS[no]} Using the device voice.` }, 429);
-    if (uid) await remember(env.TTS_KV, uid, plan);
+    if (sub && uid) await remember(env.TTS_KV, uid, plan);
   }
 
   const who = token ? `t:${token.slice(0, 12)}` : `u:${uid || "x"}`;
