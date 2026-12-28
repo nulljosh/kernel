@@ -1,9 +1,9 @@
-// GET -> { paid, manage? } for the signed-in account. POST -> { url } of a Stripe page: the Kernel Pro
+// GET -> { paid, pro?, manage? } for the signed-in account; `pro` only while the web sells Kernel Pro. POST -> { url } of a Stripe page: the Kernel Pro
 // subscription when it is set up, else the $1 Payment Link that unlocks natural voices on the web. An account
 // that already has a subscription gets Stripe's customer portal instead, so it is never charged twice.
 // The webhook records what was bought.
 // Env: STRIPE_PAYMENT_LINK, STRIPE_PRO_LINK, STRIPE_PORTAL_LINK, TTS_KV (binding).
-import { userOf, webPlan, proLink } from "./speak.js";
+import { userOf, webPlan, proLink, hasPro } from "./speak.js";
 
 export async function onRequest({ request, env }) {
   const uid = await userOf(request.headers.get("authorization") || "");
@@ -13,7 +13,7 @@ export async function onRequest({ request, env }) {
   const status = id && JSON.parse(await kv.get(`stripesub:${id}`) || "null")?.status;
   // A subscription that is not over yet, including one with a failed payment.
   const manage = id && !["canceled", "incomplete_expired"].includes(status) ? env.STRIPE_PORTAL_LINK : undefined;
-  if (request.method === "GET") return json({ paid: !!(kv && (await kv.get(`paid:${uid}`) || await webPlan(kv, uid, new Date()))), manage });
+  if (request.method === "GET") return json({ paid: !!(kv && (await kv.get(`paid:${uid}`) || await webPlan(kv, uid, new Date()))), pro: proLink(env) ? await hasPro(env, uid) : undefined, manage });
   if (request.method !== "POST") return json({ error: "GET or POST" }, 405);
   if (manage) return json({ url: manage });
   const link = proLink(env) || env.STRIPE_PAYMENT_LINK;

@@ -1,6 +1,6 @@
 // Kernel Pro on the web: the Stripe webhook's events, and what they open.
 import { onRequest as hook } from '../functions/api/stripe-webhook.js';
-import { webPlan, proLink } from '../functions/api/speak.js';
+import { webPlan, proLink, needsPro } from '../functions/api/speak.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -38,6 +38,17 @@ test('it ends when cancelled or run out, and late events do not bring it back', 
   await w.send('customer.subscription.deleted', sub('canceled'), 200);
   await w.send('customer.subscription.updated', sub('active'), 150);
   assert.equal(await webPlan(w.kv, 'ann', NOW), null);
+});
+
+test('summaries and Ask need Pro on the web once it is sold, and never stop the apps', async () => {
+  const w = world(), env = { TTS_KV: w.kv, STRIPE_PRO_LINK: 'x', STRIPE_PORTAL_LINK: 'y' };
+  const web = new Request('https://k/api/ask', { method: 'POST', headers: { origin: 'https://k' } }), app = new Request('https://k/api/ask', { method: 'POST' });
+  assert.equal(await needsPro(web, { TTS_KV: w.kv }, 'ann', NOW), false);   // not sold yet
+  assert.equal(await needsPro(web, env, 'ann', NOW), true);
+  assert.equal(await needsPro(app, env, 'ann', NOW), false);
+  await w.send('customer.subscription.created', sub('active'));
+  await w.send('checkout.session.completed', checkout);
+  assert.equal(await needsPro(web, env, 'ann', NOW), false);
 });
 
 test('no subscription is sold without a way to cancel it', () => {

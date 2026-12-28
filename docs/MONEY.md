@@ -8,7 +8,7 @@ Free on iPhone, iPad and Mac since 2026-12-21 (ASC 6792376485), with Kernel Pro 
 
 A web subscription is built but off. To switch it on: make a Stripe subscription Payment Link matching the Apple plans, turn on the customer portal, set `STRIPE_PRO_LINK` and `STRIPE_PORTAL_LINK` on the Pages project, send the webhook `checkout.session.completed` and `customer.subscription.created`, `updated` and `deleted`, and update the privacy policy, which still describes only the $1. Past $1 buyers keep their voices.
 
-From 20.4.0 the apps hold three books for free, in the device voice. Pro is unlimited books, natural voices, summaries and Ask. Books already on a shelf stay, and a copy bought before the cutoff counts as Pro (`API.isPro`). The web has no such limit until it sells Pro.
+From 20.4.0 the apps hold three books for free, in the device voice. Pro is unlimited books, natural voices, summaries and Ask. Books already on a shelf stay, and a copy bought before the cutoff counts as Pro (`API.isPro`). The web has the same limits, off until it sells Pro: setting `STRIPE_PRO_LINK` and `STRIPE_PORTAL_LINK` turns them on, for $1 buyers too, who keep their voices. Set `REVENUECAT_KEY` first, or people who subscribed in an app count as free on the web. A copy bought before the cutoff can't be seen from the web, so it counts as free there.
 
 ## What is actually sold
 

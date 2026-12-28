@@ -3,7 +3,7 @@
 // only, and metered in KV like the voices (per account per day, the whole app per month), so it
 // cannot become a free unmetered model proxy.
 import { tooMany, slowDown } from "../../src/lib/quota.js";
-import { userOf, spend } from "./speak.js";
+import { userOf, spend, needsPro } from "./speak.js";
 
 const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const MAX_CHARS = 12000;
@@ -13,6 +13,7 @@ export async function onRequest({ request, env }) {
   if (request.method !== "POST") return json({ error: "POST only" }, 405);
   const uid = await userOf(request.headers.get("authorization") || "");
   if (!uid) return json({ error: "Sign in required." }, 401);
+  if (await needsPro(request, env, uid)) return json({ error: "Ask a chapter needs Kernel Pro.", pro: true }, 402);
   const body = await request.json().catch(() => ({}));
   const question = String(body.question || "").trim().slice(0, 500);
   const { text, part } = excerpt(String(body.text || "").trim().slice(0, 1.9e6), question);
