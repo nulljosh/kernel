@@ -37,7 +37,7 @@ final class TabWalk: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'All books'")).firstMatch.tap()
         app.tabBars.buttons["Home"].tap()
         app.buttons["Keep listening"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["Mark finished"].firstMatch.waitForExistence(timeout: 10), "Keep listening should open the book")
+        XCTAssertTrue(app.buttons["More"].firstMatch.waitForExistence(timeout: 10), "Keep listening should open the book")
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["Keep listening"].firstMatch.waitForExistence(timeout: 5))
     }

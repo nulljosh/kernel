@@ -1,7 +1,7 @@
-## Next: 20.2.0 in the stores
+## Next: 20.3.0 through review
 The major stays at 20. One version per App Store submission, no tags in between (see CLAUDE.md).
 
-- [ ] 20.3.0, the audiobook release: built and committed on the branch `audiobook` (PR 161, open, not merged). Not shipped. iOS 20.3.0 is PREPARE_FOR_SUBMISSION in App Store Connect, not submitted; its English, Spanish and German description and keywords are saved, with a new animated header and search video. Subtitle "PDF & EPUB to Audiobook" no longer has to wait: Mac 20.2.0 is live. TestFlight 202612212302 has the Settings tab fix but not the new Home, Library, splash or first run. The full UI test run 50987558552 on branch `shots` has not passed. Goodreads sign-in no longer jumps to the Goodreads app in that build; Joshua has not confirmed a real sign-in yet.
+- [ ] 20.3.0, the audiobook release: submitted for iPhone, iPad and Mac on 2026-12-27, waiting for review (build 202612271046). It goes live by itself once Apple approves it.
 - [ ] A better voice for whole books. The device voice is free and offline but plain until you download a better one. Try an open voice model that runs on the phone before paying for a hosted one. Built for 20.3.0: the apps switch to a better copy of the voice you picked once it is downloaded. Built on the web: an open voice model (Kokoro) that runs in the browser, picked from the voice list of a whole book. Open: hear it on a real phone and check it keeps up, then the same model in the apps (issue 163).
 - [ ] A PDF with no outline is cut every ten pages. Find its chapter headings instead.
 
@@ -20,8 +20,18 @@ Against Audible, Apple Books, Speechify, ElevenReader, Libby, BookPlayer, Bound 
 
 Built rows are in `docs/roadmap-19.md`, `docs/roadmap-20.md` and `docs/roadmap-rows-built.md`.
 
+## Left from 20.3.0
+- [ ] Goodreads sign-in on a real account is still unconfirmed, iPhone and Mac.
+- [ ] The trailer still shows the old look. Re-render it with `ad/trailer.py` from the new screens.
+- [ ] Product Hunt: the pinned first comment still says Bookrank. New words are in `launch/producthunt.md`. The page itself is current.
+
+## 20.4.0: free and Pro (Joshua, 2026-12-21)
+- [ ] Supabase out of `functions/api/speak.js` and `narrate.js` (Joshua, 2026-12-21; the folder is gone). It is the only way builds up to 1.2.1, which people paid for, get natural voices, so confirm nobody still runs one first. Then clear the last comments and docs, and retire the old project.
+- [ ] Free is 3 books in the device voice, with highlights, notes, search, Goodreads, sync and export. Pro is unlimited everything: books, natural voices, summaries, Ask a chapter. Whoever already has more than 3 books keeps them.
+- [ ] Apple's payment in the apps (the Mac needs Pro too), a matching Stripe subscription on the web instead of the $1 unlock.
+- [ ] RevenueCat, so one account has Pro everywhere. The account, Apple key, both plans and the `pro` entitlement are set up (project 292c1cce); the app does not use it yet. The privacy label and policy have to name it.
+
 ## Open outside the table
-- [ ] 20.3.0 release, in order (full steps in `docs/LOOP-HANDOFF.md`): a green UI run on `shots`, a TestFlight build with everything, landing phone and Mac shots, store screenshots and iOS submit (20.2.0 is live on iPhone and iPad; 20.3.0 is not sent yet, checked in App Store Connect on 2026-12-23), Mac (20.2.0 is live on Mac, checked in App Store Connect on 2026-12-23), PR 161 merged to main.
 - [ ] Missing chapters, book by book, are in [docs/summary-gaps.md](docs/summary-gaps.md). Each needs its PDF or EPUB (issue 146).
 - [ ] (blocked: App Review, 20.0.1 iOS waiting and Mac in review 2026-11-01) French listing: Apple refused "Kernel" in fr-FR (taken). Use Noyau; the app info is locked while 19.0.0 is in review, so add it on the next version (`asc apps rename --locale fr-FR --name Noyau`).
 - [ ] Joshua's checks: Kernel's actions in the Shortcuts app (v35), Handoff between iPhone and Mac (v37), Spotlight results (v40), the signed-in Mac walk, Listen on a real phone with the screen locked, Goodreads in iOS dark mode, two devices merging highlights.

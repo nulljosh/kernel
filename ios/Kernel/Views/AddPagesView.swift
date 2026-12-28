@@ -24,13 +24,13 @@ struct AddPagesView: View {
         NavigationStack {
             Form {
                 Section {
-                    Button { ebook = true } label: { Label(importing ?? "Import a PDF or EPUB you own", systemImage: "doc.richtext") }.disabled(importing != nil)
+                    Button { ebook = true } label: { Label(importing ?? "Import a PDF or EPUB you own", systemImage: "doc.richtext") }.macRow().disabled(importing != nil)
                         .fileImporter(isPresented: $ebook, allowedContentTypes: [.pdf, .epub]) { r in   // its own view: two importers on one view clash
                             guard case .success(let url) = r else { return }
                             Task { await importBook(url) }
                         }
                     Toggle("Summarize it instead", isOn: $summarize)
-                    Button { kindle = true } label: { Label(importing ?? "Import Kindle or Readwise highlights", systemImage: "book.pages") }.disabled(importing != nil)
+                    Button { kindle = true } label: { Label(importing ?? "Import Kindle or Readwise highlights", systemImage: "book.pages") }.macRow().disabled(importing != nil)
                 } footer: {
                     kindleDone.map(Text.init(verbatim:)) ?? Text(summarize ? "A PDF or EPUB without DRM becomes a short summary of each chapter. Only the summaries are kept. For highlights, choose My Clippings.txt or a Readwise CSV export." : "A PDF or EPUB without DRM becomes an audiobook, read to you word for word. Only you can see it. For highlights, choose My Clippings.txt or a Readwise CSV export.")
                 }
