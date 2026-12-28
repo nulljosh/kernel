@@ -1,18 +1,22 @@
 {
   "en-US": {
     "shared": "- Kernel now reads you the book itself. Add a PDF or EPUB you own and it becomes an audiobook, word for word\n- Each word lights up as you hear it, and your place is kept\n- Want the short version? Summarize it instead\n- A new icon",
-    "ios": "- Play, pause and skip from the lock screen and your headphones\n- A new Home: your book, one button to keep listening, and shelves of covers\n- A shorter Settings, and signing in to Goodreads stays in Kernel"
+    "ios": "- Play, pause and skip from the lock screen and your headphones\n- On iPhone, a new Home: your book, one button to keep listening, and shelves of covers\n- On iPad, your covers fill the screen until you pick a book\n- A shorter Settings, and signing in to Goodreads stays in Kernel",
+    "mac": "- Opens on a full window of your covers, and a book's buttons are in one menu\n- Kernel Pro is now on the Mac, with natural voices\n- Key ideas shows a book's ideas again, not its chapters\n- Button labels stay readable when the window is behind another"
   },
   "es-ES": {
     "shared": "- Kernel ahora te lee el libro entero. Añade un PDF o EPUB tuyo y se convierte en audiolibro, palabra por palabra\n- Cada palabra se ilumina al oírla y se guarda por dónde vas\n- ¿Prefieres la versión corta? Pide un resumen\n- Icono nuevo",
-    "ios": "- Reproduce, pausa y salta desde la pantalla bloqueada y los auriculares\n- Un Inicio nuevo: tu libro, un botón para seguir escuchando y estanterías de portadas\n- Ajustes más cortos, y el inicio de sesión en Goodreads se queda en Kernel"
+    "ios": "- Reproduce, pausa y salta desde la pantalla bloqueada y los auriculares\n- En el iPhone, un Inicio nuevo: tu libro, un botón para seguir escuchando y estanterías de portadas\n- En el iPad, tus portadas llenan la pantalla hasta que eliges un libro\n- Ajustes más cortos, y el inicio de sesión en Goodreads se queda en Kernel",
+    "mac": "- Se abre con tus portadas a ventana completa, y los botones de un libro están en un solo menú\n- Kernel Pro ya está en el Mac, con voces naturales\n- Ideas clave vuelve a mostrar las ideas del libro, no sus capítulos\n- El texto de los botones se lee bien aunque la ventana esté detrás de otra"
   },
   "de-DE": {
     "shared": "- Kernel liest dir jetzt das Buch selbst vor. Füge ein eigenes PDF oder EPUB hinzu und es wird zum Hörbuch, Wort für Wort\n- Jedes Wort leuchtet auf, wenn du es hörst, und deine Stelle bleibt gespeichert\n- Lieber kurz? Lass es zusammenfassen\n- Ein neues Symbol",
-    "ios": "- Abspielen, Pause und Springen vom Sperrbildschirm und Kopfhörer\n- Neuer Start: dein Buch, ein Knopf zum Weiterhören und Regale voller Cover\n- Kürzere Einstellungen, und die Goodreads-Anmeldung bleibt in Kernel"
+    "ios": "- Abspielen, Pause und Springen vom Sperrbildschirm und Kopfhörer\n- Auf dem iPhone ein neuer Start: dein Buch, ein Knopf zum Weiterhören und Regale voller Cover\n- Auf dem iPad füllen deine Cover den Bildschirm, bis du ein Buch wählst\n- Kürzere Einstellungen, und die Goodreads-Anmeldung bleibt in Kernel",
+    "mac": "- Startet mit deinen Covern im ganzen Fenster, und die Knöpfe eines Buchs stecken in einem Menü\n- Kernel Pro gibt es jetzt auf dem Mac, mit natürlichen Stimmen\n- Kernideen zeigt wieder die Ideen des Buchs, nicht die Kapitel\n- Die Schrift auf Knöpfen bleibt lesbar, wenn das Fenster hinter einem anderen liegt"
   },
   "fr-FR": {
     "shared": "- Kernel vous lit maintenant le livre lui-même. Ajoutez un PDF ou EPUB à vous et il devient un livre audio, mot pour mot\n- Chaque mot s'allume quand vous l'entendez, et votre place est gardée\n- Vous préférez la version courte ? Demandez un résumé\n- Une nouvelle icône",
-    "ios": "- Lecture, pause et saut depuis l'écran verrouillé et vos écouteurs\n- Un nouvel Accueil : votre livre, un bouton pour continuer et des étagères de couvertures\n- Des réglages plus courts, et la connexion à Goodreads reste dans Kernel"
+    "ios": "- Lecture, pause et saut depuis l'écran verrouillé et vos écouteurs\n- Sur iPhone, un nouvel Accueil : votre livre, un bouton pour continuer et des étagères de couvertures\n- Sur iPad, vos couvertures remplissent l'écran jusqu'à ce que vous choisissiez un livre\n- Des réglages plus courts, et la connexion à Goodreads reste dans Kernel",
+    "mac": "- S'ouvre sur vos couvertures en pleine fenêtre, et les boutons d'un livre sont dans un seul menu\n- Kernel Pro arrive sur le Mac, avec des voix naturelles\n- Idées clés montre de nouveau les idées du livre, pas ses chapitres\n- Le texte des boutons reste lisible quand la fenêtre est derrière une autre"
   }
 }

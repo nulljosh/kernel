@@ -23,6 +23,9 @@ struct ProView: View {
         .storeButton(.visible, for: .restorePurchases)
         .storeButton(.visible, for: .cancellation)
         .tint(amber)
+        #if os(macOS)
+        .frame(minWidth: 520, minHeight: 720)   // a Mac sheet takes its smallest size, and the buttons then covered the plans
+        #endif
         .onInAppPurchaseCompletion { _, result in
             if case .success(.success) = result { ProOffer.shared.bought(); dismiss() }
         }

@@ -194,6 +194,7 @@ final class PreviewScreenshot: XCTestCase {
         sleep(1)
         saveTo("highlight-chapter", XCUIScreen.main.screenshot())
         app.navigationBars.buttons.firstMatch.tap()
+        app.swipeUp()   // the highlights are under the chapters
         XCTAssertTrue(app.staticTexts["Highlights"].waitForExistence(timeout: 5), "the book page should list the highlight")
         sleep(1)
         saveTo("highlight-book", XCUIScreen.main.screenshot())
@@ -206,7 +207,9 @@ final class PreviewScreenshot: XCTestCase {
         app.launch()
         let book = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Data Science'")).firstMatch
         XCTAssertTrue(book.waitForExistence(timeout: 15)); book.tap()
-        XCTAssertTrue(app.buttons["Download"].firstMatch.waitForExistence(timeout: 10), "a summary should offer Download")
+        let more = app.buttons["More"].firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 10)); more.tap()
+        XCTAssertTrue(app.buttons["Download"].firstMatch.waitForExistence(timeout: 5), "a summary should offer Download")
         sleep(1)
         saveTo("offline-book", XCUIScreen.main.screenshot())
     }

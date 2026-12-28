@@ -6,7 +6,7 @@ const API = "https://api.jaybulb.com";
 
 /** Every TTS_KV key that belongs to this account: counters (`who` is `u:<uid>` in speak.js) and stored lines. */
 export async function forgetKeys(uid, rows, env, list) {
-  const keys = [`paid:${uid}`];
+  const keys = [`paid:${uid}`, `plan:${uid}`];   // a subscription's own count stays: it names no account, and clearing it would refill the plan
   for (const pre of ["d:", "um:", "aura:d:", "aura:um:"]) keys.push(...await list(`${pre}u:${uid}:`));
   const lines = new Set(rows.flatMap(r => Object.values(r.listen?.chapters || {}).flat().map(l => String(l?.line || "").trim().slice(0, 600))).filter(Boolean));
   const voices = [env.TTS_VOICE_A || DEFAULTS.A, env.TTS_VOICE_B || DEFAULTS.B], models = [...new Set([pickModel(env, 1), pickModel(env, 0)])];

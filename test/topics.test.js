@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { topicsOf, shelfTopics, shelfFilters, inProgress, keeps } from '../web/topics.js';
+import { topicsOf, shelfTopics, shelfFilters, inProgress, keeps, missingChapters } from '../web/topics.js';
 
 assert.deepEqual(topicsOf('AI Investing for Dummies'), ['AI and tech', 'Money']);
 assert.deepEqual(topicsOf('Calculus For Dummies'), ['Science and math']);
@@ -19,4 +19,6 @@ assert.deepEqual(shelfFilters([row('How AI Thinks', 0), row('AI in Business', 0)
 const some = [{ ...row('A', 3), notes: { partial: '1' } }, row('B', 0)];
 assert.deepEqual(shelfFilters(some).map(f => f.join(' ')), ['all All books 2', 'started In progress 1', 'new Not started 1', 'partial Partly added 1']);
 assert.deepEqual(some.filter(r => keeps('partial', r)).map(r => r.title), ['A']);
+assert.deepEqual(missingChapters({ notes: { partial: '1', missing: 'Chapter 2: Two\n\n Chapter 3 ' } }), ['Chapter 2: Two', 'Chapter 3']);
+assert.deepEqual(missingChapters({ notes: { missing: 'Chapter 2' } }), []);   // you said all chapters are here
 console.log('topics ok');

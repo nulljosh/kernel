@@ -127,7 +127,7 @@ struct GoodreadsRow: View {
                 if next { Label("Read next", systemImage: "bookmark").font(.kernel(.caption, weight: .semibold)).foregroundStyle(amber) }
                 // Currently reading: the latest Goodreads progress. Read: the start of your review.
                 if let p = book.progress {
-                    ProgressView(value: Double(p), total: 100).tint(amber).padding(.top, 2)
+                    ProgressView(value: Double(p), total: 100).tint(amber).frame(maxWidth: 480).padding(.top, 2)
                     Text(book.page.flatMap { pg in book.of.map { "Page \(pg) of \($0)" } } ?? "\(p)% done")
                         .font(.kernel(.caption)).foregroundStyle(.secondary).monospacedDigit()
                 }
@@ -241,7 +241,7 @@ extension View {
     /// The player floats as Liquid Glass on iOS 26 and macOS 26; earlier systems keep the plain bar.
     @ViewBuilder func barGlass() -> some View {
         if #available(iOS 26, macOS 26, *) {
-            glassEffect(.regular, in: .rect(cornerRadius: 28)).padding(.horizontal, 12).padding(.bottom, 4)
+            frame(maxWidth: 760).glassEffect(.regular, in: .rect(cornerRadius: 28)).padding(.horizontal, 12).padding(.bottom, 4)
         } else {
             background(.bar).overlay(alignment: .top) { Divider() }
         }

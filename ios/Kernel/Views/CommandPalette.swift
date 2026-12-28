@@ -7,6 +7,11 @@ struct ListenCommands: Commands {
     var speaker = Speaker.shared
 
     var body: some Commands {
+        #if os(macOS)
+        CommandGroup(replacing: .appSettings) {
+            Button("Settings…") { NoteTap.shared.settings = true }.keyboardShortcut(",", modifiers: .command)
+        }
+        #endif
         CommandMenu("Listen") {
             Button("Find a Book or Action…") { palette = true }.keyboardShortcut("k", modifiers: .command)
             Divider()

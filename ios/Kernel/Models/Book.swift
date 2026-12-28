@@ -79,6 +79,8 @@ extension SummaryEntry {
     var finished: String? { notes?["finished"] }
     /// You said some of its chapters are missing.
     var partial: Bool { notes?["partial"] != nil }
+    /// Those chapters by name, one a line in the notes under "missing" (same key as the web). None once you say all are here.
+    var missing: [String] { partial ? (notes?["missing"] ?? "").split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } : [] }
     /// The day a borrowed book is due back (notes "due", YYYY-MM-DD; same key as the web). Nil if not set.
     var due: Date? { notes?["due"].flatMap { SummaryEntry.dueDay.date(from: $0) } }
     static let dueDay: DateFormatter = {
