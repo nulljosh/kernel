@@ -117,6 +117,12 @@ struct LibraryView: View {
             #else
             tab = "library"; openSlug = s
             #endif
+            // Continue my book with that book already in the player: a page that is open does not load again, so start it
+            // here, and leave it alone if it is playing (toggle would pause it).
+            if NoteTap.shared.play && speaker.slug == s {
+                NoteTap.shared.play = false
+                if !speaker.playing || speaker.paused { speaker.toggle() }
+            }
         }
         .sheet(isPresented: $showAddPages) { AddPagesView(store: store) }
         .onAppear {
