@@ -19,6 +19,7 @@
 // TTS_AURA_VOICE (default thalia), TTS_AURA_MONTHLY_CHARS (default 2000000), TTS_AURA_DAILY_CHARS (default 60000).
 import { isSignedIn, isShared } from "./narrate.js";
 import { appProof, subProof } from "./apple.js";
+import { linkPro, proOf } from "./revenuecat.js";
 
 const API = "https://api.jaybulb.com";
 const BUNDLE = "com.heyitsmejosh.spine";
@@ -28,7 +29,7 @@ const MAX = 600;
 export const onRequest = ctx => speak(ctx);
 
 /** `prove` and `now` are only for the tests; Pages calls onRequest, so a request can never set them. */
-export async function speak({ request, env }, { prove = subProof, now = new Date() } = {}) {
+export async function speak({ request, env, waitUntil }, { prove = subProof, now = new Date() } = {}) {
   if (request.method !== "POST") return json({ error: "POST only" }, 405);
   if (!env.ELEVENLABS_API_KEY) return json({ error: "Natural voices are off." }, 503);
   const body = await request.json().catch(() => ({}));
@@ -41,8 +42,13 @@ export async function speak({ request, env }, { prove = subProof, now = new Date
 
   const uid = token ? null : await userOf(auth, request.headers.get("apikey"));
   const proof = request.headers.get("x-kernel-sub");
-  const sub = !token && proof ? await prove(proof, { bundleId: BUNDLE }) : null, plan = await planOf(sub);
-  if (env.STRIPE_PAYMENT_LINK && !token && !sub && !(await boughtApp(request, auth, env) || (uid && env.TTS_KV && await env.TTS_KV.get(`paid:${uid}`)))) {
+  const sub = !token && proof ? await prove(proof, { bundleId: BUNDLE }) : null, paying = await planOf(sub);
+  if (paying && uid) {
+    const job = linkPro(env, uid, paying, proof, now);   // so this account has Pro on the web too; the voice does not wait for it
+    if (waitUntil) waitUntil(job); else await job;
+  }
+  const plan = paying || (uid && !sub ? await proOf(env, uid, now) : null);
+  if (env.STRIPE_PAYMENT_LINK && !token && !sub && !plan && !(await boughtApp(request, auth, env) || (uid && env.TTS_KV && await env.TTS_KV.get(`paid:${uid}`)))) {
     return json({ error: "Natural voices are $1.", pay: true }, 402);
   }
 
