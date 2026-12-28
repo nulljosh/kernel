@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 W, H, FPS, BEAT = 1920, 1080, 30, 60 / 96
-PAPER, INK, SOFT, GOLD, NIGHT = (244, 243, 236), (38, 26, 19), (117, 103, 90), (165, 98, 0), (21, 17, 14)
+PAPER, INK, SOFT, GOLD, NIGHT = (252, 252, 252), (10, 10, 10), (108, 110, 114), (165, 98, 0), (10, 10, 10)   # web/tokens.css: white and cool greys
 ease = lambda t: (lambda t: t * t * (3 - 2 * t))(max(0.0, min(1.0, t)))
 face = lambda size, w="Bold": ImageFont.truetype(glob.glob(f"web/fonts/KernelSans-{w}.otf")[0], size)
 
@@ -50,7 +50,7 @@ load()
 def book(src, zoom, ground=PAPER):
     im = Image.new("RGB", (W, H), ground)
     sh = A["mask"].filter(ImageFilter.GaussianBlur(26)).point(lambda v: v * 0.20)
-    im.paste((60, 36, 12), (0, 22), sh)
+    im.paste((20, 22, 26), (0, 22), sh)
     im.paste(cover(src, W, H, zoom), (0, 0), A["mask"]); return im
 
 def card(t, k, text):
@@ -66,7 +66,7 @@ def reading(t, k, beats):
         for w in line.split():
             ww = d.textlength(w, font=f); y = 240 + r * 150
             if i == n: d.rounded_rectangle([x - 14, y - 66, x + ww + 14, y + 66], 22, fill=GOLD)
-            d.text((x, y), w, font=f, fill=(255, 255, 255) if i == n else INK if i < n else (178, 168, 154), anchor="lm")
+            d.text((x, y), w, font=f, fill=(255, 255, 255) if i == n else INK if i < n else (172, 174, 178), anchor="lm")
             x += ww + d.textlength(" ", font=f); i += 1
     return im
 
@@ -76,13 +76,13 @@ def mac(t, k, name, a, b, ground):
     w = round(1500 * z); h = round(w * src.height / src.width); win = src.resize((w, h), Image.LANCZOS)
     im = cover(A["dusk"], W, H, 1.05 + .04 * k, .5, .7) if ground == "dusk" else Image.new("RGB", (W, H), ground)
     x, y = round(W / 2 - w * cx), round(H / 2 - h * cy); m = rounded(win, round(18 * z))
-    sh = Image.new("L", (W, H)); sh.paste(m.point(lambda v: v * .45), (x, y + 26)); im.paste((16, 6, 0), (0, 0), sh.filter(ImageFilter.GaussianBlur(34)))
+    sh = Image.new("L", (W, H)); sh.paste(m.point(lambda v: v * .45), (x, y + 26)); im.paste((8, 9, 12), (0, 0), sh.filter(ImageFilter.GaussianBlur(34)))
     im.paste(win, (x, y), m); return im
 
 def phone(t, k, name, side, ground):
     src = A[name]; h = 1500; w = round(h * src.width / src.height); im = Image.new("RGB", (W, H), ground)
     p = src.resize((w, h), Image.LANCZOS); m = rounded(p, 92); x = round(W * side - w / 2); y = round(96 - 70 * ease(k))
-    sh = Image.new("L", (W, H)); sh.paste(m.point(lambda v: v * .3), (x, y + 20)); im.paste((16, 6, 0), (0, 0), sh.filter(ImageFilter.GaussianBlur(30)))
+    sh = Image.new("L", (W, H)); sh.paste(m.point(lambda v: v * .3), (x, y + 20)); im.paste((8, 9, 12), (0, 0), sh.filter(ImageFilter.GaussianBlur(30)))
     im.paste(p, (x, y), m); return im
 
 def shelf(t, k):
