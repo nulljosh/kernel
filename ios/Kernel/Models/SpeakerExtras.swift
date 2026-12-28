@@ -185,6 +185,7 @@ extension DataStore {
     static func fits(_ count: Int, pro: Bool) -> Bool { pro || count < freeBooks }
     /// Room for one more book on your account. Rows with no id (the sample) are not yours, so they don't count.
     func hasRoom() async -> Bool {
+        if summaryIndex.isEmpty { await loadSummaries() }   // a new device, or Siri with the app closed: count the real shelf
         let count = summaryIndex.filter { $0.rowID != nil }.count
         if Self.fits(count, pro: false) { return true }
         return Self.fits(count, pro: await API.isPro())

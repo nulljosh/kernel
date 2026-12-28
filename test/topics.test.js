@@ -19,6 +19,10 @@ assert.deepEqual(shelfFilters([row('How AI Thinks', 0), row('AI in Business', 0)
 const some = [{ ...row('A', 3), notes: { partial: '1' } }, row('B', 0)];
 assert.deepEqual(shelfFilters(some).map(f => f.join(' ')), ['all All books 2', 'started In progress 1', 'new Not started 1', 'partial Partly added 1']);
 assert.deepEqual(some.filter(r => keeps('partial', r)).map(r => r.title), ['A']);
+// A borrowed book with a day it is due back is found under Checked out.
+const lent = [{ ...row('A', 3), notes: { due: '2027-01-05' } }, row('B', 0)];
+assert.deepEqual(shelfFilters(lent).map(f => f.join(' ')), ['all All books 2', 'started In progress 1', 'new Not started 1', 'due Checked out 1']);
+assert.deepEqual(lent.filter(r => keeps('due', r)).map(r => r.title), ['A']);
 assert.deepEqual(missingChapters({ notes: { partial: '1', missing: 'Chapter 2: Two\n\n Chapter 3 ' } }), ['Chapter 2: Two', 'Chapter 3']);
 assert.deepEqual(missingChapters({ notes: { missing: 'Chapter 2' } }), []);   // you said all chapters are here
 console.log('topics ok');

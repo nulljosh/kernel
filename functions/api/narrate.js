@@ -75,8 +75,8 @@ export function parseScript(raw) {
     .map(m => ({ host: "A", line: m[2].trim() }));
 }
 
-// The installed iOS and Mac apps still sign in through Supabase. They send their project key as
-// `apikey`, and a token spark-api does not know is checked there. Drop that once the apps move over.
+// App builds up to 1.2.1 sign in through Supabase. They send their project key as `apikey`, and a
+// token jaybulb-api does not know is checked there. Drop that once nobody runs those builds.
 export async function isSignedIn(authHeader, apikey = null) {
   if (!authHeader.startsWith("Bearer ")) return false;
   const res = await fetch(`${API}/auth/user`, { headers: { authorization: authHeader } });

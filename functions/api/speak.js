@@ -11,7 +11,7 @@
 //  - chapter one of a book gets the better model (TTS_MODEL_BEST); the rest use the cheap one
 // Natural voices are what the $1 buys. The App Store apps are paid upfront, so they say so with an
 // X-Bookrank-App header; on the web a signed-in account needs a paid flag in KV (set by the Stripe
-// webhook). Unpaid gets 402 and the player uses the device voice. Share links stay open. The header is
+// webhook), or a live Stripe subscription once STRIPE_PRO_LINK and STRIPE_PORTAL_LINK are set. Unpaid gets 402 and the player uses the device voice. Share links stay open. The header is
 // not proof, only the cheap check; the gate stays off until STRIPE_PAYMENT_LINK is set, so nothing breaks before checkout exists; the character caps below bound the cost either way.
 // Someone paying for Kernel Pro has an allowance of their own (see charge below) and never touches the shared Aura caps.
 // Env (all optional): TTS_PRO_CHARS (default 60000), TTS_PRO_TRIAL_CHARS (15000), TTS_PRO_TOTAL_CHARS (1600000), ELEVENLABS_API_KEY, TTS_KV (binding), TTS_MODEL, TTS_MODEL_BEST, TTS_VOICE_A,
@@ -19,6 +19,7 @@
 // TTS_AURA_VOICE (default thalia), TTS_AURA_MONTHLY_CHARS (default 2000000), TTS_AURA_DAILY_CHARS (default 60000).
 import { isSignedIn, isShared } from "./narrate.js";
 import { appProof, subProof } from "./apple.js";
+import { linkPro, proOf } from "./revenuecat.js";
 
 const API = "https://api.jaybulb.com";
 const BUNDLE = "com.heyitsmejosh.spine";
@@ -28,7 +29,7 @@ const MAX = 600;
 export const onRequest = ctx => speak(ctx);
 
 /** `prove` and `now` are only for the tests; Pages calls onRequest, so a request can never set them. */
-export async function speak({ request, env }, { prove = subProof, now = new Date() } = {}) {
+export async function speak({ request, env, waitUntil }, { prove = subProof, now = new Date() } = {}) {
   if (request.method !== "POST") return json({ error: "POST only" }, 405);
   if (!env.ELEVENLABS_API_KEY) return json({ error: "Natural voices are off." }, 503);
   const body = await request.json().catch(() => ({}));
@@ -41,9 +42,16 @@ export async function speak({ request, env }, { prove = subProof, now = new Date
 
   const uid = token ? null : await userOf(auth, request.headers.get("apikey"));
   const proof = request.headers.get("x-kernel-sub");
-  const sub = !token && proof ? await prove(proof, { bundleId: BUNDLE }) : null, plan = await planOf(sub);
-  if (env.STRIPE_PAYMENT_LINK && !token && !sub && !(await boughtApp(request, auth, env) || (uid && env.TTS_KV && await env.TTS_KV.get(`paid:${uid}`)))) {
-    return json({ error: "Natural voices are $1.", pay: true }, 402);
+  const sub = !token && proof ? await prove(proof, { bundleId: BUNDLE }) : null, paying = await planOf(sub);
+  if (paying && uid) {
+    const job = linkPro(env, uid, paying, proof, now);   // so this account has Pro on the web too; the voice does not wait for it
+    if (waitUntil) waitUntil(job); else await job;
+  }
+  // No Apple proof in the request: the web's own Stripe subscription, or else Pro bought in an app (RevenueCat).
+  const plan = paying || await webPlan(env.TTS_KV, uid, now) || (uid && !sub ? await proOf(env, uid, now) : null);
+  const pro = !!proLink(env);
+  if ((pro || env.STRIPE_PAYMENT_LINK) && !token && !sub && !plan && !(await boughtApp(request, auth, env) || (uid && env.TTS_KV && await env.TTS_KV.get(`paid:${uid}`)))) {
+    return json({ error: pro ? "Natural voices need Kernel Pro." : "Natural voices are $1.", pay: true, pro }, 402);
   }
 
   const voice = (host === "B" ? env.TTS_VOICE_B : env.TTS_VOICE_A) || DEFAULTS[host];
@@ -181,6 +189,18 @@ export async function planOf(sub) {
   return { id: (await sha(`sub|${sub.originalTransactionId}`)).slice(0, 32), trial, until: sub.expiresDate };
 }
 
+/** The web's subscription link. Off unless subscribers also have somewhere to cancel (Stripe's customer portal). */
+export const proLink = env => env.STRIPE_PORTAL_LINK && env.STRIPE_PRO_LINK;
+
+/** An account's live Stripe subscription, from what the webhook wrote, with the same allowance as Apple's. A day's
+ *  grace past the period end, for a renewal Stripe has not told us about yet. */
+export async function webPlan(kv, uid, now) {
+  const id = uid && kv && await kv.get(`stripe:${uid}`);
+  const s = id && JSON.parse(await kv.get(`stripesub:${id}`) || "null");
+  if (!s || !["active", "trialing"].includes(s.status) || !(s.until + 864e5 > +now)) return null;
+  return { id: (await sha(`stripe|${id}`)).slice(0, 32), trial: s.status === "trialing", until: s.until };
+}
+
 const monthOf = (now, back = 0) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, 1)).toISOString().slice(0, 7);
 const planKey = (plan, month) => `pro:${month}:${plan.id}${plan.trial ? ":t" : ""}`;
 
@@ -242,8 +262,8 @@ export function words(text, al) {
   return list;
 }
 
-// The installed apps still sign in through Supabase and send its anon key as `apikey`; a token
-// spark-api does not know is looked up there so their daily cap and usage meter work. Drop when they move over.
+// App builds up to 1.2.1 sign in through Supabase and send its anon key as `apikey`; a token
+// jaybulb-api does not know is looked up there so their daily cap and usage meter work. Drop once nobody runs those builds.
 export async function userOf(auth, apikey = null) {
   if (!auth.startsWith("Bearer ")) return null;
   const r = await fetch(`${API}/auth/user`, { headers: { authorization: auth } });
@@ -253,12 +273,11 @@ export async function userOf(auth, apikey = null) {
   return sb.ok ? (await sb.json()).id || null : null;
 }
 
-// The header alone let any signed-in web user skip the $1, so it only counts for a session the
-// installed apps hold: a Supabase token that spark-api does not know.
-// ponytail: someone who signs up on Supabase directly can still pass this; App Store proof
-// (StoreKit AppTransaction JWS, verified here) closes it when the apps move to jaybulb-api.
+// The header alone let any signed-in web user skip the $1, so it only counts for a session that
+// app builds up to 1.2.1 hold: a Supabase token that jaybulb-api does not know.
+// ponytail: someone who signs up on Supabase directly can still pass this; dropping the old header closes it.
 // The App Store price pays for the voices: a signed AppTransaction from a bought copy (new builds),
-// or the old header from a build that still signs in through Supabase.
+// or the old header from a build up to 1.2.1.
 // Without a subscription, natural voices also open for a copy bought before the app went free, on the shared pool. KERNEL_FREE_SINCE is that cutoff (an ISO date); unset, every bought copy still counts, so
 // nothing changes until the App Store price does.
 async function boughtApp(request, auth, env = {}) {

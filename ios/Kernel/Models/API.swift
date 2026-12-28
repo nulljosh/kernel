@@ -119,6 +119,7 @@ enum API {
     /// Kernel Pro on this device: a live subscription, or a copy bought before the app went free. Those people paid
     /// for everything. The date is the server's KERNEL_FREE_SINCE. Only the App Store's own dates count: a test copy's is made up.
     static func isPro() async -> Bool {
+        if CommandLine.flag("UITEST_SNAPSHOT") { return true }   // screenshots: nothing is locked
         if await subscription() != nil { return true }
         guard let r = try? await AppTransaction.shared, case .verified(let t) = r else { return false }
         return t.environment == .production && t.originalPurchaseDate < freeSince

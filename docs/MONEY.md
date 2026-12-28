@@ -4,7 +4,9 @@ How Kernel makes money. The company plan is `REVENUE.md` in the Code root; the l
 
 ## Price and rail
 
-Free on iPhone, iPad and Mac since 2026-12-21 (ASC 6792376485), with Kernel Pro for the natural voices: a monthly and a yearly subscription, both approved. Pro is on the iPhone only so far. Everyone who bought the app keeps the natural voices: `KERNEL_FREE_SINCE` on the Pages project (2026-12-23T08:00Z) is the cutoff the server checks. The web is free to read; its natural voices are a one-time $1 through Stripe.
+Free on iPhone, iPad and Mac since 2026-12-21 (ASC 6792376485), with Kernel Pro for the natural voices: a monthly and a yearly subscription, both approved. Pro is in the Mac app from 20.3.0. Everyone who bought the app keeps the natural voices: `KERNEL_FREE_SINCE` on the Pages project (2026-12-23T08:00Z) is the cutoff the server checks. The web is free to read; its natural voices are a one-time $1 through Stripe.
+
+A web subscription is built but off. To switch it on: make a Stripe subscription Payment Link matching the Apple plans, turn on the customer portal, set `STRIPE_PRO_LINK` and `STRIPE_PORTAL_LINK` on the Pages project, send the webhook `checkout.session.completed` and `customer.subscription.created`, `updated` and `deleted`, and update the privacy policy, which still describes only the $1. Past $1 buyers keep their voices.
 
 From 20.4.0 the apps hold three books for free, in the device voice. Pro is unlimited books, natural voices, summaries and Ask. Books already on a shelf stay, and a copy bought before the cutoff counts as Pro (`API.isPro`). The web has no such limit until it sells Pro.
 
