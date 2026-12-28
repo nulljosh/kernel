@@ -260,7 +260,13 @@ async function speak(text, host, ch) {
   const { data: { session } } = await db.auth.getSession();
   if (!session) return null;
   const res = await fetch('/api/speak', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ text, host, ch }) }).catch(() => null);
-  if (res?.status === 402) $('unlock').hidden = false;   // not paid: device voice plays, offer the $1
+  if (res?.status === 402) {   // not paid: device voice plays, offer Pro, or the $1 while Pro is not set up
+    if ((await res.json().catch(() => ({}))).pro) {
+      $('unlock').firstChild.textContent = 'Natural voices need Kernel Pro on the web. Your device voice is playing. ';
+      $('unlock').querySelector('button').textContent = 'Get Kernel Pro';
+    }
+    $('unlock').hidden = false;
+  }
   const out = res?.ok ? await res.json() : null;
   if (out?.audio) offline.put(k, out);
   return out;
