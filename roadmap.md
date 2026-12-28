@@ -1,7 +1,7 @@
 ## Next: 20.3.0 through review
 The major stays at 20. One version per App Store submission, no tags in between (see CLAUDE.md).
 
-- [ ] 20.3.0, the audiobook release: submitted for iPhone, iPad and Mac on 2026-12-27, waiting for review (build 202612271046). It goes live by itself once Apple approves it.
+- [ ] 20.3.0, the audiobook release: live on iPhone and iPad. The Mac version is waiting for review (submitted 2026-12-27, build 202612271046) and goes live by itself once Apple approves it. Open: a green run of the UI tests on `shots` is not on record here (issue 165).
 - [ ] A better voice for whole books. The device voice is free and offline but plain until you download a better one. Try an open voice model that runs on the phone before paying for a hosted one. Built for 20.3.0: the apps switch to a better copy of the voice you picked once it is downloaded. Open: the voice model itself (issue 163).
 - [ ] A PDF with no outline is cut every ten pages. Find its chapter headings instead.
 
