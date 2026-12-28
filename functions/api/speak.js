@@ -11,7 +11,7 @@
 //  - chapter one of a book gets the better model (TTS_MODEL_BEST); the rest use the cheap one
 // Natural voices are what the $1 buys. The App Store apps are paid upfront, so they say so with an
 // X-Bookrank-App header; on the web a signed-in account needs a paid flag in KV (set by the Stripe
-// webhook). Unpaid gets 402 and the player uses the device voice. Share links stay open. The header is
+// webhook), or a live Stripe subscription once STRIPE_PRO_LINK and STRIPE_PORTAL_LINK are set. Unpaid gets 402 and the player uses the device voice. Share links stay open. The header is
 // not proof, only the cheap check; the gate stays off until STRIPE_PAYMENT_LINK is set, so nothing breaks before checkout exists; the character caps below bound the cost either way.
 // Someone paying for Kernel Pro has an allowance of their own (see charge below) and never touches the shared Aura caps.
 // Env (all optional): TTS_PRO_CHARS (default 60000), TTS_PRO_TRIAL_CHARS (15000), TTS_PRO_TOTAL_CHARS (1600000), ELEVENLABS_API_KEY, TTS_KV (binding), TTS_MODEL, TTS_MODEL_BEST, TTS_VOICE_A,
@@ -41,9 +41,11 @@ export async function speak({ request, env }, { prove = subProof, now = new Date
 
   const uid = token ? null : await userOf(auth, request.headers.get("apikey"));
   const proof = request.headers.get("x-kernel-sub");
-  const sub = !token && proof ? await prove(proof, { bundleId: BUNDLE }) : null, plan = await planOf(sub);
-  if (env.STRIPE_PAYMENT_LINK && !token && !sub && !(await boughtApp(request, auth, env) || (uid && env.TTS_KV && await env.TTS_KV.get(`paid:${uid}`)))) {
-    return json({ error: "Natural voices are $1.", pay: true }, 402);
+  const sub = !token && proof ? await prove(proof, { bundleId: BUNDLE }) : null;
+  const web = await webPlan(env.TTS_KV, uid, now), plan = await planOf(sub) || web;
+  const pro = !!proLink(env);
+  if ((pro || env.STRIPE_PAYMENT_LINK) && !token && !sub && !web && !(await boughtApp(request, auth, env) || (uid && env.TTS_KV && await env.TTS_KV.get(`paid:${uid}`)))) {
+    return json({ error: pro ? "Natural voices need Kernel Pro." : "Natural voices are $1.", pay: true, pro }, 402);
   }
 
   const voice = (host === "B" ? env.TTS_VOICE_B : env.TTS_VOICE_A) || DEFAULTS[host];
@@ -179,6 +181,18 @@ export async function planOf(sub) {
   if (!sub?.originalTransactionId || (sub.environment && sub.environment !== "Production")) return null;
   const trial = sub.offerType === 1 || sub.offerDiscountType === "FREE_TRIAL";   // the first one is our only introductory offer
   return { id: (await sha(`sub|${sub.originalTransactionId}`)).slice(0, 32), trial, until: sub.expiresDate };
+}
+
+/** The web's subscription link. Off unless subscribers also have somewhere to cancel (Stripe's customer portal). */
+export const proLink = env => env.STRIPE_PORTAL_LINK && env.STRIPE_PRO_LINK;
+
+/** An account's live Stripe subscription, from what the webhook wrote, with the same allowance as Apple's. A day's
+ *  grace past the period end, for a renewal Stripe has not told us about yet. */
+export async function webPlan(kv, uid, now) {
+  const id = uid && kv && await kv.get(`stripe:${uid}`);
+  const s = id && JSON.parse(await kv.get(`stripesub:${id}`) || "null");
+  if (!s || !["active", "trialing"].includes(s.status) || !(s.until + 864e5 > +now)) return null;
+  return { id: (await sha(`stripe|${id}`)).slice(0, 32), trial: s.status === "trialing", until: s.until };
 }
 
 const monthOf = (now, back = 0) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, 1)).toISOString().slice(0, 7);

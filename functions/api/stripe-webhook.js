@@ -1,4 +1,5 @@
 // Stripe tells us a $1 checkout finished (or a 100% promo code, which Stripe calls no_payment_required); flag that account as paid in KV so /api/speak opens up.
+// For Kernel Pro on the web it also sends checkout.session.completed and customer.subscription.created, updated and deleted.
 // Env: STRIPE_WEBHOOK_SECRET, TTS_KV (binding). Signature is checked with WebCrypto (no SDK on Workers).
 export async function onRequest({ request, env }) {
   if (request.method !== "POST") return new Response("POST only", { status: 405 });
@@ -8,8 +9,18 @@ export async function onRequest({ request, env }) {
   }
   const ev = JSON.parse(body);
   const s = ev.data?.object;
-  if (ev.type === "checkout.session.completed" && ["paid", "no_payment_required"].includes(s?.payment_status) && s.client_reference_id && env.TTS_KV) {
-    await env.TTS_KV.put(`paid:${s.client_reference_id}`, "1");
+  const kv = env.TTS_KV;
+  if (ev.type === "checkout.session.completed" && ["paid", "no_payment_required"].includes(s?.payment_status) && s.client_reference_id && kv) {
+    // A subscription only links the account to it (a free trial must not count as the $1, which never ends).
+    if (s.mode === "subscription") await kv.put(`stripe:${s.client_reference_id}`, s.subscription);
+    else await kv.put(`paid:${s.client_reference_id}`, "1");
+  }
+  if (/^customer\.subscription\.(created|updated|deleted)$/.test(ev.type) && kv) {
+    const key = `stripesub:${s.id}`, old = JSON.parse(await kv.get(key) || "null");
+    // Stripe does not deliver in order: an older event, or "created" from the same second, changes nothing.
+    const stale = old && (old.at > ev.created || (old.at === ev.created && ev.type.endsWith("created")) || old.status === "canceled");
+    const end = s.items?.data?.[0]?.current_period_end ?? s.current_period_end;   // newer API versions keep it on the item
+    if (!stale) await kv.put(key, JSON.stringify({ status: s.status, until: end * 1000, at: ev.created }));
   }
   return new Response("ok");
 }
