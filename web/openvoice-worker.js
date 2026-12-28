@@ -10,7 +10,8 @@ const load = () => model ||= KokoroTTS.from_pretrained('onnx-community/Kokoro-82
 
 onmessage = async ({ data: text }) => {
   try {
-    const out = await (await load()).generate(text, { voice: 'af_heart' });
-    postMessage({ wav: out.toBlob(), seconds: out.audio.length / out.sampling_rate });
+    const tts = await load(), from = performance.now();   // the download is not part of how fast it speaks
+    const out = await tts.generate(text, { voice: 'af_heart' });
+    postMessage({ wav: out.toBlob(), seconds: out.audio.length / out.sampling_rate, took: (performance.now() - from) / 1000 });
   } catch (e) { postMessage({ error: String(e) }); }
 };

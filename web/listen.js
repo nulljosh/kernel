@@ -185,6 +185,8 @@ export function mount(root, api) {
     openEl ||= new Audio();
     openEl.src = SILENCE;
     openEl.play().then(() => { unlocked = true; }, () => {});
+    // The same for the device voice, which may have to take over later with no tap.
+    synth.speak(Object.assign(new globalThis.SpeechSynthesisUtterance(' '), { volume: 0 }));
   };
   const openClip = async (u, my) => {
     const ahead = (player.script || []).slice(player.line, player.line + 3).flatMap(l => chunk(l.line).map(c => c.text.trim()));
@@ -202,6 +204,11 @@ export function mount(root, api) {
       unlock();
     },
     async speak(u) {
+      // A phone that cannot keep up would leave a gap after every line. Your pick stays saved, so the next visit tries again.
+      if (open() && openVoice.slow(u.rate)) {
+        voiceSel.value = list[0].name;
+        status.textContent = 'The open voice is too slow on this device. Using the device voice.';
+      }
       if (!natural() && !open()) return synth.speak(toReal(u));
       const my = gen;
       const r = open() ? await openClip(u, my) : await api.speak(u.text, voiceSel.value === NATURAL + 'B' ? 'B' : 'A', player.ch).catch(() => null);   // one narrator: the voice picked
@@ -331,7 +338,7 @@ export function mount(root, api) {
   q('.lp-back').onclick = () => jump(-15);
   q('.lp-fwd').onclick = () => jump(30);
   // The open voice is kept for this book only: a summary cannot use it, and would lose the voice you picked there.
-  voiceSel.onchange = () => { if (!open()) localStorage.setItem('bookrank.voice', voiceSel.value); localStorage.setItem(voiceKey(), voiceSel.value); if (player.playing) player.play(player.ch, player.line); };
+  voiceSel.onchange = () => { if (open()) openVoice.retry(); else localStorage.setItem('bookrank.voice', voiceSel.value); localStorage.setItem(voiceKey(), voiceSel.value); if (player.playing) player.play(player.ch, player.line); };
   rateSel.onchange = () => { localStorage.setItem('bookrank.rate', rateSel.value); localStorage.setItem(rateKey(), rateSel.value); if (player.playing) player.play(player.ch, player.line); };
   modeSel.onchange = () => { localStorage.setItem('bookrank.mode', modeSel.value); const spot = player.script?.length ? player.line / player.script.length : 0; player.invalidate(); if (player.playing) player.play(player.ch, 0, spot); else showChapter(); };
   if ('mediaSession' in navigator) {
