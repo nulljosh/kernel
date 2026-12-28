@@ -47,7 +47,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.app == 'true'
     runs-on: macos-26-intel   # Intel: on 2026-12-28 jobs waited 90 minutes for an Apple silicon Mac and were cancelled unstarted
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
