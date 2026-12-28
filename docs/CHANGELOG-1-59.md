@@ -184,3 +184,6 @@ Summaries only: the ranked shelf retired on web and apps. A plain list that open
 
 ## 1.0.1 (2026-09-06)
 Everything from the first import on 2026-06-18: the ranked book list split out of the portfolio, chapter summaries from phone photos, the native SwiftUI app for iPhone and Mac, per-user accounts, read-aloud that grew into Listen (an explainer, speed, chapter navigation, saved progress, share links), the profile page, WebMCP tools and /api plus /mcp on Cloudflare Pages, an installable web app, light and dark mode, a terminal app and a Kotlin Multiplatform scaffold.
+
+## Numbers that were folded in (2026-12-15)
+Fourteen versions were tagged on one day, 2026-10-30, and never went to Apple on their own. Their notes now sit under the release that shipped them. A version now exists only when a build goes to Apple. The old commits: 18.1.0 `cd82da4395`, 18.2.0 `004530d542`, 18.2.1 `3ab25a524c`, 18.2.2 `6fa344ba49`, 19.1.0 `0f32e7b04f`, 19.1.1 `3dc6c5b917`, 19.2.0 `e686ac2882`, 19.3.0 `edcb550de4`, 19.3.1 `2dd7e9994d`, 19.3.2 `a7e79a4f9f`, 19.4.0 `0b26eadf64`, 19.5.0 `981114b0f6`, 19.6.0 `05c16ec04b`, 19.7.0 `9591bc3fa8`.

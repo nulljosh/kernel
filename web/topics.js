@@ -18,6 +18,8 @@ export const inProgress = r => begun(r) && !r.notes?.finished;
 /** Whether a row stays under a Show filter: all, started, new, finished, partial (you said chapters are missing), due (borrowed, with a day to give it back) or "topic:<name>". */
 export const keeps = (show, r) => show === 'started' ? inProgress(r) : show === 'new' ? !begun(r) && !r.notes?.finished
   : show === 'finished' ? !!r.notes?.finished : show === 'partial' ? !!r.notes?.partial : show === 'due' ? !!r.notes?.due : show.startsWith('topic:') ? topicsOf(r.title).includes(show.slice(6)) : true;
+/** The chapters a partly added book lacks, one a line in its notes under "missing". Same as SummaryEntry.missing in Book.swift. */
+export const missingChapters = r => r?.notes?.partial ? (r.notes.missing || '').split('\n').map(s => s.trim()).filter(Boolean) : [];
 /** The topics two books or more share, in the list's own order. */
 export const shelfTopics = titles => Object.keys(RE).filter(t => titles.filter(x => RE[t].test(x || '')).length >= 2);
 /** The filters worth offering, each with its count: [value, name, count]. One that holds nothing, or every book, says nothing new. */

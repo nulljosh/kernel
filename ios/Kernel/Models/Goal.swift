@@ -97,6 +97,7 @@ enum Handoff { static let type = "com.heyitsmejosh.spine.reading" }
 final class NoteTap: NSObject, UNUserNotificationCenterDelegate {
     static let shared = NoteTap()
     var slug: String?
+    var settings = false   // the Mac's Settings menu item: LibraryView opens the sheet
     var play = false   // "Continue my book": play once the book page has loaded it
     func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse) async {
         let s = r.notification.request.content.userInfo["slug"] as? String
