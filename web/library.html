@@ -107,7 +107,7 @@
     <label class="note hide" id="noteWrap"><span id="noteLabel">Your note</span><textarea id="note" rows="3" maxlength="4000" placeholder="What you want to remember from this chapter"></textarea></label>
     <form id="ask" class="ask hide"><input id="askQ" maxlength="500" placeholder="Ask this chapter a question" aria-label="Ask this chapter a question"><button class="primary">Ask</button></form>
     <p id="askA" class="answer" aria-live="polite"></p>
-    <p id="unlock" hidden style="font-size:14px;color:var(--muted,#8a8a8a);margin:12px 0">Natural voices are $1 on the web. Your device voice is playing. <button type="button" onclick="unlockVoices()">Unlock for $1</button></p>
+    <p id="unlock" hidden style="font-size:14px;color:var(--muted,#8a8a8a);margin:12px 0">Natural voices are $1 on the web. Your device voice is playing. <button type="button">Unlock for $1</button></p>
     <textarea id="body" class="hide" placeholder="Chapter summaries, in markdown…" aria-label="Chapter summaries"></textarea>
     <p class="msg" id="editMsg" aria-live="polite"></p>
   </section>
@@ -242,6 +242,7 @@ $('ask').onsubmit = async e => {
   try {
     const res = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session.access_token}` }, body: JSON.stringify({ text: ch.text, title: `${current.title}, ${ch.title}`, question }) });
     const out = await res.json();
+    if (out.pro) return offerPro($('askA'), out.error);   // the question stays typed
     $('askA').textContent = out.answer || out.error || 'Could not answer that right now.';
   } catch { $('askA').textContent = 'Could not answer that right now.'; }
 };
@@ -401,12 +402,28 @@ $('download').onclick = async () => {
   b.disabled = false; b.textContent = 'Download';
   if (current === row) { $('editMsg').textContent = msg; mountListen(); }
 };
-async function unlockVoices() {
+async function checkout(box) {
   const { data: { session } } = await db.auth.getSession();
   const res = await fetch('/api/pay', { method: 'POST', headers: { authorization: `Bearer ${session.access_token}` } });
   const out = await res.json().catch(() => ({}));
-  if (out.url) location.href = out.url; else $('unlock').textContent = out.error || 'Checkout did not open.';
+  if (out.url) location.href = out.url; else box.textContent = out.error || 'Checkout did not open.';
 }
+$('unlock').querySelector('button').onclick = () => checkout($('unlock'));
+
+// ---- free and Pro ----
+// Free is three books, with no summaries and no Ask, once the web sells Pro. Until then /api/pay leaves `pro` out and
+// nothing is held back. Only a new book is ever refused: whoever already has more keeps them all. Same as the apps.
+const FREE_BOOKS = 3, NO_ROOM = 'The free plan holds 3 books. Kernel Pro has no limit.';
+async function needsPro() {
+  const { data: { session } } = await db.auth.getSession();
+  const res = await fetch('/api/pay', { headers: { authorization: `Bearer ${session?.access_token}` } }).catch(() => null);
+  return !!res?.ok && (await res.json().catch(() => ({}))).pro === false;
+}
+async function hasRoom() {
+  const { data } = await db.from(TABLE).select('id');
+  return (data?.length || 0) < FREE_BOOKS || !await needsPro();
+}
+const offerPro = (box, why) => box.replaceChildren(why, ' ', Object.assign(document.createElement('button'), { type: 'button', className: 'link', textContent: 'Get Kernel Pro', onclick: () => checkout(box) }));
 async function narrate(ch, text, title, total) {
   const { data: { session } } = await db.auth.getSession();
   if (!session) return null;
@@ -491,7 +508,7 @@ globalThis.addEventListener?.('online', () => flush(send));
 const rows = {
   list:   ()            => cached('list', () => db.from(TABLE).select('id,slug,title,created_at,updated_at,listen,cover,share_token,collection,notes').order('updated_at', { ascending: false })),
   get:    (id)          => cached(id, () => db.from(TABLE).select('*').eq('id', id).single()),
-  insert: (row)         => db.from(TABLE).insert(row).select().single(),
+  insert: async (row)   => await hasRoom() ? db.from(TABLE).insert(row).select().single() : { data: null, error: { message: NO_ROOM, pro: true } },
   update: (id, row)     => db.from(TABLE).update(row).eq('id', id).select().single(),
   remove: (id)          => db.from(TABLE).delete().eq('id', id),
 };
@@ -807,6 +824,8 @@ $('epubFile').onchange = async () => {
   $('listMsg').textContent = `Reading ${f.name}…`;
   const short = $('epubSum').checked;   // read once: the box can change while a long book is summarized
   try {
+    if (short && await needsPro()) return offerPro($('listMsg'), 'Summaries need Kernel Pro.');
+    if (!await hasRoom()) return offerPro($('listMsg'), NO_ROOM);   // asked before a long read, not after it
     let { title, markdown } = isPdf ? await pdfToMarkdown(await f.arrayBuffer(), f.name) : await epubToMarkdown(await f.arrayBuffer());
     const chapters = (markdown.match(/^## /gm) || []).length;
     if (!chapters) throw new Error(isPdf ? 'No text in that PDF (it may be scanned pages; import it in the apps).' : 'No readable text in that EPUB (it may have DRM).');
@@ -826,7 +845,7 @@ $('kindleFile').onchange = async () => {
   const f = $('kindleFile').files[0]; $('kindleFile').value = '';
   if (!f) return;
   const text = await f.text(), rw = parseReadwise(text), books = rw || parseClippings(text), heading = rw ? 'Readwise highlights' : 'Kindle highlights';
-  let lines = 0, updated = 0, made = 0;
+  let lines = 0, updated = 0, made = 0, full = false;   // full: no room for another new book; highlights still go to the ones here
   $('listMsg').textContent = `Reading ${books.length} books…`;
   for (const b of books) {
     const row = listData.find(r => norm(r.title) && sameTitle(norm(r.title), norm(b.title)));
@@ -841,10 +860,14 @@ $('kindleFile').onchange = async () => {
       if (!body) continue;
       const mark = (data.content.match(/^# /gm) || []).length >= 2 ? '#' : '##';   // the level the book's chapters use, like Add pages
       if (!(await rows.update(row.id, { content: data.content.trimEnd() + `\n\n${mark} ${heading}\n\n${body}\n` })).error) { updated++; lines += body.split('\n').length; }
-    } else if (!(await rows.insert(stamp(b.title, `## ${heading}\n\n${kindleChapter('', b.lines)}\n`))).error) { made++; lines += b.lines.length; }
+    } else if (!full) {
+      const { error } = await rows.insert(stamp(b.title, `## ${heading}\n\n${kindleChapter('', b.lines)}\n`));
+      if (error?.pro) full = true; else if (!error) { made++; lines += b.lines.length; }
+    }
   }
   await load();
-  $('listMsg').textContent = lines ? `Added ${lines} ${rw ? 'Readwise' : 'Kindle'} highlights: ${updated} books updated, ${made} new.` : 'Nothing new in that file.';
+  $('listMsg').textContent = lines ? `Added ${lines} ${rw ? 'Readwise' : 'Kindle'} highlights: ${updated} books updated, ${made} new.` : full ? '' : 'Nothing new in that file.';
+  if (full) { const more = document.createElement('span'); offerPro(more, NO_ROOM); $('listMsg').append(' ', more); }
 };
 $('grFile').onchange = async () => {
   const f = $('grFile').files[0]; $('grFile').value = '';
@@ -949,6 +972,7 @@ $('save').onclick = async () => {
   // before saveCurrent() assigns `current` from the inserted row.
   const isNew = !current;
   const { error } = await saveCurrent();
+  if (error?.pro) return offerPro($('editMsg'), error.message);   // what you typed stays
   $('editMsg').textContent = error ? error.message : 'Saved.';
   if (!error) render(true);
 };
