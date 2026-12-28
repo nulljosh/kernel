@@ -20,6 +20,7 @@ shot() {
   kill $pid 2>/dev/null; wait $pid 2>/dev/null
 }
 for look in light dark; do
+  shot covers -kernel.onboarded YES
   shot library -kernel.onboarded YES -UITEST_OPEN the-art-of-war
   shot book -kernel.onboarded YES -UITEST_OPEN the-art-of-war -UITEST_CHAPTER 1
   shot summary -kernel.onboarded YES -UITEST_OPEN effective-c -UITEST_CHAPTER 0

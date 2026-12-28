@@ -83,6 +83,13 @@ final class KernelTests: XCTestCase {
         XCTAssertEqual(Speaker.wordStart("one two three", 6), 4)
     }
 
+    /// A picked voice moves to its better download, matched by the name without the quality.
+    func testVoiceNameDropsTheQuality() {
+        XCTAssertEqual(["Samantha", "Samantha (Enhanced)", "Ava (Premium)"].map(Speaker.voiceName), ["Samantha", "Samantha", "Ava"])
+        let voices = Speaker.deviceVoices()
+        XCTAssertEqual(Set(voices.map { "\($0.language) \(Speaker.voiceName($0.name))" }).count, voices.count)   // one copy of each
+    }
+
     func testMarksMergeKeepsBothSidesAndHonoursRemovals() {
         typealias M = ListenState.Mark
         let base = [M(ch: 0, text: "a")], local = [M(ch: 0, text: "a"), M(ch: 1, text: "b")], server = [M(ch: 2, text: "c")]
@@ -131,6 +138,8 @@ final class KernelTests: XCTestCase {
         XCTAssertEqual(kept("started"), ["A"]); XCTAssertEqual(kept("new"), ["C"]); XCTAssertEqual(kept("finished"), ["B", "D"]); XCTAssertEqual(kept("all").count, 4)
         XCTAssertEqual(Topics.filters(all).map { "\($0.tag) \($0.count)" }, ["all 4", "started 1", "new 1", "finished 2"])
         XCTAssertEqual(Topics.filters([fresh]).map(\.tag), ["all"])   // "Not started" would be the whole shelf, so it is not offered
+        var some = reading; some.notes = ["partial": "1", "missing": "Chapter 2: Two\n\n Chapter 3 "]
+        XCTAssertEqual(some.missing, ["Chapter 2: Two", "Chapter 3"]); some.notes?["partial"] = nil; XCTAssertEqual(some.missing, [])
         var gappy = reading; gappy.notes = ["partial": "1"]   // chapters missing: under Partly added, and still In progress
         XCTAssertEqual(Topics.filters([gappy, fresh]).map { "\($0.tag) \($0.count)" }, ["all 2", "started 1", "new 1", "partial 1"])
         XCTAssertEqual(all.sorted(by: "title").first?.title, "A")
