@@ -108,6 +108,11 @@ final class KernelTests: XCTestCase {
         s.rebase(from: [a], to: [a, b])
         XCTAssertEqual(s.marks, [a, b])
         XCTAssertEqual(ListenState.merge(base: [a, b], local: s.marks, server: [a, b]), [a, b])
+        // A save sent with a and b comes back with d from another device, after c was marked here: all four stay.
+        let c = M(ch: 0, text: "c"), d = M(ch: 0, text: "d")
+        s.rebase(from: [], to: [c])
+        s.rebase(from: [a, b], to: [a, b, d])
+        XCTAssertEqual(s.marks, [a, b, c, d])
     }
 
     func testCatchUpLetsTheLaterPlaceWin() {
@@ -146,6 +151,7 @@ final class KernelTests: XCTestCase {
         XCTAssertNil(reading.due)
         var dated = reading; dated.notes = ["due": "2027-01-05"]   // set on the web; the day, not the time
         XCTAssertEqual(Calendar.current.dateComponents([.month, .day], from: dated.due!).day, 5)
+        XCTAssertEqual(Topics.filters([dated, fresh]).map { "\($0.tag) \($0.count)" }, ["all 2", "started 1", "new 1", "due 1"])   // under Checked out
         let gr = ["How AI Thinks: A Guide", "Fiend"].map { DataStore.GoodreadsBook(title: $0, author: "", cover: nil, url: nil, readAt: nil, rating: nil) }
         XCTAssertEqual(DataStore.without(["How AI Thinks"], gr).map(\.title), ["Fiend"])
         XCTAssertEqual(DataStore.without([], gr).count, 2)
