@@ -6,7 +6,7 @@ Reads you the books you own: a PDF or EPUB becomes an audiobook, word for word, 
 
 ## Map
 - `web/`: the whole website. `web/library.html` is the web app (your summaries, the player, highlights, Ask, Goodreads). Its data layer is `rows`; every read goes through `cached()` so it works offline.
-- **Two kinds of book.** A row with `notes.full` is the book itself; without it, a summary. `SummaryEntry.full` in the apps, `api.full` in `listen.js`. A full book is read by the device voice only (it would eat ten months of the shared voice budget), is never shared by link, and skips recaps, quizzes and search by meaning.
+- **Two kinds of book.** A row with `notes.full` is the book itself; without it, a summary. `SummaryEntry.full` in the apps, `api.full` in `listen.js`. A full book is read by the device voice, or on the web by the open voice that runs in the browser (`openvoice.js`), never a hosted one (it would eat ten months of the shared voice budget), is never shared by link, and skips recaps, quizzes and search by meaning.
 - `web/lines.js` and `SpeakerExtras.swift` cut text into the same lines (`passages`), and `epub.js` and `Ebook.swift` clean pages the same way (`reflow`). Change both together: a saved place is a line number.
 - `web/listen.js` + `listen.css`: the player, shared by `library.html` and `share.html`. `marks.js` merges highlights, `goal.js` the weekly goal.
 - `outbox.js` (web) and `Outbox.swift` (apps) hold saves made offline; `i18n.js` and `ios/Kernel/Localizable.xcstrings` carry French, Spanish and German. New fixed text needs a translation in both.

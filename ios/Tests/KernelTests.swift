@@ -180,6 +180,11 @@ final class KernelTests: XCTestCase {
         XCTAssertTrue(books.first?.lines.contains("A line worth keeping.") ?? false)
     }
 
+    @MainActor func testFreePlanHoldsThreeBooks() {
+        XCTAssertTrue(DataStore.fits(2, pro: false)); XCTAssertFalse(DataStore.fits(3, pro: false))
+        XCTAssertFalse(DataStore.fits(40, pro: false)); XCTAssertTrue(DataStore.fits(40, pro: true))   // a bigger shelf stays, it just stops growing
+    }
+
     func testDailyFiveIsStableForADay() {
         let items = (0..<20).map { "line \($0)" }
         let a = dailyFive(items, text: { $0 }, day: "2026-10-29"), b = dailyFive(items, text: { $0 }, day: "2026-10-29")

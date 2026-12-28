@@ -8,6 +8,8 @@ Free on iPhone, iPad and Mac since 2026-12-21 (ASC 6792376485), with Kernel Pro 
 
 A web subscription is built but off. To switch it on: make a Stripe subscription Payment Link matching the Apple plans, turn on the customer portal, set `STRIPE_PRO_LINK` and `STRIPE_PORTAL_LINK` on the Pages project, send the webhook `checkout.session.completed` and `customer.subscription.created`, `updated` and `deleted`, and update the privacy policy, which still describes only the $1. Past $1 buyers keep their voices.
 
+From 20.4.0 the apps hold three books for free, in the device voice. Pro is unlimited books, natural voices, summaries and Ask. Books already on a shelf stay, and a copy bought before the cutoff counts as Pro (`API.isPro`). The web has no such limit until it sells Pro.
+
 ## What is actually sold
 
 The natural voices, not the summaries. The summaries are of books other people wrote, and the authors and publishers own those words. The voice costs money every time it reads a new line, so the voice is what we charge for. The risk is the books. A paid voice reading someone else's book is closer to their copyright than the free summary alone.

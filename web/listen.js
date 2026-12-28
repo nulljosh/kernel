@@ -12,6 +12,7 @@ export { chapters, plain, blocks, passages, jumpLine, chunk };
 // Device voices live in voices.js; re-exported so pages and tests keep importing from here.
 import { trackReading } from './reading.js';
 import { pickVoices, voicePair } from './voices.js';
+import { openVoice } from './openvoice.js';
 export { pickVoices, voicePair };
 
 // Covers and share links live in covers.js; re-exported so pages keep importing from here.
@@ -98,7 +99,9 @@ const wordLen = (t, i) => (t.slice(i).match(/^\S+/) || [''])[0].length;
 //     full: true for the book itself, read word for word by the device voice (no script, no paid voice),
 //     save(pos, scripts, marks) (optional), voices() -> SpeechSynthesisVoice[], pos: {ch, line},
 //     marks: [{ ch, text }] (saved lines; kept in the row's listen JSON) }
-const NATURAL = '__natural';
+const NATURAL = '__natural', OPEN = '__open';
+// Two silent samples. Safari lets a sound start late only on an element that already played during a tap.
+const SILENCE = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQQAAAAAAAAA';
 /** Listening time at about 180 words a minute (~1,100 characters), never under one. Same rule as Swift's `minutes`. */
 export const minutes = text => Math.max(1, Math.round((text || '').length / 1100));
 /** "45 min", "4 hr 21 min", "2 hr". Same as Swift's `duration`. */
@@ -147,8 +150,11 @@ export function mount(root, api) {
     voiceSel.innerHTML = '';
     if (api.speak) voiceSel.append(new Option('Natural: Alice', NATURAL), new Option('Natural: George', NATURAL + 'B'));
     for (const v of list) voiceSel.append(new Option(v.name, v.name));
+    // Last, and only beside a device voice, so the download never starts unless it was picked. The model speaks English only.
+    const offerOpen = api.full && list.length && globalThis.Worker && /^en/i.test(navigator.language);
+    if (offerOpen) voiceSel.append(new Option('Open voice (90 MB, once)', OPEN));
     const prev = localStorage.getItem(voiceKey()) || localStorage.getItem('bookrank.voice');   // per book first, like speed
-    if (prev && (prev.startsWith(NATURAL) ? api.speak : list.some(v => v.name === prev))) voiceSel.value = prev;
+    if (prev && (prev === OPEN ? offerOpen : prev.startsWith(NATURAL) ? api.speak : list.some(v => v.name === prev))) voiceSel.value = prev;
     voiceSel.hidden = voiceSel.options.length < 2;
   }
   fillVoices();
@@ -170,26 +176,50 @@ export function mount(root, api) {
     r.rate = u.rate || 1; r.onboundary = u.onboundary; r.onend = u.onend; r.onerror = u.onerror;
     return r;
   };
+  // The open voice (openvoice.js) makes the audio in this browser instead. One element plays all of it, started inside the
+  // tap that pressed Play, because the first line can be a whole download away.
+  const open = () => voiceSel.value === OPEN;
+  let openEl = null, unlocked = false;
+  const unlock = () => {
+    if (!open() || unlocked) return;
+    openEl ||= new Audio();
+    openEl.src = SILENCE;
+    openEl.play().then(() => { unlocked = true; }, () => {});
+  };
+  const openClip = async (u, my) => {
+    const ahead = (player.script || []).slice(player.line, player.line + 3).flatMap(l => chunk(l.line).map(c => c.text.trim()));
+    const was = status.textContent;
+    openVoice.onProgress = n => { if (my === gen) status.textContent = `Getting the open voice ready: ${n}%`; };
+    const clip = await openVoice.speak(u.text, ahead.slice(ahead.indexOf(u.text) + 1).slice(0, 4));
+    if (my === gen) status.textContent = was;
+    return clip;
+  };
   let audio = null, gen = 0;
   const voice = {
-    cancel() { gen++; if (audio) { audio.pause(); audio = null; } synth.cancel(); },
+    cancel() {
+      gen++; if (audio) { audio.pause(); audio = null; } synth.cancel();
+      if (status.textContent.startsWith('Getting the open voice')) status.textContent = '';   // paused during the download
+      unlock();
+    },
     async speak(u) {
-      if (!natural()) return synth.speak(toReal(u));
+      if (!natural() && !open()) return synth.speak(toReal(u));
       const my = gen;
-      const r = await api.speak(u.text, voiceSel.value === NATURAL + 'B' ? 'B' : 'A', player.ch).catch(() => null);   // one narrator: the voice picked
+      const r = open() ? await openClip(u, my) : await api.speak(u.text, voiceSel.value === NATURAL + 'B' ? 'B' : 'A', player.ch).catch(() => null);   // one narrator: the voice picked
       if (my !== gen) return;
-      if (!r?.audio) { status.textContent = 'Natural voice unavailable. Using the device voice.'; return synth.speak(toReal(u)); }
-      const a = audio = new Audio('data:audio/mpeg;base64,' + r.audio);
+      if (!r?.audio && !r?.url) { status.textContent = `${open() ? 'Open' : 'Natural'} voice unavailable. Using the device voice.`; return synth.speak(toReal(u)); }
+      const a = audio = r.url ? openEl ||= new Audio() : new Audio('data:audio/mpeg;base64,' + r.audio);
+      if (r.url) a.src = r.url;
       a.playbackRate = u.rate || 1;
       let w = 0;
       const tick = () => {
-        if (audio !== a) return;
+        if (audio !== a || my !== gen || a.onended !== ended) return;   // the open voice's element is on its next line
         while (w < r.words.length && r.words[w].t <= a.currentTime) { const x = r.words[w++]; u.onboundary?.({ name: 'word', charIndex: x.i, charLength: x.n }); }
         if (!a.paused && !a.ended) requestAnimationFrame(tick);
       };
-      const fallback = () => { if (audio === a) { audio = null; synth.speak(toReal(u)); } };
+      const ended = () => { if (audio === a) { audio = null; u.onend?.(); } };
+      const fallback = () => { if (audio === a && a.onended === ended) { audio = null; synth.speak(toReal(u)); } };
       a.onplay = () => requestAnimationFrame(tick);
-      a.onended = () => { if (audio === a) { audio = null; u.onend?.(); } };
+      a.onended = ended;
       a.onerror = fallback;
       a.play().catch(fallback);
     },
@@ -300,7 +330,8 @@ export function mount(root, api) {
   };
   q('.lp-back').onclick = () => jump(-15);
   q('.lp-fwd').onclick = () => jump(30);
-  voiceSel.onchange = () => { localStorage.setItem('bookrank.voice', voiceSel.value); localStorage.setItem(voiceKey(), voiceSel.value); if (player.playing) player.play(player.ch, player.line); };
+  // The open voice is kept for this book only: a summary cannot use it, and would lose the voice you picked there.
+  voiceSel.onchange = () => { if (!open()) localStorage.setItem('bookrank.voice', voiceSel.value); localStorage.setItem(voiceKey(), voiceSel.value); if (player.playing) player.play(player.ch, player.line); };
   rateSel.onchange = () => { localStorage.setItem('bookrank.rate', rateSel.value); localStorage.setItem(rateKey(), rateSel.value); if (player.playing) player.play(player.ch, player.line); };
   modeSel.onchange = () => { localStorage.setItem('bookrank.mode', modeSel.value); const spot = player.script?.length ? player.line / player.script.length : 0; player.invalidate(); if (player.playing) player.play(player.ch, 0, spot); else showChapter(); };
   if ('mediaSession' in navigator) {

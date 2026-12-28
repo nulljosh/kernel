@@ -2,7 +2,7 @@
 The major stays at 20. One version per App Store submission, no tags in between (see CLAUDE.md).
 
 - [ ] 20.3.0, the audiobook release: live on iPhone and iPad. The Mac version is waiting for review (submitted 2026-12-27, build 202612271046) and goes live by itself once Apple approves it. Open: a green run of the UI tests on `shots` is not on record here (issue 165).
-- [ ] A better voice for whole books. The device voice is free and offline but plain until you download a better one. Try an open voice model that runs on the phone before paying for a hosted one. Built for 20.3.0: the apps switch to a better copy of the voice you picked once it is downloaded. Open: the voice model itself (issue 163).
+- [ ] A better voice for whole books. The device voice is free and offline but plain until you download a better one. Try an open voice model that runs on the phone before paying for a hosted one. Built for 20.3.0: the apps switch to a better copy of the voice you picked once it is downloaded. Built on the web: an open voice model (Kokoro) that runs in the browser, picked from the voice list of a whole book. Open: hear it on a real phone and check it keeps up, then the same model in the apps (issue 163).
 - [ ] A PDF with no outline is cut every ten pages. Find its chapter headings instead.
 
 ### Audiobook gaps (Mobbin pass, 2026-12-21)
@@ -27,7 +27,7 @@ Built rows are in `docs/roadmap-19.md`, `docs/roadmap-20.md` and `docs/roadmap-r
 
 ## 20.4.0: free and Pro (Joshua, 2026-12-21)
 - [ ] Supabase out of `functions/api/speak.js` and `narrate.js` (Joshua, 2026-12-21; the folder is gone). It is the only way builds up to 1.2.1, which people paid for, get natural voices, so confirm nobody still runs one first. Then clear the last comments and docs, and retire the old project.
-- [ ] Free is 3 books in the device voice, with highlights, notes, search, Goodreads, sync and export. Pro is unlimited everything: books, natural voices, summaries, Ask a chapter. Whoever already has more than 3 books keeps them.
+- [ ] Free is 3 books in the device voice, with highlights, notes, search, Goodreads, sync and export. Pro is unlimited everything: books, natural voices, summaries, Ask a chapter. Whoever already has more than 3 books keeps them. Built in the apps. Open: the same on the web, and a check on the server, once the web can sell Pro (next row).
 - [ ] Apple's payment in the apps (the Mac needs Pro too), a matching Stripe subscription on the web instead of the $1 unlock. The web subscription is built on the server, and off until `STRIPE_PRO_LINK` and `STRIPE_PORTAL_LINK` are set. The steps to switch it on are in `docs/MONEY.md`. The Mac's Pro is in 20.3.0, waiting for review.
 - [ ] RevenueCat, so one account has Pro everywhere. The account, Apple key, both plans and the `pro` entitlement are set up (project 292c1cce). Built on the server and off until `REVENUECAT_KEY` is set: an account that subscribed in an app has the natural voices wherever it signs in, the web included, from the first line it plays in that app (`functions/api/revenuecat.js`). No app update needed. Open, in this order: name RevenueCat in the privacy policy and the App Store privacy label (it gets the account's id and the purchase), put the project's secret API key (version 1) on the Pages project as `REVENUECAT_KEY`, then deploy. Then subscribe on an iPhone, play a line, and check that the same account gets natural voices on the web.
 
