@@ -32,7 +32,7 @@ Built rows are in `docs/roadmap-19.md`, `docs/roadmap-20.md` and `docs/roadmap-r
 - [ ] RevenueCat, so one account has Pro everywhere. The account, Apple key, both plans and the `pro` entitlement are set up (project 292c1cce); the app does not use it yet. The privacy label and policy have to name it.
 
 ## Open outside the table
-- [ ] Missing chapters, book by book, are in [docs/summary-gaps.md](docs/summary-gaps.md). Each needs its PDF or EPUB (issue 146).
+- [ ] Missing chapters, book by book, are in [docs/summary-gaps.md](docs/summary-gaps.md). Each needs its PDF or EPUB (issue 146). Data Science For Dummies, Agentic AI For Dummies and Becoming Steve Jobs need free legal copies first.
 - [ ] (blocked: App Review, 20.0.1 iOS waiting and Mac in review 2026-11-01) French listing: Apple refused "Kernel" in fr-FR (taken). Use Noyau; the app info is locked while 19.0.0 is in review, so add it on the next version (`asc apps rename --locale fr-FR --name Noyau`).
 - [ ] Joshua's checks: Kernel's actions in the Shortcuts app (v35), Handoff between iPhone and Mac (v37), Spotlight results (v40), the signed-in Mac walk, Listen on a real phone with the screen locked, Goodreads in iOS dark mode, two devices merging highlights.
 
