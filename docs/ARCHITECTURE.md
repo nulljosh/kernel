@@ -87,7 +87,7 @@ The web numbers come from a headless walk with mocked data; the iPhone ones from
 
 ## Share-link readers
 
-`kmp/` (Android and desktop, Kotlin Multiplatform) and `tui/` (`kernel-tui`, SwiftTUI) open a share link and read that summary, no account. Both still ask the old Supabase project for shared rows, so links made since the move to jaybulb-api do not open there yet (open in roadmap.md).
+`kmp/` (Android and desktop, Kotlin Multiplatform) and `tui/` (`kernel-tui`, SwiftTUI) open a share link and read that summary, no account. Both read shared rows from jaybulb-api, the same place the web and the apps use.
 
 ## Server
 
@@ -107,7 +107,8 @@ The web numbers come from a headless walk with mocked data; the iPhone ones from
 | `functions/api/usage.js` | How much voice you and the app have used |
 | `functions/api/[[route]].js`, `functions/mcp.js`, `src/lib/tools.js` | The public read-only /api and /mcp over `books.json` |
 | `wrangler.toml` | Binds Workers AI and the `TTS_KV` store |
-| `supabase/` | The old backend, kept until 1.2.x builds age out |
+
+The old Supabase project is only asked about sign-ins from app builds up to 1.2.1, in `speak.js` and `narrate.js`. It stays until nobody runs those builds (open in roadmap.md).
 
 ## Tests and scripts
 

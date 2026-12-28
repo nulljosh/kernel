@@ -242,8 +242,8 @@ export function words(text, al) {
   return list;
 }
 
-// The installed apps still sign in through Supabase and send its anon key as `apikey`; a token
-// spark-api does not know is looked up there so their daily cap and usage meter work. Drop when they move over.
+// App builds up to 1.2.1 sign in through Supabase and send its anon key as `apikey`; a token
+// jaybulb-api does not know is looked up there so their daily cap and usage meter work. Drop once nobody runs those builds.
 export async function userOf(auth, apikey = null) {
   if (!auth.startsWith("Bearer ")) return null;
   const r = await fetch(`${API}/auth/user`, { headers: { authorization: auth } });
@@ -253,12 +253,11 @@ export async function userOf(auth, apikey = null) {
   return sb.ok ? (await sb.json()).id || null : null;
 }
 
-// The header alone let any signed-in web user skip the $1, so it only counts for a session the
-// installed apps hold: a Supabase token that spark-api does not know.
-// ponytail: someone who signs up on Supabase directly can still pass this; App Store proof
-// (StoreKit AppTransaction JWS, verified here) closes it when the apps move to jaybulb-api.
+// The header alone let any signed-in web user skip the $1, so it only counts for a session that
+// app builds up to 1.2.1 hold: a Supabase token that jaybulb-api does not know.
+// ponytail: someone who signs up on Supabase directly can still pass this; dropping the old header closes it.
 // The App Store price pays for the voices: a signed AppTransaction from a bought copy (new builds),
-// or the old header from a build that still signs in through Supabase.
+// or the old header from a build up to 1.2.1.
 // Without a subscription, natural voices also open for a copy bought before the app went free, on the shared pool. KERNEL_FREE_SINCE is that cutoff (an ISO date); unset, every bought copy still counts, so
 // nothing changes until the App Store price does.
 async function boughtApp(request, auth, env = {}) {
