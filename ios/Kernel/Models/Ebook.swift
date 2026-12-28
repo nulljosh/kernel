@@ -240,6 +240,7 @@ enum Ebook {
 extension DataStore {
     /// A whole new book from Markdown. `full`: the book's own text, an audiobook. Marked in notes, like finished, so there is no new column.
     func addBook(title: String, markdown: String, full: Bool = false) async throws {
+        guard await hasRoom() else { throw ProOffer.Needed() }
         guard markdown.utf8.count < 1_900_000 else { throw Ebook.Failure(message: "That book is too long for one import. Split the file in two.") }   // the database takes 2 MB a row
         let name = title.lowercased().replacing(/[^a-z0-9]+/, with: "-").trimmingCharacters(in: CharacterSet(charactersIn: "-"))
         let base = name.isEmpty ? "untitled" : name

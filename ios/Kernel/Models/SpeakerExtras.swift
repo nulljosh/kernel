@@ -155,6 +155,12 @@ private struct Paper: ViewModifier {
     static let shared = ProOffer()
     var show = false
 
+    /// Thrown when a new book would be one more than the free plan holds.
+    struct Needed: LocalizedError {
+        var message: String { String(localized: "The free plan holds 3 books. Kernel Pro has no limit.") }
+        var errorDescription: String? { message }
+    }
+
     /// At most once a day, so Listen never nags. The device voice keeps playing meanwhile.
     func ask() {
         let key = "kernel.proAsked", now = Date.now.timeIntervalSince1970
@@ -169,6 +175,20 @@ private struct Paper: ViewModifier {
         // Setting natural re-plays the current line (its didSet), now with the subscription header.
         let s = Speaker.shared
         if s.playing { s.natural = s.natural }
+        Task { await Inbox.importAll(into: DataStore.shared) }   // shared pages that were waiting for room
+    }
+}
+
+extension DataStore {
+    static let freeBooks = 3
+    /// Only a new book is ever refused: whoever already has more than the free plan holds keeps them all.
+    static func fits(_ count: Int, pro: Bool) -> Bool { pro || count < freeBooks }
+    /// Room for one more book on your account. Rows with no id (the sample) are not yours, so they don't count.
+    func hasRoom() async -> Bool {
+        if summaryIndex.isEmpty { await loadSummaries() }   // a new device, or Siri with the app closed: count the real shelf
+        let count = summaryIndex.filter { $0.rowID != nil }.count
+        if Self.fits(count, pro: false) { return true }
+        return Self.fits(count, pro: await API.isPro())
     }
 }
 

@@ -79,7 +79,7 @@ extension DataStore {
     func importKindle(_ books: [Kindle.Book], heading: String = "Kindle highlights") async -> String {
         let norm = { (s: String) in s.lowercased().replacingOccurrences(of: "[^a-z0-9]+", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces) }
         let same = { (h: String, t: String) in let w = Set(t.split(separator: " ")); return h.split(separator: " ").allSatisfy(w.contains) || t.replacingOccurrences(of: " ", with: "").contains(h.replacingOccurrences(of: " ", with: "")) }
-        var lines = 0, updated = 0, made = 0
+        var lines = 0, updated = 0, made = 0, full: String?
         for b in books {
             if let e = summaryIndex.first(where: { !norm($0.title).isEmpty && same(norm($0.title), norm(b.title)) }) {
                 if e.full {   // the text is all there already, so the lines become highlights in it
@@ -91,10 +91,14 @@ extension DataStore {
                 let body = Kindle.chapter(e.content, b.lines)
                 guard !body.isEmpty, (try? await addChapter(to: e.slug, title: e.title, chapter: heading, text: body)) != nil else { continue }
                 updated += 1; lines += body.components(separatedBy: "\n").count
-            } else if (try? await addChapter(to: nil, title: b.title, chapter: heading, text: Kindle.chapter("", b.lines))) != nil {
-                made += 1; lines += b.lines.count
+            } else {
+                do {
+                    try await addChapter(to: nil, title: b.title, chapter: heading, text: Kindle.chapter("", b.lines))
+                    made += 1; lines += b.lines.count
+                } catch { if let e = error as? ProOffer.Needed { full = e.message } }   // no room for a new book; the ones you have still update
             }
         }
-        return lines == 0 ? "Nothing new in that file." : "Added \(lines) \(heading.lowercased()): \(updated) books updated, \(made) new."
+        if lines == 0 { return full ?? "Nothing new in that file." }
+        return "Added \(lines) \(heading.lowercased()): \(updated) books updated, \(made) new." + (full.map { " \($0)" } ?? "")
     }
 }

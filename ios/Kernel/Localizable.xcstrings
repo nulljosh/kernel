@@ -3235,24 +3235,46 @@
         }
       }
     },
-    "Natural voices for every chapter. Reading and the device voice stay free.": {
+    "As many books as you like, natural voices, summaries and Ask. Three books in the device voice are free.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Des voix naturelles pour chaque chapitre. La lecture et la voix de l'appareil restent gratuites."
+            "value": "Autant de livres que vous voulez, des voix naturelles, des résumés et des questions sur un chapitre. Trois livres avec la voix de l'appareil sont gratuits."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voces naturales para cada capítulo. La lectura y la voz del dispositivo siguen siendo gratis."
+            "value": "Todos los libros que quieras, voces naturales, resúmenes y preguntas sobre un capítulo. Tres libros con la voz del dispositivo son gratis."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Natürliche Stimmen für jedes Kapitel. Lesen und die Gerätestimme bleiben kostenlos."
+            "value": "So viele Bücher, wie du willst, natürliche Stimmen, Zusammenfassungen und Fragen zu einem Kapitel. Drei Bücher mit der Gerätestimme sind kostenlos."
+          }
+        }
+      }
+    },
+    "The free plan holds 3 books. Kernel Pro has no limit.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La version gratuite contient 3 livres. Kernel Pro est sans limite."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La versión gratuita admite 3 libros. Kernel Pro no tiene límite."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die kostenlose Version fasst 3 Bücher. Kernel Pro hat keine Grenze."
           }
         }
       }
