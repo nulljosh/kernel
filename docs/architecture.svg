@@ -57,5 +57,5 @@
 
 <rect x="200" y="384" width="360" height="44" rx="12" class="d"/>
 <text x="380" y="403" class="t">Supabase, legacy</text>
-<text x="380" y="419">1.2.x builds, KMP and terminal share links</text>
+<text x="380" y="419">sign-in for app builds up to 1.2.1</text>
 </svg>
