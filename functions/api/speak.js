@@ -201,6 +201,14 @@ export async function webPlan(kv, uid, now) {
   return { id: (await sha(`stripe|${id}`)).slice(0, 32), trial: s.status === "trialing", until: s.until };
 }
 
+/** Whether an account has Pro with no Apple proof in the request: subscribed on the web, or in an app (RevenueCat). */
+export const hasPro = async (env, uid, now = new Date()) => !!(await webPlan(env.TTS_KV, uid, now) || await proOf(env, uid, now));
+
+/** Summaries and Ask are Pro on the web once it sells Pro. A browser puts Origin on every POST and the apps never do;
+ *  they check Pro themselves and send no proof with these two, so they are let through.
+ *  ponytail: a script can leave Origin out; close that once the apps send their proof here too. */
+export const needsPro = async (request, env, uid, now) => !!proLink(env) && !!request.headers.get("origin") && !await hasPro(env, uid, now);
+
 const monthOf = (now, back = 0) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, 1)).toISOString().slice(0, 7);
 const planKey = (plan, month) => `pro:${month}:${plan.id}${plan.trial ? ":t" : ""}`;
 

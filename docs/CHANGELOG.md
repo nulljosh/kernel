@@ -4,6 +4,7 @@ Every version of Kernel, newest first. Before 2026-10-28 the app was called Book
 
 ## 20.4.0 (not released yet)
 In the apps, free is three books in the device voice, with highlights, notes, search, Goodreads, sync and export. Kernel Pro is as many books as you like, natural voices, summaries and Ask a chapter. If you already have more than three books you keep them all, and can still add chapters and highlights to them. A copy bought before the app went free counts as Pro. A page you share to Kernel with no room left waits until there is.
+The web is ready for the same free plan and Kernel Pro. Nothing is held back there until Kernel Pro is sold on the web. The button that unlocks natural voices on the web now opens the payment page.
 In the apps, Continue my book starts the book when its page is already open, and no longer pauses it when it is already playing.
 On the web, if your device is too slow for the open voice, the book carries on in the device voice instead of stopping after every line. Pick Open voice again to give it another try.
 The plans no longer open on the first line of the first summary you play: they wait until you have heard a chapter to its end, at most once a day. They say that there is a daily and a monthly limit on the natural voices, and that the plan renews until you cancel. Without Pro you can pick which device voice reads, the voice menu and Download lead to the plans, and Settings no longer counts natural chapters you can't play. Settings says On once you have Pro.
