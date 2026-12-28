@@ -6,6 +6,8 @@ How Kernel makes money. The company plan is `REVENUE.md` in the Code root; the l
 
 Free on iPhone, iPad and Mac since 2026-12-21 (ASC 6792376485), with Kernel Pro for the natural voices: a monthly and a yearly subscription, both approved. Pro is on the iPhone only so far. Everyone who bought the app keeps the natural voices: `KERNEL_FREE_SINCE` on the Pages project (2026-12-23T08:00Z) is the cutoff the server checks. The web is free to read; its natural voices are a one-time $1 through Stripe.
 
+From 20.4.0 the apps hold three books for free, in the device voice. Pro is unlimited books, natural voices, summaries and Ask. Books already on a shelf stay, and a copy bought before the cutoff counts as Pro (`API.isPro`). The web has no such limit until it sells Pro.
+
 ## What is actually sold
 
 The natural voices, not the summaries. The summaries are of books other people wrote, and the authors and publishers own those words. The voice costs money every time it reads a new line, so the voice is what we charge for. The risk is the books. A paid voice reading someone else's book is closer to their copyright than the free summary alone.
