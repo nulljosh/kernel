@@ -19,6 +19,7 @@
 // TTS_AURA_VOICE (default thalia), TTS_AURA_MONTHLY_CHARS (default 2000000), TTS_AURA_DAILY_CHARS (default 60000).
 import { isSignedIn, isShared } from "./narrate.js";
 import { appProof, subProof } from "./apple.js";
+import { webSub } from "./stripe-webhook.js";
 
 const API = "https://api.jaybulb.com";
 const BUNDLE = "com.heyitsmejosh.spine";
@@ -41,7 +42,8 @@ export async function speak({ request, env }, { prove = subProof, now = new Date
 
   const uid = token ? null : await userOf(auth, request.headers.get("apikey"));
   const proof = request.headers.get("x-kernel-sub");
-  const sub = !token && proof ? await prove(proof, { bundleId: BUNDLE }) : null, plan = await planOf(sub);
+  // Apple's proof from the apps, or else the web's Stripe subscription: the same allowance either way.
+  const sub = (!token && proof ? await prove(proof, { bundleId: BUNDLE }) : null) || await webSub(env.TTS_KV, uid), plan = await planOf(sub);
   if (env.STRIPE_PAYMENT_LINK && !token && !sub && !(await boughtApp(request, auth, env) || (uid && env.TTS_KV && await env.TTS_KV.get(`paid:${uid}`)))) {
     return json({ error: "Natural voices are $1.", pay: true }, 402);
   }

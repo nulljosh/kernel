@@ -26,6 +26,7 @@ export async function onRequestPost({ request, env }) {
   const rows = await fetch(`${API}/rest/bookrank_summaries?select=listen`, { headers: { authorization: auth } }).then(r => (r.ok ? r.json() : [])).catch(() => []);
   const list = async prefix => (await kv.list({ prefix })).keys.map(k => k.name);
   let cleared = 0;
-  for (const k of await forgetKeys(uid, Array.isArray(rows) ? rows : [], env, list)) { try { await kv.delete(k); cleared++; } catch {} }
+  const web = JSON.parse(await kv.get(`sub:${uid}`) || "null");   // its `subref:` names this account
+  for (const k of [...await forgetKeys(uid, Array.isArray(rows) ? rows : [], env, list), ...(web ? [`sub:${uid}`, `subref:${web.id}`] : [])]) { try { await kv.delete(k); cleared++; } catch {} }
   return Response.json({ cleared });
 }

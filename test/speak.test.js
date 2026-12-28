@@ -39,6 +39,31 @@ assert.equal(await viaApp('Bearer junk', 'anon'), false);               // known
 globalThis.fetch = realFetch;
 console.log('speak ok');
 
+// A web subscription opens while it is live and closes when it ends; the $1 flag is never set by one.
+import { onRequest as hook, webSub } from '../functions/api/stripe-webhook.js';
+const kv3 = { m: new Map(), async get(k) { return this.m.get(k) ?? null; }, async put(k, v) { this.m.set(k, v); } };
+const send = async (type, object) => {
+  const body = JSON.stringify({ type, data: { object } }), t = Math.floor(Date.now() / 1000);
+  const request = new Request('https://k/api/stripe-webhook', { method: 'POST', body, headers: { 'stripe-signature': `t=${t},v1=${await sign(body, 'whsec_x', t)}` } });
+  assert.equal((await hook({ request, env: { STRIPE_WEBHOOK_SECRET: 'whsec_x', TTS_KV: kv3 } })).status, 200);
+};
+const bought = { mode: 'subscription', subscription: 'sub_1', client_reference_id: 'me', payment_status: 'no_payment_required' };
+await send('checkout.session.completed', bought);
+assert.equal((await webSub(kv3, 'me')).offerDiscountType, 'FREE_TRIAL');
+assert.equal(await kv3.get('paid:me'), null);
+await send('customer.subscription.updated', { id: 'sub_1', status: 'active' });
+assert.equal((await webSub(kv3, 'me')).offerDiscountType, undefined);
+await send('customer.subscription.deleted', { id: 'sub_1', status: 'canceled' });
+assert.equal(await webSub(kv3, 'me'), null);
+await send('checkout.session.completed', bought);                        // Stripe sending it again
+assert.equal(await webSub(kv3, 'me'), null);
+await send('checkout.session.completed', { ...bought, subscription: 'sub_2', payment_status: 'paid' });
+await send('customer.subscription.deleted', { id: 'sub_1' });            // the old one, late
+assert.equal((await webSub(kv3, 'me')).originalTransactionId, 'sub_2');
+await send('checkout.session.completed', { mode: 'payment', client_reference_id: 'once', payment_status: 'paid' });
+assert.equal(await kv3.get('paid:once'), '1');
+console.log('web subscription ok');
+
 import { estWords } from '../functions/api/speak.js';
 const ew = estWords('one two three', 13);
 assert.deepEqual(ew.map(w => [w.i, w.n]), [[0, 3], [4, 3], [8, 5]]);

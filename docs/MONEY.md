@@ -33,6 +33,7 @@ Each Kernel Pro subscription has its own count, so one listener can't use up wha
 - ElevenLabs keeps its own 50,000 a month for everyone; a subscriber's line goes to Aura past that, skipping the shared Aura caps.
 - At the ceiling, or when a count can't be saved, the device voice reads. The ceiling logs `VOICE CEILING` and leaves the time in KV as `alert:voice-ceiling:<month>`, because Pages keeps no logs. It is reached by 27 people who each use a whole plan, so raise it before then.
 - Early buyers, the $1 web unlock and Apple's sandbox (TestFlight, App Review) stay on the shared pool and its caps. The $1 is a one-time payment, not a subscription, so there is no Stripe customer to count by yet.
+- A web subscription through Stripe gets the same allowance, counted on its Stripe subscription id. The server is ready for it, but the web still sells the $1 unlock until the Stripe side is set up. The webhook then also needs the `customer.subscription.updated` and `customer.subscription.deleted` events.
 - `/api/usage` shows a subscriber's own plan from their first new line on. Before that it shows the shared pool.
 
 ## Where we are
