@@ -49,7 +49,8 @@ struct AskView: View {
         struct Out: Decodable { let answer: String?; let error: String? }
         do {
             let data = try await API.call("POST", "https://kernel.jaybulb.com/api/ask",
-                                          json: ["text": chapter.text, "title": chapter.title, "question": q])
+                                          json: ["text": chapter.text, "title": chapter.title, "question": q],
+                                          headers: await API.proof())
             let out = try? JSONDecoder().decode(Out.self, from: data)
             answer = out?.answer ?? out?.error ?? "Could not answer that right now."
         } catch { answer = (error as? API.Failure)?.message ?? "Could not answer that right now." }

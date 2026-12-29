@@ -22,7 +22,7 @@ enum API {
 
     /// One request. `authed` attaches a fresh access token and fails when signed out.
     static func call(_ method: String, _ path: String, json body: Any? = nil, authed: Bool = true,
-                     prefer: String? = nil) async throws -> Data {
+                     prefer: String? = nil, headers: [String: String] = [:]) async throws -> Data {
         var r = URLRequest(url: URL(string: path, relativeTo: base)!)
         r.httpMethod = method
         r.setValue("kernel-ios/1.3", forHTTPHeaderField: "User-Agent")   // Cloudflare blocks the default agent
@@ -31,6 +31,7 @@ enum API {
             r.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         if let prefer { r.setValue(prefer, forHTTPHeaderField: "Prefer") }
+        for (k, v) in headers { r.setValue(v, forHTTPHeaderField: k) }
         if authed {
             guard let token = await token() else { throw Failure(message: "Sign in first.") }
             r.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -137,6 +138,14 @@ enum API {
                (t.expirationDate ?? .distantPast) > .now { return r.jwsRepresentation }
         }
         return nil
+    }
+
+    /// Both proofs as headers, for what Kernel Pro opens on the server: natural voices, summaries and Ask.
+    static func proof() async -> [String: String] {
+        var h: [String: String] = [:]
+        h["x-kernel-receipt"] = await receipt()
+        h["x-kernel-sub"] = await subscription()
+        return h
     }
 }
 
