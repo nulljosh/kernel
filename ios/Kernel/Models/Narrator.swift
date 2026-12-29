@@ -84,7 +84,7 @@ extension Narrator {
                 lastFailure = "no connection"; continue
             }
             lastCode = code
-            if code == 402 { await ProOffer.shared.ask() }
+            await ProOffer.shared.answered(code)
             if code == 200, let c = clip(data) {
                 lastFailure = nil
                 if let file, let slug, FileManager.default.fileExists(atPath: offlineDir(slug).path) { try? data.write(to: file) }
@@ -126,11 +126,16 @@ struct ListenControls: View {
     }
 }
 
-/// Who reads. A book: the voices on this device. A summary: the natural voices too, by name.
+/// Who reads. A book: the voices on this device. A summary: the natural voices too, by name, or the way to them.
 struct VoiceMenu: View {
     var speaker = Speaker.shared
+    /// Opens the plans where a sheet can show: the full player is a sheet itself, so it passes its own.
+    var plans: (@MainActor () -> Void)? = nil
+    @MainActor private var locked: Bool { ProOffer.shared.unlocked == false }
     var body: some View {
-        if !speaker.full {
+        if !speaker.full && locked {
+            Button("Natural voices, with Kernel Pro", systemImage: "waveform") { if let plans { plans() } else { ProOffer.shared.show = true } }
+        } else if !speaker.full {
             Toggle("Natural voices", isOn: Binding(get: { speaker.natural }, set: { speaker.natural = $0 }))
             if speaker.natural {
                 Picker("Narrator", systemImage: "person.wave.2", selection: Binding(get: { speaker.narrator }, set: { speaker.narrator = $0 })) {
@@ -139,7 +144,7 @@ struct VoiceMenu: View {
                 .pickerStyle(.menu)
             }
         }
-        if !speaker.hosted {
+        if !speaker.hosted || locked {
             let voices = Speaker.deviceVoices()
             Menu("Voice", systemImage: "person.wave.2") {
                 Picker("Voice", selection: Binding(get: { Speaker.deviceVoice(speaker.voiceID)?.identifier ?? "" }, set: { speaker.voiceID = $0 })) {

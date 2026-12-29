@@ -7282,6 +7282,72 @@
           }
         }
       }
+    },
+    "Natural voices read summaries: about 24 chapters a month, or 6 in the free trial. Settings shows what is left. The plan renews until you cancel, any time, in your Apple Account.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les voix naturelles lisent les résumés : environ 24 chapitres par mois, ou 6 pendant l'essai gratuit. Réglages indique ce qu'il reste. L'abonnement se renouvelle jusqu'à ce que vous l'annuliez, quand vous voulez, dans votre compte Apple."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las voces naturales leen los resúmenes: unos 24 capítulos al mes, o 6 durante la prueba gratuita. En Ajustes ves lo que queda. La suscripción se renueva hasta que la canceles, cuando quieras, en tu cuenta de Apple."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natürliche Stimmen lesen Zusammenfassungen: etwa 24 Kapitel im Monat, oder 6 in der kostenlosen Probezeit. In den Einstellungen siehst du, was übrig ist. Das Abo verlängert sich, bis du es kündigst, jederzeit in deinem Apple Account."
+          }
+        }
+      }
+    },
+    "Natural voices, with Kernel Pro": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voix naturelles, avec Kernel Pro"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voces naturales, con Kernel Pro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natürliche Stimmen, mit Kernel Pro"
+          }
+        }
+      }
+    },
+    "On": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

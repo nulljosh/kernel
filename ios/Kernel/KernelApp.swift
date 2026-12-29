@@ -15,6 +15,7 @@ struct KernelApp: App {
     init() {
         URLCache.shared = URLCache(memoryCapacity: 20 << 20, diskCapacity: 200 << 20)
         LockScreen.watch()
+        Task { await ProOffer.shared.watch() }
         UNUserNotificationCenter.current().delegate = NoteTap.shared   // a tapped reminder opens its book
         // Screenshot runs: act as if Siri ran Continue my book (the player stays silent under UITEST_SNAPSHOT).
         // Screenshot runs: one line in the error log so Account shows Export error log.

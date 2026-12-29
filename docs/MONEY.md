@@ -10,13 +10,15 @@ A web subscription is built but off. To switch it on: make a Stripe subscription
 
 From 20.4.0 the apps hold three books for free, in the device voice. Pro is unlimited books, natural voices, summaries and Ask. Books already on a shelf stay, and a copy bought before the cutoff counts as Pro (`API.isPro`). The web has the same limits, off until it sells Pro: setting `STRIPE_PRO_LINK` and `STRIPE_PORTAL_LINK` turns them on, for $1 buyers too, who keep their voices. Set `REVENUECAT_KEY` first, or people who subscribed in an app count as free on the web. A copy bought before the cutoff can't be seen from the web, so it counts as free there.
 
+The plans open once someone without Pro has heard a chapter of a summary to its end, at most once a day (`ProOffer.swift`). Settings, the voice menu and Download lead there too.
+
 ## What is actually sold
 
 The natural voices, not the summaries. The summaries are of books other people wrote, and the authors and publishers own those words. The voice costs money every time it reads a new line, so the voice is what we charge for. The risk is the books. A paid voice reading someone else's book is closer to their copyright than the free summary alone.
 
 ## Who pays and why
 
-A reader who would rather hear a chapter summary in a natural voice than in the device voice. They pay once, because every new line of natural voice costs money to make.
+A reader who would rather hear a chapter summary in a natural voice than in the device voice. They pay by the month or the year, because every new line of natural voice costs money to make.
 
 ## Cost to serve
 
@@ -38,11 +40,12 @@ Each Kernel Pro subscription has its own count, so one listener can't use up wha
 - At the ceiling, or when a count can't be saved, the device voice reads. The ceiling logs `VOICE CEILING` and leaves the time in KV as `alert:voice-ceiling:<month>`, because Pages keeps no logs. It is reached by 27 people who each use a whole plan, so raise it before then.
 - Early buyers, the $1 web unlock and Apple's sandbox (TestFlight, App Review) stay on the shared pool and its caps. The $1 is a one-time payment, not a subscription, so there is no Stripe customer to count by yet.
 - `/api/usage` shows a subscriber's own plan from their first new line on. Before that it shows the shared pool.
+- The plans screen says the first two rows before anyone pays: natural voices read summaries, about 24 chapters a month, or 6 in the free trial. A subscription has no daily limit. The words are in `ProView.swift`, in four languages in `Localizable.xcstrings`, and `PaywallTests` checks them, so a change to `TTS_PRO_CHARS` or `TTS_PRO_TRIAL_CHARS` changes all three.
 
 ## Where we are
 
 - 2026-10-02: $0.99 upfront, no in-app purchase.
-- 2026-12-21: free, with Kernel Pro.
+- 2026-12-21: iPhone 20.2.0 approved with both Pro plans, and the app free. The Mac's 20.2.0 has no Pro; 20.3.0 brings it.
 - 2026-10-28: renamed from Bookrank to Kernel. kernel.jaybulb.com is live (2026-10-29).
 - Revenue: no verified number (the App Store Connect key cannot read sales yet).
 
@@ -64,8 +67,8 @@ Give the App Store Connect key the Sales role, then check the ElevenLabs spend a
 
 ## Change it
 
-`asc pricing schedule create --app 6792376485 --price 0.99 --base-territory USA --start-date YYYY-MM-DD`. Swap `--price 0.99` for `--free` to go back to free. No build, no review. Web voices: the `STRIPE_PAYMENT_LINK` secret on the Pages project. Only with Joshua's yes in chat.
+The plans' prices: `asc subscriptions pricing prices set`. No build, no review. Web voices: the `STRIPE_PAYMENT_LINK` secret on the Pages project. Only with Joshua's yes in chat.
 
 Anyone who got Kernel while it was free keeps it free.
 
-*ASC 6792376485. Verified 2026-11-02.*
+*ASC 6792376485. Verified 2026-12-23.*

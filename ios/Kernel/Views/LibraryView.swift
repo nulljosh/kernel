@@ -111,6 +111,12 @@ struct LibraryView: View {
         #endif
         .task(id: NoteTap.shared.slug) {   // a tapped reminder: open its book
             guard let s = NoteTap.shared.slug else { return }
+            // Handoff can name a book added on the other device since this one last looked: fetch it first, or its page
+            // opens empty and stays so. Before slug is cleared, because clearing it cancels this task.
+            if store.summary(for: s) == nil {
+                await store.loadSummaries()
+                if Task.isCancelled { return }   // another book was picked meanwhile
+            }
             NoteTap.shared.slug = nil
             #if os(macOS)
             selected = s
@@ -127,6 +133,7 @@ struct LibraryView: View {
         .sheet(isPresented: $showAddPages) { AddPagesView(store: store) }
         .onAppear {
             if CommandLine.flag("UITEST_ACCOUNT") { showAccount = true }   // screenshots of the Account sheet
+            if CommandLine.flag("UITEST_HEARD") { ProOffer.shared.answered(402); ProOffer.shared.chapterHeard() }   // a summary just finished, without Kernel Pro
             if CommandLine.flag("UITEST_PLAYER") {   // screenshots of the player bar, silent
                 store.loadSample(); speaker.showPausedForScreenshot(chapters: parseChapters(store.summaryMarkdown(for: "sample")))
             }

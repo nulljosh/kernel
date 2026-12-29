@@ -106,7 +106,7 @@ extension Speaker {
         Task.detached(priority: .background) {
             guard let lines = await task.value else { return }
             try? FileManager.default.createDirectory(at: Narrator.offlineDir(slug), withIntermediateDirectories: true)
-            for l in lines { guard Speaker.shared.slug == slug, Net.shared.wifi else { return }; _ = await Narrator.speak(l.line, host: host, ch: i, slug: slug) }
+            for l in lines { guard Speaker.shared.slug == slug, Net.shared.wifi, await ProOffer.shared.unlocked != false else { return }; _ = await Narrator.speak(l.line, host: host, ch: i, slug: slug) }
         }
     }
 }
@@ -147,35 +147,6 @@ private struct Paper: ViewModifier {
             content.background(Color(red: 0.957, green: 0.925, blue: 0.847).ignoresSafeArea())
                 .foregroundStyle(Color(red: 0.231, green: 0.184, blue: 0.125))
         } else { content }
-    }
-}
-
-/// The Kernel Pro offer. The server answers 402 when natural voices need a subscription.
-@MainActor @Observable final class ProOffer {
-    static let shared = ProOffer()
-    var show = false
-
-    /// Thrown when a new book would be one more than the free plan holds.
-    struct Needed: LocalizedError {
-        var message: String { String(localized: "The free plan holds 3 books. Kernel Pro has no limit.") }
-        var errorDescription: String? { message }
-    }
-
-    /// At most once a day, so Listen never nags. The device voice keeps playing meanwhile.
-    func ask() {
-        let key = "kernel.proAsked", now = Date.now.timeIntervalSince1970
-        guard now - UserDefaults.standard.double(forKey: key) > 86_400 else { return }
-        UserDefaults.standard.set(now, forKey: key)
-        show = true
-    }
-
-    /// A subscription just went through: close the offer and move this chapter to the natural voice.
-    func bought() {
-        show = false
-        // Setting natural re-plays the current line (its didSet), now with the subscription header.
-        let s = Speaker.shared
-        if s.playing { s.natural = s.natural }
-        Task { await Inbox.importAll(into: DataStore.shared) }   // shared pages that were waiting for room
     }
 }
 
@@ -228,6 +199,7 @@ extension Speaker {
             guard self.slug == slug, let s = await script(for: i).value else { status = "Download stopped. Try again with a connection."; return }
             for (k, l) in s.enumerated() {
                 if await Narrator.speak(l.line, host: narrator, ch: i, slug: slug) == nil {
+                    if ProOffer.shared.unlocked == false { ProOffer.shared.show = true }   // a download is the natural voice, asked for by hand
                     status = "Download stopped (\(Narrator.lastFailure ?? "unknown")). Try again later."; return
                 }
                 downloading = (Double(i) + Double(k + 1) / Double(s.count)) / Double(chapters.count)

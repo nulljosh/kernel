@@ -8,13 +8,18 @@ struct ProView: View {
 
     var body: some View {
         SubscriptionStoreView(productIDs: API.subIDs) {
-            VStack(spacing: 10) {
+            VStack(spacing: 12) {
                 Image(systemName: "waveform").font(.system(size: 44)).foregroundStyle(amber).accessibilityHidden(true)
                 Text("Kernel Pro").font(.kernel(.largeTitle, weight: .bold))
                 Text("As many books as you like, natural voices, summaries and Ask. Three books in the device voice are free.")
                     .multilineTextAlignment(.center).foregroundStyle(.secondary)
+                // Said before anyone pays: what the natural voices read and how much (a subscription's own allowance:
+                // proCaps in speak.js, the table in docs/MONEY.md; a change there changes these numbers), and what a trial turns into.
+                Text("Natural voices read summaries: about 24 chapters a month, or 6 in the free trial. Settings shows what is left. The plan renews until you cancel, any time, in your Apple Account.")
+                    .font(.kernel(.footnote)).multilineTextAlignment(.center).foregroundStyle(.secondary)
             }
-            .padding(.top, 24).padding(.horizontal, 24)
+            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            .padding(24)
         }
         .subscriptionStoreControlStyle(.picker)
         .subscriptionStoreButtonLabel(.multiline)
@@ -27,7 +32,11 @@ struct ProView: View {
         .frame(minWidth: 520, minHeight: 720)   // a Mac sheet takes its smallest size, and the buttons then covered the plans
         #endif
         .onInAppPurchaseCompletion { _, result in
-            if case .success(.success) = result { ProOffer.shared.bought(); dismiss() }
+            guard case .success(.success(let purchase)) = result, case .verified(let t) = purchase else { return }
+            await t.finish()
+            ProOffer.shared.bought()
+            dismiss()
         }
+        .onChange(of: ProOffer.shared.unlocked) { _, now in if now == true { dismiss() } }   // Restore
     }
 }

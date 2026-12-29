@@ -32,7 +32,7 @@ Docs live in `docs/`, tests in `test/`, scripts in `scripts/`. The website lives
 - **Store screenshots** avoid objectionable book text (The Contrarian, The Optimist).
 
 ## Auth and paying
-Web and apps sign in through jaybulb-api. The apps keep the refresh token in the data-protection keychain and refresh single-flight (refresh tokens are single use). Natural voices are paid for by the App Store price: new builds send StoreKit's AppTransaction as `X-Kernel-Receipt`, checked in `functions/api/apple.js`. Builds up to 1.2.1 still send `X-Bookrank-App` with a Supabase token; keep that path and the Supabase project until nobody runs 1.2.x.
+Web and apps sign in through jaybulb-api. The apps keep the refresh token in the data-protection keychain and refresh single-flight (refresh tokens are single use). Natural voices come with Kernel Pro: the apps send the signed subscription as `X-Kernel-Sub`, and StoreKit's AppTransaction as `X-Kernel-Receipt` for copies bought before the app went free, checked in `functions/api/apple.js`. A 402 never opens the plans by itself; `ProOffer.swift` waits for the end of a chapter. Builds up to 1.2.1 still send `X-Bookrank-App` with a Supabase token; keep that path and the Supabase project until nobody runs 1.2.x.
 
 ## The loop
 The loop state and its restart prompt live in `docs/LOOP-HANDOFF.md`. Read it first. Semver is honest: a feature is a minor, a fix is a patch, a major only on Joshua's call. Never aim a loop at a version number.

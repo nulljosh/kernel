@@ -25,7 +25,10 @@ extension AccountView {
         }
 
         Section("Listening") {
-            if let usage {
+            // The meter is for people who have the natural voices; for anyone else it would promise chapters they can't play.
+            if ProOffer.shared.unlocked != true {
+                EmptyView()
+            } else if let usage {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(usage.chaptersLeft == 0 ? "Natural voices are used up for now. The device voice takes over."
                          : "About \(usage.chaptersLeft) chapters of natural voice left").font(.kernel(.subheadline))
@@ -35,8 +38,24 @@ extension AccountView {
             } else {
                 Text(usageChecked ? "Natural voice usage is unavailable right now." : "Checking natural voice usage").foregroundStyle(.secondary)
             }
-            Button { showPro = true } label: { Label("Kernel Pro", systemImage: "waveform") }.macRow()
-                .sheet(isPresented: $showPro) { ProView() }
+            Button { showPro = true } label: {
+                LabeledContent { Text(subscribed ? "On" : "Natural voices") } label: { Label("Kernel Pro", systemImage: "waveform") }
+                    .accessibilityElement(children: .combine)
+            }
+            .accessibilityIdentifier("kernel-pro").macRow()
+            .sheet(isPresented: $showPro) { ProView() }
+            .task(id: showPro) {
+                // One no is not final. Asked once, just after a launch, the test store had nothing for a plan bought a
+                // minute before (CI, 2026-12-29), and the row kept saying Natural voices to someone who pays. So it asks
+                // again every few seconds, for a minute or until a yes.
+                for _ in 0..<20 {
+                    let on = await API.subscription() != nil
+                    if Task.isCancelled { break }   // Settings closed, or the plans opened or closed and this started over
+                    subscribed = on
+                    if on { break }
+                    try? await Task.sleep(for: .seconds(3))
+                }
+            }
             Picker(selection: Binding(get: { Goal.shared.target }, set: { m in Task { await Goal.shared.set(m) } })) {
                 Text("Off").tag(0)
                 ForEach([15, 30, 60, 120], id: \.self) { Text("\($0) min").tag($0) }
