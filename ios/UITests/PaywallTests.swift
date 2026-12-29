@@ -85,10 +85,17 @@ final class PaywallTests: XCTestCase {
         return (try? app.snapshot()).map { labels($0).joined(separator: " | ") } ?? ""
     }
 
+    /// A picture to look at, not a check: a slow CI simulator can time out taking one, and that must not end the test
+    /// before its checks run (or hide what waitFor found missing). Any other failure still counts.
     private func picture(_ name: String) {
-        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        shot.name = name
-        shot.lifetime = .keepAlways
-        add(shot)
+        let slow = XCTExpectedFailure.Options()
+        slow.isStrict = false
+        slow.issueMatcher = { $0.compactDescription.contains("Timed out while requesting screenshot") }
+        XCTExpectFailure("The simulator was too slow for a picture", options: slow) {
+            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            shot.name = name
+            shot.lifetime = .keepAlways
+            add(shot)
+        }
     }
 }
