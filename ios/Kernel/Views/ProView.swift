@@ -13,8 +13,9 @@ struct ProView: View {
                 Text("Kernel Pro").font(.kernel(.largeTitle, weight: .bold))
                 Text("As many books as you like, natural voices, summaries and Ask. Three books in the device voice are free.")
                     .multilineTextAlignment(.center).foregroundStyle(.secondary)
-                // Said before anyone pays: the server caps the voices (speak.js), and what a trial turns into.
-                Text("There is a daily and a monthly limit, shown in Settings. The plan renews until you cancel, any time, in your Apple Account.")
+                // Said before anyone pays: what the natural voices read and how much (a subscription's own allowance:
+                // proCaps in speak.js, the table in docs/MONEY.md; a change there changes these numbers), and what a trial turns into.
+                Text("Natural voices read summaries: about 24 chapters a month, or 6 in the free trial. Settings shows what is left. The plan renews until you cancel, any time, in your Apple Account.")
                     .font(.kernel(.footnote)).multilineTextAlignment(.center).foregroundStyle(.secondary)
             }
             .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)

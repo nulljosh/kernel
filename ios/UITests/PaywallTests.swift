@@ -25,7 +25,7 @@ final class PaywallTests: XCTestCase {
         let screen = waitFor("39\\.99")
         sleep(5)   // the plans fade in, and a sheet in the wrong place closes itself
         picture("paywall")
-        for (what, pattern) in [("title", "Kernel Pro"), ("what it is", "natural voices, summaries and Ask"), ("the limit", "daily and a monthly limit"),
+        for (what, pattern) in [("title", "Kernel Pro"), ("what it is", "natural voices, summaries and Ask"), ("the limit", "summaries: about 24 chapters a month, or 6 in the free trial"),
                                 ("yearly price", "39\\.99"), ("monthly price", "[^0-9]4\\.99"), ("3-day trial", "(3|three)[ -]?days?"),
                                 ("renewal", "renews until you cancel"), ("restore", "restore"), ("terms", "terms"), ("privacy", "privacy")] {
             XCTAssertNotNil(screen.range(of: pattern, options: [.regularExpression, .caseInsensitive]), "\(what) missing from: \(screen)")
@@ -44,6 +44,9 @@ final class PaywallTests: XCTestCase {
         try store.expireSubscription(productIdentifier: bought[0])
         launch(["UITEST_ACCOUNT"])
         waitFor("Kernel Pro[ ,|]+Natural voices")
+        // The row opens saying Natural voices and asks the store every few seconds, so give it time to be wrong.
+        sleep(10)
+        XCTAssertNil(read().range(of: "Kernel Pro[ ,|]+On\\b", options: .regularExpression), "Settings still says On after the plan ran out")
         picture("expired")
     }
 

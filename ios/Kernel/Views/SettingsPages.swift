@@ -44,7 +44,18 @@ extension AccountView {
             }
             .accessibilityIdentifier("kernel-pro").macRow()
             .sheet(isPresented: $showPro) { ProView() }
-            .task(id: showPro) { subscribed = await API.subscription() != nil }
+            .task(id: showPro) {
+                // One no is not final. Asked once, just after a launch, the test store had nothing for a plan bought a
+                // minute before (CI, 2026-12-29), and the row kept saying Natural voices to someone who pays. So it asks
+                // again every few seconds, for a minute or until a yes.
+                for _ in 0..<20 {
+                    let on = await API.subscription() != nil
+                    if Task.isCancelled { break }   // Settings closed, or the plans opened or closed and this started over
+                    subscribed = on
+                    if on { break }
+                    try? await Task.sleep(for: .seconds(3))
+                }
+            }
             Picker(selection: Binding(get: { Goal.shared.target }, set: { m in Task { await Goal.shared.set(m) } })) {
                 Text("Off").tag(0)
                 ForEach([15, 30, 60, 120], id: \.self) { Text("\($0) min").tag($0) }

@@ -40,6 +40,7 @@ Each Kernel Pro subscription has its own count, so one listener can't use up wha
 - At the ceiling, or when a count can't be saved, the device voice reads. The ceiling logs `VOICE CEILING` and leaves the time in KV as `alert:voice-ceiling:<month>`, because Pages keeps no logs. It is reached by 27 people who each use a whole plan, so raise it before then.
 - Early buyers, the $1 web unlock and Apple's sandbox (TestFlight, App Review) stay on the shared pool and its caps. The $1 is a one-time payment, not a subscription, so there is no Stripe customer to count by yet.
 - `/api/usage` shows a subscriber's own plan from their first new line on. Before that it shows the shared pool.
+- The plans screen says the first two rows before anyone pays: natural voices read summaries, about 24 chapters a month, or 6 in the free trial. A subscription has no daily limit. The words are in `ProView.swift`, in four languages in `Localizable.xcstrings`, and `PaywallTests` checks them, so a change to `TTS_PRO_CHARS` or `TTS_PRO_TRIAL_CHARS` changes all three.
 
 ## Where we are
 
@@ -54,7 +55,7 @@ Hero candidate. GTM.md names Kernel as one of the three hero apps. It serves Sta
 
 ## Next
 
-The caps are sized for a free app, not for subscribers. 50,000 characters a month is about 20 chapters for everyone together, and past it the backup voice reads about one chapter a day for everyone together. Two people on Pro can use that up in a week. Before Pro is promoted, Joshua decides how much voice a $4.99 plan pays for and raises `TTS_AURA_APP_DAILY_CHARS` to match (about $0.03 per 1,000 characters).
+Give the App Store Connect key the Sales role, then check the ElevenLabs spend against the App Store sales. The voice budget only holds if the caps hold.
 
 ## Million, billion, trillion
 
