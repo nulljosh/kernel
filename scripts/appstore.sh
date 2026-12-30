@@ -33,18 +33,20 @@ ours() {
 }
 
 mkdir "$WORK/Payload"; ditto -x -k "$IN/Kernel-iOS.zip" "$WORK/Payload"; APP="$WORK/Payload/Kernel.app"
-W="$APP/PlugIns/KernelWidgets.appex"; S="$APP/PlugIns/KernelShare.appex"
-[ "$(defaults read "$APP/Info.plist" CFBundleIdentifier)" = $ID ] && [ -d "$W" ] && [ -d "$S" ] || { echo "not Kernel with its widgets and share sheet"; exit 1; }
+W="$APP/PlugIns/KernelWidgets.appex"; S="$APP/PlugIns/KernelShare.appex"; C="$APP/Watch/KernelWatch.app"
+[ "$(defaults read "$APP/Info.plist" CFBundleIdentifier)" = $ID ] && [ -d "$W" ] && [ -d "$S" ] && [ -d "$C" ] || { echo "not Kernel with its widgets, share sheet and watch app"; exit 1; }
 VERSION=$(defaults read "$APP/Info.plist" CFBundleShortVersionString); BUILD=$(defaults read "$APP/Info.plist" CFBundleVersion)
 # XcodeGen writes version 1 into the parts' Info.plist; the store wants them to match the app
-for x in "$W" "$S"; do /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD" -c "Set :CFBundleShortVersionString $VERSION" "$x/Info.plist"; done
-cp "$PRO/APP.profile" "$APP/embedded.mobileprovision"; cp "$PRO/WIDGETS.profile" "$W/embedded.mobileprovision"; cp "$PRO/SHARE.profile" "$S/embedded.mobileprovision"
+for x in "$W" "$S" "$C"; do /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD" -c "Set :CFBundleShortVersionString $VERSION" "$x/Info.plist"; done
+cp "$PRO/APP.profile" "$APP/embedded.mobileprovision"; cp "$PRO/WIDGETS.profile" "$W/embedded.mobileprovision"; cp "$PRO/SHARE.profile" "$S/embedded.mobileprovision"; cp "$PRO/WATCH.profile" "$C/embedded.mobileprovision"
 xattr -cr "$APP"; chmod -R a+rX "$APP"
 ours "$HERE/../ios/Widgets/KernelWidgets.entitlements" $ID.widgets "$WORK/w.plist"
 ours "$HERE/../ios/Share/KernelShare.entitlements" $ID.share "$WORK/s.plist"
 ours "$HERE/../ios/Kernel/Kernel.entitlements" $ID "$WORK/a.plist"
+plutil -create xml1 "$WORK/none.plist"; ours "$WORK/none.plist" $ID.watchkitapp "$WORK/c.plist"   # the watch app asks for nothing of its own
 codesign --force --timestamp --entitlements "$WORK/w.plist" -s "$WHO" "$W"   # the parts before the app around them
 codesign --force --timestamp --entitlements "$WORK/s.plist" -s "$WHO" "$S"
+codesign --force --timestamp --entitlements "$WORK/c.plist" -s "$WHO" "$C"
 codesign --force --timestamp --entitlements "$WORK/a.plist" -s "$WHO" "$APP"
 codesign --verify --strict --deep "$APP"
 (cd "$WORK" && rm -f "$OUT/Kernel-$VERSION.ipa" && zip -qry "$OUT/Kernel-$VERSION.ipa" Payload)
