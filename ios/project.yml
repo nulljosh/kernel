@@ -54,8 +54,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.spine
-        MARKETING_VERSION: "20.3.0"
-        CURRENT_PROJECT_VERSION: "202612212256"
+        MARKETING_VERSION: "20.4.0"
+        CURRENT_PROJECT_VERSION: "202612300000"
         ASSETCATALOG_COMPILER_APPICON_NAME: Kernel
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: QMM486NPYC
@@ -92,8 +92,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.spine.widgets
-        MARKETING_VERSION: "20.3.0"
-        CURRENT_PROJECT_VERSION: "202612212256"
+        MARKETING_VERSION: "20.4.0"
+        CURRENT_PROJECT_VERSION: "202612300000"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: QMM486NPYC
         CODE_SIGN_ENTITLEMENTS: Widgets/KernelWidgets.entitlements
@@ -115,8 +115,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.spine.share
-        MARKETING_VERSION: "20.3.0"
-        CURRENT_PROJECT_VERSION: "202612212256"
+        MARKETING_VERSION: "20.4.0"
+        CURRENT_PROJECT_VERSION: "202612300000"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: QMM486NPYC
         CODE_SIGN_ENTITLEMENTS: Share/KernelShare.entitlements
@@ -146,8 +146,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.spine.widgets
-        MARKETING_VERSION: "20.3.0"
-        CURRENT_PROJECT_VERSION: "202612212256"
+        MARKETING_VERSION: "20.4.0"
+        CURRENT_PROJECT_VERSION: "202612300000"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: QMM486NPYC
         CODE_SIGN_ENTITLEMENTS: Widgets/KernelMacWidgets.entitlements
@@ -182,8 +182,8 @@ targets:
         PRODUCT_NAME: Kernel   # the .app is Kernel.app, not KernelMac.app
         INFOPLIST_FILE: Kernel/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.spine
-        MARKETING_VERSION: "20.3.0"
-        CURRENT_PROJECT_VERSION: "202612212256"
+        MARKETING_VERSION: "20.4.0"
+        CURRENT_PROJECT_VERSION: "202612300000"
         ASSETCATALOG_COMPILER_APPICON_NAME: Kernel
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor   # without it the Mac selects in system blue
         CODE_SIGN_STYLE: Automatic
@@ -208,8 +208,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.spine.watchkitapp
-        MARKETING_VERSION: "20.3.0"
-        CURRENT_PROJECT_VERSION: "202612212256"
+        MARKETING_VERSION: "20.4.0"
+        CURRENT_PROJECT_VERSION: "202612300000"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Kernel
         INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.heyitsmejosh.spine
