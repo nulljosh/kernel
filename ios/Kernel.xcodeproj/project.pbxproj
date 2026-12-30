@@ -68,6 +68,7 @@
 		6118A1928E5DAF6B691FEB1F /* ToggleIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E12B00D200582798742517 /* ToggleIntent.swift */; };
 		622B713EAD540119BE0B693E /* Nudge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8917EA02FB6A28868C756F74 /* Nudge.swift */; };
 		63351371081E50673664542D /* WidgetFeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4D1C8308572FB76ACF005C1 /* WidgetFeed.swift */; };
+		6462281E810103C1B28FDD51 /* KernelWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 5143E3D28C23EEE7661B6DDE /* KernelWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		647DD44F3E5C566CA0D538B7 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E21D9EB6A3F3D7AD9ADF6D8E /* Localizable.xcstrings */; };
 		6539F6EAE152BB3329E74AA8 /* AuthStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1FB1817D952E630F014265C /* AuthStore.swift */; };
 		669D57B6A0864203977E7B2C /* Outbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = B418C71886BBCDA4C7D77C4A /* Outbox.swift */; };
@@ -203,6 +204,13 @@
 			remoteGlobalIDString = 1F4B54A97C1D34A2C8C4EFF3;
 			remoteInfo = Kernel;
 		};
+		5E242D82A2D796051379FC3E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CEE60390B29FD39CD2989D32 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = ADB3F2D5E33115FA40F87DB2;
+			remoteInfo = KernelWatch;
+		};
 		B25E0E7B0ABDC93E5D2F5960 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = CEE60390B29FD39CD2989D32 /* Project object */;
@@ -237,6 +245,17 @@
 				A9F377709140A9D7D5B8C63D /* KernelShare.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A496CCE960CDB85BDBC18B9 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				6462281E810103C1B28FDD51 /* KernelWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		C6DA03FBA79BBC01354F746F /* Embed Foundation Extensions */ = {
@@ -592,6 +611,7 @@
 				27624E64890AD6E565D0441B /* Sources */,
 				9C4F0CE29CFD4C8EB68566C5 /* Resources */,
 				0F151859DCF0DDCE39AFC8F7 /* Embed Foundation Extensions */,
+				5A496CCE960CDB85BDBC18B9 /* Embed Watch Content */,
 				756D6D9D9F4E9D4EB287405F /* Keep private summaries out */,
 			);
 			buildRules = (
@@ -599,6 +619,7 @@
 			dependencies = (
 				66F23DFCA9BBC5B4FC829392 /* PBXTargetDependency */,
 				4B189E0AC92A7F5237573EA1 /* PBXTargetDependency */,
+				F734ACABC7332042BBC3F83C /* PBXTargetDependency */,
 			);
 			name = Kernel;
 			packageProductDependencies = (
@@ -743,7 +764,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1600;
+				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					1F4B54A97C1D34A2C8C4EFF3 = {
 						DevelopmentTeam = QMM486NPYC;
@@ -1155,6 +1176,11 @@
 			isa = PBXTargetDependency;
 			target = CE24A65C7ECFC349EF8BA4A4 /* KernelMacWidgets */;
 			targetProxy = B25E0E7B0ABDC93E5D2F5960 /* PBXContainerItemProxy */;
+		};
+		F734ACABC7332042BBC3F83C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = ADB3F2D5E33115FA40F87DB2 /* KernelWatch */;
+			targetProxy = 5E242D82A2D796051379FC3E /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
