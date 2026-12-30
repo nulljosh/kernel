@@ -11,6 +11,7 @@ targets:
     dependencies:
       - target: KernelWidgets   # the Home Screen widgets, embedded
       - target: KernelShare   # Share to Kernel from Safari and other apps
+      - target: KernelWatch   # a few of your lines on the wrist
     platform: iOS
     deploymentTarget: "17.0"
     sources:
@@ -32,6 +33,7 @@ targets:
       path: Kernel/Info.plist
       properties:
         UILaunchScreen: {}
+        LSApplicationCategoryType: public.app-category.productivity
         CFBundleDisplayName: Kernel
         CFBundleName: Kernel
         NSFaceIDUsageDescription: Sign in faster with Face ID.
@@ -173,18 +175,12 @@ targets:
       - path: ../web/fonts
         includes: ["*.otf", "*.ttf"]
         buildPhase: resources
-    info:
-      path: Kernel/Info.plist
-      properties:
-        UILaunchScreen: {}
-        LSApplicationCategoryType: public.app-category.productivity
-        CFBundleDisplayName: Kernel
-        CFBundleName: Kernel
-        NSFaceIDUsageDescription: Sign in faster with Touch ID.
-        NSUserActivityTypes: [com.heyitsmejosh.spine.reading]
+    # One plist for both, written once by the Kernel target. A second `info:` block here overwrote it, and the
+    # iPhone app shipped without its kernel:// links, Live Activities and CarPlay scene.
     settings:
       base:
         PRODUCT_NAME: Kernel   # the .app is Kernel.app, not KernelMac.app
+        INFOPLIST_FILE: Kernel/Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.spine
         MARKETING_VERSION: "20.3.0"
         CURRENT_PROJECT_VERSION: "202612212256"

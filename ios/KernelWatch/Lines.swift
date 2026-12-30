@@ -27,14 +27,20 @@ final class Lines: NSObject, ObservableObject, WCSessionDelegate {
     }
 
     func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
-        DispatchQueue.main.async {
-            if let lines = applicationContext["lines"] as? [[String: String]] {
-                self.entries = lines
-                UserDefaults.standard.set(lines, forKey: "lines")
-                self.currentIndex = -1
-            }
-        }
+        take(applicationContext)
     }
 
-    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {}
+    /// Whatever the phone sent while the watch app was closed.
+    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
+        take(session.receivedApplicationContext)
+    }
+
+    private func take(_ context: [String: Any]) {
+        guard let lines = context["lines"] as? [[String: String]] else { return }
+        DispatchQueue.main.async {
+            self.entries = lines
+            UserDefaults.standard.set(lines, forKey: "lines")
+            self.currentIndex = -1
+        }
+    }
 }
