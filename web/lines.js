@@ -53,13 +53,22 @@ export function jumpLine(sizes, line, chars) {
 }
 
 // Chrome truncates utterances past ~15s, so split at sentence bounds and hard-cap the
-// length. Each chunk keeps its offset into the line for word highlighting.
+// length, at a comma or a space so no word is cut in half. Each chunk keeps its offset into the line for word highlighting.
 export function chunk(line, max = 200) {
   const out = [];
   let at = 0;
   for (const s of line.split(/(?<=[.!?])\s+/)) {
     const start = line.indexOf(s, at); at = start + s.length;
-    for (let i = 0; i < s.length; i += max) out.push({ text: s.slice(i, i + max), offset: start + i });
+    for (let i = 0; i < s.length;) {
+      let n = max;
+      if (s.length - i > max) {
+        const part = s.slice(i, i + max);
+        const comma = Math.max(...[', ', '; ', ': '].map(m => part.lastIndexOf(m))) + 2, space = part.lastIndexOf(' ') + 1;
+        n = comma > max / 2 ? comma : space || max;   // one word longer than max is still cut
+      }
+      out.push({ text: s.slice(i, i + n), offset: start + i });
+      i += n;
+    }
   }
   return out.filter(c => c.text.trim());
 }

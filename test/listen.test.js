@@ -22,6 +22,15 @@ test('blocks: paragraphs join, list items stay separate, rules drop', () => {
   assert.equal(blocks('- **a**')[0].md, '- **a**');
 });
 
+test('chunk never cuts a word in half and loses nothing', () => {
+  for (const line of ['extraordinary '.repeat(60).trim(), 'a long clause of words, '.repeat(40).trim()]) {
+    const c = chunk(line);
+    assert.ok(c.length > 1 && c.every(x => x.text.length <= 200));
+    assert.equal(c.map(x => x.text).join(''), line);
+    for (const x of c) { assert.equal(line.slice(x.offset, x.offset + x.text.length), x.text); assert.ok(!/\w$/.test(x.text) || x === c.at(-1)); }
+  }
+});
+
 test('chunk keeps offsets and caps length', () => {
   const c = chunk('One two. Three four! ' + 'x'.repeat(450));
   assert.deepEqual(c.slice(0, 2), [{ text: 'One two.', offset: 0 }, { text: 'Three four!', offset: 9 }]);
