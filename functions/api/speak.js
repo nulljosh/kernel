@@ -204,10 +204,18 @@ export async function webPlan(kv, uid, now) {
 /** Whether an account has Pro with no Apple proof in the request: subscribed on the web, or in an app (RevenueCat). */
 export const hasPro = async (env, uid, now = new Date()) => !!(await webPlan(env.TTS_KV, uid, now) || await proOf(env, uid, now));
 
-/** Summaries and Ask are Pro on the web once it sells Pro. A browser puts Origin on every POST and the apps never do;
- *  they check Pro themselves and send no proof with these two, so they are let through.
- *  ponytail: a script can leave Origin out; close that once the apps send their proof here too. */
-export const needsPro = async (request, env, uid, now) => !!proLink(env) && !!request.headers.get("origin") && !await hasPro(env, uid, now);
+/** Summaries and Ask are Pro once the web sells Pro. The apps send Apple's proof with these two from 20.4.0, and it is
+ *  checked like a voice line's. A browser puts Origin on every POST and the apps never do; builds up to 20.3.0 check Pro
+ *  themselves or have these two free, and send no proof, so they are let through.
+ *  ponytail: a script can leave Origin and the proof out; close that once nobody runs those builds. `prove` is only for the tests. */
+export async function needsPro(request, env, uid, now, prove = subProof) {
+  if (!proLink(env)) return false;
+  const sub = request.headers.get("x-kernel-sub"), receipt = request.headers.get("x-kernel-receipt");
+  if (!request.headers.get("origin") && !sub && !receipt) return false;
+  if (sub && await prove(sub, { bundleId: BUNDLE })) return false;
+  if (receipt && await boughtApp(request, "", env)) return false;
+  return !await hasPro(env, uid, now);
+}
 
 const monthOf = (now, back = 0) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, 1)).toISOString().slice(0, 7);
 const planKey = (plan, month) => `pro:${month}:${plan.id}${plan.trial ? ":t" : ""}`;

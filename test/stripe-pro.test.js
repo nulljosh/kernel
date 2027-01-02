@@ -51,6 +51,18 @@ test('summaries and Ask need Pro on the web once it is sold, and never stop the 
   assert.equal(await needsPro(web, env, 'ann', NOW), false);
 });
 
+test('proof an app sends with summaries and Ask is checked', async () => {
+  const w = world(), env = { TTS_KV: w.kv, STRIPE_PRO_LINK: 'x', STRIPE_PORTAL_LINK: 'y' };
+  const app = headers => new Request('https://k/api/ask', { method: 'POST', headers }), prove = async jws => jws === 'good' ? {} : null;
+  assert.equal(await needsPro(app({ 'x-kernel-sub': 'good' }), env, 'ann', NOW, prove), false);
+  assert.equal(await needsPro(app({ 'x-kernel-sub': 'bad' }), env, 'ann', NOW, prove), true);
+  assert.equal(await needsPro(app({ 'x-kernel-receipt': 'bad' }), env, 'ann', NOW, prove), true);
+  assert.equal(await needsPro(app({ 'x-kernel-sub': 'bad' }), { TTS_KV: w.kv }, 'ann', NOW, prove), false);   // not sold yet
+  await w.send('customer.subscription.created', sub('active'));
+  await w.send('checkout.session.completed', checkout);
+  assert.equal(await needsPro(app({ 'x-kernel-receipt': 'bad' }), env, 'ann', NOW, prove), false);   // subscribed on the web, using the app
+});
+
 test('no subscription is sold without a way to cancel it', () => {
   assert.ok(!proLink({ STRIPE_PRO_LINK: 'x' }));
   assert.equal(proLink({ STRIPE_PRO_LINK: 'x', STRIPE_PORTAL_LINK: 'y' }), 'x');

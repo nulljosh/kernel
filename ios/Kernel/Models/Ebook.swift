@@ -158,6 +158,7 @@ enum Ebook {
         req.httpMethod = "POST"; req.timeoutInterval = 120
         req.setValue("application/json", forHTTPHeaderField: "content-type")
         req.setValue("Bearer \(token)", forHTTPHeaderField: "authorization")
+        for (k, v) in await API.proof() { req.setValue(v, forHTTPHeaderField: k) }
         req.httpBody = try JSONEncoder().encode(["text": text, "title": title])
         struct Out: Decodable { let text: String?; let error: String? }
         let (data, _) = try await URLSession.shared.data(for: req)

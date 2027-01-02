@@ -76,8 +76,7 @@ extension Narrator {
             req.setValue("application/json", forHTTPHeaderField: "content-type")
             req.setValue("Bearer \(token)", forHTTPHeaderField: "authorization")
             // The App Store price is what pays for the voices: Apple's signed proof of this copy.
-            if let proof = await API.receipt() { req.setValue(proof, forHTTPHeaderField: "x-kernel-receipt") }
-            if let sub = await API.subscription() { req.setValue(sub, forHTTPHeaderField: "x-kernel-sub") }
+            for (k, v) in await API.proof() { req.setValue(v, forHTTPHeaderField: k) }
             req.httpBody = try? JSONSerialization.data(withJSONObject: ["text": text, "host": host, "ch": ch])
             struct Err: Decodable { let error: String? }
             guard let (data, resp) = try? await URLSession.shared.data(for: req), let code = (resp as? HTTPURLResponse)?.statusCode else {
